@@ -495,7 +495,8 @@
             <div class="bg-[#fffaf0] border border-[#d6c29d] rounded p-3">
               <p class="font-bold text-sm text-[#241911]">${escapeHtml(m.name)}</p>
               <p class="text-xs text-[#5c4938]">${escapeHtml(m.shop)}</p>
-              <p class="text-xs text-[#7f1d1d] font-medium mt-1">${escapeHtml(m.type)} &bull; <span class="tabular-nums">${m.gold} Septims</span></p>
+              <p class="text-xs text-[#7f1d1d] font-medium mt-1">${escapeHtml(m.type)}</p>
+              ${m.note ? `<p class="text-xs text-[#5c4938] mt-1">${escapeHtml(m.note)}</p>` : ''}
             </div>`).join('')
           : '<p class="text-sm text-[#5c4938] col-span-full">Aucun marchand enregistré pour cette ville.</p>';
 
@@ -764,7 +765,7 @@
         h.merchants.push({
           id: 'm' + i, name: r[1].trim(), shop: (r[2] || '').trim(),
           type: (r[3] || '').trim() || 'Marchand',
-          gold: Number(String(r[4] || '').replace(/[^\d.-]/g, '')) || 0
+          note: (r[4] || '').trim()
         });
       });
       const prices = [];
