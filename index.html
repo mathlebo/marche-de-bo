@@ -500,10 +500,14 @@
             </div>`).join('')
           : '<p class="text-sm text-[#5c4938] col-span-full">Aucun marchand enregistré pour cette ville.</p>';
 
-        const holdPrices = state.prices.filter(p => p.holdId === hold.id);
+        const PRICE_LIMIT = 10;
+        const holdPrices = state.prices.filter(p => p.holdId === hold.id)
+          .map((p, i) => ({ p, i }))
+          .sort((a, b) => ((b.p.trend === 'En hausse') - (a.p.trend === 'En hausse')) || (a.i - b.i))
+          .map(x => x.p);
         const rows = holdPrices.length
-          ? holdPrices.map(p => `
-            <tr class="hover:bg-[#fffaf0]/60">
+          ? holdPrices.map((p, idx) => `
+            <tr class="hover:bg-[#fffaf0]/60${idx >= PRICE_LIMIT ? ' extra-price hidden' : ''}">
               <td class="py-2.5 pr-3 font-semibold text-[#241911]">${escapeHtml(p.item)}</td>
               <td class="py-2.5 px-3 text-xs text-[#5c4938]">${escapeHtml(p.category)}</td>
               <td class="py-2.5 px-3 text-[#4a3623]">${escapeHtml(p.merchant || '—')}</td>
@@ -578,11 +582,19 @@
                 <tbody class="divide-y divide-[#d8c4a0]">${rows}</tbody>
               </table>
             </div>
+            ${holdPrices.length > PRICE_LIMIT ? `<div class="text-center pt-1"><button type="button" data-more-prices="${holdPrices.length - PRICE_LIMIT}" class="medieval-btn-secondary px-4 py-2 rounded-md text-sm font-medium transition">Voir plus (${holdPrices.length - PRICE_LIMIT} autres)</button></div>` : ''}
           </div>
         </section>`;
       }).join('');
 
       container.querySelectorAll('[data-back-top]').forEach(b => b.addEventListener('click', scrollToTop));
+      container.querySelectorAll('[data-more-prices]').forEach(btn => btn.addEventListener('click', () => {
+        const sec = btn.closest('section');
+        const extra = sec.querySelectorAll('.extra-price');
+        const open = extra.length && extra[0].classList.contains('hidden');
+        extra.forEach(r => r.classList.toggle('hidden', !open));
+        btn.textContent = open ? 'Voir moins' : 'Voir plus (' + btn.getAttribute('data-more-prices') + ' autres)';
+      }));
     }
 
     function renderCatalog() {
