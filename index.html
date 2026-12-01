@@ -698,10 +698,99 @@
     });
     document.getElementById('compare-item-select').addEventListener('change', renderCompare);
 
+    // ===== Données lues depuis le Google Sheet (Villes / Marchands / Items) =====
+    const SHEET_ID = '1wn82tTBu8W4GnXiOm33jf_m3yiFhuQyuInBq6LI3Y8U';
+    const SHEET_GIDS = { villes: 0, marchands: 1765311652, items: 848658905 };
+    const NO_IMAGE = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2018"/><stop offset="1" stop-color="#1a1410"/></linearGradient></defs><rect width="600" height="300" fill="url(#g)"/></svg>');
+
+    function parseCSV(text) {
+      const rows = []; let row = [], cell = '', q = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (q) {
+          if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+          else cell += c;
+        } else if (c === '"') q = true;
+        else if (c === ',') { row.push(cell); cell = ''; }
+        else if (c === '\n' || c === '\r') {
+          if (c === '\r' && text[i + 1] === '\n') i++;
+          row.push(cell); rows.push(row); row = []; cell = '';
+        } else cell += c;
+      }
+      if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+      return rows.slice(1).filter(r => r.some(v => v.trim() !== ''));
+    }
+
+    function norm(s) {
+      return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’‘`]/g, "'").replace(/\s+/g, ' ').trim();
+    }
+
+    async function fetchSheet(gid) {
+      const url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&gid=' + gid + '&t=' + Date.now();
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return parseCSV(await res.text());
+    }
+
+    function normTrend(t) {
+      const n = norm(t);
+      if (n.includes('hausse')) return 'En hausse';
+      if (n.includes('baisse')) return 'En baisse';
+      return 'Stable';
+    }
+
+    async function loadFromSheet() {
+      const [villes, marchands, items] = await Promise.all([
+        fetchSheet(SHEET_GIDS.villes), fetchSheet(SHEET_GIDS.marchands), fetchSheet(SHEET_GIDS.items)
+      ]);
+      if (!villes.length) return;
+      const imageById = Object.fromEntries(DEFAULT_DATA.holds.map((h, i) => [norm(h.name), IMAGES[i] || '']));
+      const holds = villes.map((r, i) => ({
+        id: 'v' + i,
+        name: (r[0] || '').trim(),
+        region: (r[1] || '').trim(),
+        jarl: (r[2] || '').trim() || 'Inconnu',
+        faction: (r[3] || '').trim() || 'Inconnu',
+        specialty: (r[4] || '').trim() || 'Inconnu',
+        status: (r[5] || '').trim() || 'Inconnu',
+        notes: (r[6] || '').trim(),
+        image: imageById[norm(r[0])] || NO_IMAGE,
+        merchants: []
+      })).filter(h => h.name);
+      const byName = Object.fromEntries(holds.map(h => [norm(h.name), h]));
+      marchands.forEach((r, i) => {
+        const h = byName[norm(r[0])];
+        if (!h || !(r[1] || '').trim()) return;
+        h.merchants.push({
+          id: 'm' + i, name: r[1].trim(), shop: (r[2] || '').trim(),
+          type: (r[3] || '').trim() || 'Marchand',
+          gold: Number(String(r[4] || '').replace(/[^\d.-]/g, '')) || 0
+        });
+      });
+      const prices = [];
+      items.forEach((r, i) => {
+        const h = byName[norm(r[1])];
+        if (!h || !(r[0] || '').trim()) return;
+        const cat = (r[2] || '').trim() || 'Objets divers';
+        if (!CATEGORIES.includes(cat)) CATEGORIES.push(cat);
+        prices.push({
+          id: 'p' + i, item: r[0].trim(), holdId: h.id, category: cat,
+          merchant: (r[3] || '').trim(),
+          price: Number(String(r[4] || '').replace(',', '.').replace(/[^\d.-]/g, '')) || 0,
+          trend: normTrend(r[5]), note: (r[6] || '').trim()
+        });
+      });
+      state = { holds, prices };
+      populateDropdowns();
+      updateStats();
+      setActiveTab(currentView);
+    }
+
     // Initialisation
     populateDropdowns();
     updateStats();
     setActiveTab('holds');
+    try { await loadFromSheet(); } catch (e) { console.warn('Lecture du Google Sheet impossible', e); }
 })();
   </script>
 </body>
