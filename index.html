@@ -518,7 +518,7 @@
         const PRICE_LIMIT = 10;
         const holdPrices = state.prices.filter(p => p.holdId === hold.id)
           .map((p, i) => ({ p, i }))
-          .sort((a, b) => ((b.p.trend === 'En hausse') - (a.p.trend === 'En hausse')) || (a.i - b.i))
+          .sort((a, b) => ((b.p.pin === true) - (a.p.pin === true)) || ((b.p.trend === 'En hausse') - (a.p.trend === 'En hausse')) || (a.i - b.i))
           .map(x => x.p);
         const rows = holdPrices.length
           ? holdPrices.map((p, idx) => `
@@ -805,7 +805,7 @@
           id: 'p' + i, item: r[0].trim(), holdId: h.id, category: cat,
           merchant: (r[3] || '').trim(),
           price: Number(String(r[4] || '').replace(',', '.').replace(/[^\d.-]/g, '')) || 0,
-          trend: normTrend(r[5]), note: (r[6] || '').trim()
+          trend: normTrend(r[5]), note: (r[6] || '').trim(), pin: !!(r[7] || '').trim()
         });
       });
       state = { holds, prices };
