@@ -145,6 +145,9 @@
           <button id="nav-catalog" type="button" class="px-3.5 py-2 rounded-md text-xs sm:text-sm font-medium border transition tab-inactive">
             Prix de vente
           </button>
+          <button id="nav-buyback" type="button" class="px-3.5 py-2 rounded-md text-xs sm:text-sm font-medium border transition tab-inactive">
+            Prix de rachat
+          </button>
           <button id="nav-compare" type="button" class="px-3.5 py-2 rounded-md text-xs sm:text-sm font-medium border transition tab-inactive">
             Comparateur
           </button>
@@ -237,6 +240,20 @@
             <tbody id="catalog-tbody" class="divide-y divide-[#d8c4a0]"></tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <section id="view-buyback" class="hidden space-y-5">
+      <div class="parchment-panel rounded-lg p-5 space-y-4">
+        <div><h2 class="text-lg sm:text-xl font-bold text-[#3b1c12]">Grand Registre des Prix de Rachat</h2>
+        <p class="text-sm text-[#5c4938]">Les tarifs auxquels les marchands rachètent mes marchandises.</p></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <input id="buyback-search" type="search" placeholder="Rechercher un objet, marchand..." class="bg-[#fffaf0] border border-[#b89f72] rounded px-3 py-2 text-sm text-[#241911]" />
+          <select id="buyback-filter-hold" class="bg-[#fffaf0] border border-[#b89f72] rounded px-3 py-2 text-sm text-[#241911]"><option value="all">Tous les chandeliers</option></select>
+          <select id="buyback-filter-cat" class="bg-[#fffaf0] border border-[#b89f72] rounded px-3 py-2 text-sm text-[#241911]"><option value="all">Toutes les catégories</option></select>
+          <select id="buyback-sort" class="bg-[#fffaf0] border border-[#b89f72] rounded px-3 py-2 text-sm text-[#241911]"><option value="name-asc">Nom (A &rarr; Z)</option><option value="price-desc">Prix (du plus élevé au plus bas)</option><option value="price-asc">Prix (du plus bas au plus élevé)</option><option value="hold-asc">Chandelier (A &rarr; Z)</option></select>
+        </div>
+        <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-sm"><thead><tr class="border-b-2 border-[#b89f72] text-[#4a3623] font-medieval text-xs uppercase"><th class="py-2.5 pr-3">Objet</th><th class="py-2.5 px-3">Chandelier</th><th class="py-2.5 px-3">Catégorie</th><th class="py-2.5 px-3">Marchand</th><th class="py-2.5 px-3 text-right">Prix de rachat</th><th class="py-2.5 px-3">Tendance</th></tr></thead><tbody id="buyback-tbody" class="divide-y divide-[#d8c4a0]"></tbody></table></div>
       </div>
     </section>
 
@@ -441,9 +458,10 @@
       document.getElementById('view-holds').classList.toggle('hidden', view !== 'holds');
       document.getElementById('view-catalog').classList.toggle('hidden', view !== 'catalog');
       document.getElementById('view-compare').classList.toggle('hidden', view !== 'compare');
+      document.getElementById('view-buyback').classList.toggle('hidden', view !== 'buyback');
 
-      const map = { 'holds': 'nav-holds', 'catalog': 'nav-catalog', 'compare': 'nav-compare' };
-      ['nav-holds', 'nav-catalog', 'nav-compare'].forEach(id => {
+      const map = { 'holds': 'nav-holds', 'catalog': 'nav-catalog', 'compare': 'nav-compare', 'buyback': 'nav-buyback' };
+      ['nav-holds', 'nav-catalog', 'nav-compare', 'nav-buyback'].forEach(id => {
         const el = document.getElementById(id);
         const active = map[view] === id;
         el.classList.toggle('tab-active', active);
@@ -453,6 +471,7 @@
       if (view === 'holds') { renderHoldsGrid(); renderHoldSections(); }
       if (view === 'catalog') renderCatalog();
       if (view === 'compare') renderCompare();
+      if (view === 'buyback') renderBuyback();
 
       if (holdId) setTimeout(() => scrollToHold(holdId), 50);
       else window.scrollTo({ top: 0 });
@@ -709,6 +728,35 @@
       }).join('');
     }
 
+    function renderBuyback() {
+      const list0 = state.buyback || [];
+      const hs = document.getElementById('buyback-filter-hold'), cs = document.getElementById('buyback-filter-cat');
+      const hv = hs.value, cv = cs.value;
+      hs.innerHTML = '<option value="all">Tous les chandeliers</option>' + state.holds.map(h => '<option value="' + h.id + '">' + escapeHtml(h.name) + '</option>').join('');
+      const cats = [...new Set(list0.map(p => p.category))].sort();
+      cs.innerHTML = '<option value="all">Toutes les catégories</option>' + cats.map(c => '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>').join('');
+      if ([...hs.options].some(o => o.value === hv)) hs.value = hv;
+      if ([...cs.options].some(o => o.value === cv)) cs.value = cv;
+      const search = document.getElementById('buyback-search').value.trim().toLowerCase();
+      const sortMode = document.getElementById('buyback-sort').value;
+      const holdMap = Object.fromEntries(state.holds.map(h => [h.id, h.name]));
+      const list = list0.filter(p => {
+        if (hs.value !== 'all' && p.holdId !== hs.value) return false;
+        if (cs.value !== 'all' && p.category !== cs.value) return false;
+        if (search && !(p.item + ' ' + p.merchant + ' ' + p.note + ' ' + (holdMap[p.holdId] || '')).toLowerCase().includes(search)) return false;
+        return true;
+      });
+      list.sort((a, b) => {
+        if (sortMode === 'price-desc') return b.price - a.price;
+        if (sortMode === 'price-asc') return a.price - b.price;
+        if (sortMode === 'hold-asc') return (holdMap[a.holdId] || '').localeCompare(holdMap[b.holdId] || '');
+        return a.item.localeCompare(b.item);
+      });
+      const tbody = document.getElementById('buyback-tbody');
+      if (!list.length) { tbody.innerHTML = '<tr><td colspan="6" class="py-5 text-center text-sm text-[#5c4938]">Aucun prix de rachat répertorié pour le moment.</td></tr>'; return; }
+      tbody.innerHTML = list.map(p => '<tr class="hover:bg-[#fffaf0]/60"><td class="py-2.5 pr-3 font-semibold text-[#241911]">' + escapeHtml(p.item) + '</td><td class="py-2.5 px-3 text-xs font-semibold text-[#7f1d1d]">' + escapeHtml(holdMap[p.holdId] || p.holdId) + '</td><td class="py-2.5 px-3 text-xs text-[#5c4938]">' + escapeHtml(p.category) + '</td><td class="py-2.5 px-3 text-[#4a3623]">' + escapeHtml(p.merchant || '—') + '</td><td class="py-2.5 px-3 text-right font-bold text-[#8b6508] tabular-nums">' + p.price + ' Septims</td><td class="py-2.5 px-3">' + trendBadge(p.trend) + '</td></tr>').join('');
+    }
+
     function populateDropdowns() {
       const holdOptions = state.holds.map(h => `<option value="${h.id}">${escapeHtml(h.name)}</option>`).join('');
       document.getElementById('catalog-filter-hold').innerHTML = '<option value="all">Tous les chandeliers</option>' + holdOptions;
@@ -719,6 +767,8 @@
     document.getElementById('nav-holds').addEventListener('click', () => setActiveTab('holds'));
     document.getElementById('nav-catalog').addEventListener('click', () => setActiveTab('catalog'));
     document.getElementById('nav-compare').addEventListener('click', () => setActiveTab('compare'));
+    document.getElementById('nav-buyback').addEventListener('click', () => setActiveTab('buyback'));
+    ['buyback-search', 'buyback-filter-hold', 'buyback-filter-cat', 'buyback-sort'].forEach(id => { document.getElementById(id).addEventListener('input', renderBuyback); document.getElementById(id).addEventListener('change', renderBuyback); });
     document.getElementById('filter-hold-status').addEventListener('change', renderHoldsGrid);
     ['catalog-search', 'catalog-filter-hold', 'catalog-filter-cat', 'catalog-sort'].forEach(id => {
       document.getElementById(id).addEventListener('input', renderCatalog);
@@ -728,7 +778,7 @@
 
     // ===== Données lues depuis le Google Sheet (Villes / Marchands / Items) =====
     const SHEET_ID = '1wn82tTBu8W4GnXiOm33jf_m3yiFhuQyuInBq6LI3Y8U';
-    const SHEET_GIDS = { villes: 0, marchands: 1765311652, items: 848658905 };
+    const SHEET_GIDS = { villes: 0, marchands: 1765311652, items: 848658905, buyback: 904525203 };
     const NO_IMAGE = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2018"/><stop offset="1" stop-color="#1a1410"/></linearGradient></defs><rect width="600" height="300" fill="url(#g)"/></svg>');
 
     function parseCSV(text) {
@@ -808,7 +858,14 @@
           trend: normTrend(r[5]), note: (r[6] || '').trim(), pin: !!(r[7] || '').trim()
         });
       });
-      state = { holds, prices };
+      const rach = await fetchSheet(SHEET_GIDS.buyback).catch(() => []);
+      const buyback = [];
+      rach.forEach((r, i) => {
+        const h = byName[norm(r[1])];
+        if (!h || !(r[0] || '').trim()) return;
+        buyback.push({ id: 'b' + i, item: r[0].trim(), holdId: h.id, category: (r[2] || '').trim() || 'Objets divers', merchant: (r[3] || '').trim(), price: Number(String(r[4] || '').replace(',', '.').replace(/[^\d.-]/g, '')) || 0, trend: normTrend(r[5]), note: (r[6] || '').trim() });
+      });
+      state = { holds, prices, buyback };
       populateDropdowns();
       updateStats();
       setActiveTab(currentView);
