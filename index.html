@@ -105,6 +105,21 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
+  <!-- CADENAS DU JOURNAL : le mot de passe se change dans la constante LOCK_PASSWORD, en bas du fichier -->
+  <div id="lock-screen" class="fixed inset-0 z-[100] flex items-center justify-center p-4" style="background: radial-gradient(ellipse at center, #2a2018 0%, #0f0b08 100%);">
+    <div class="parchment-panel rounded-lg max-w-md w-full p-6 sm:p-8 text-center space-y-4">
+      <div id="lock-icon" class="text-5xl">&#128274;</div>
+      <h2 class="text-2xl font-bold text-[#3b1c12]">Le Journal de Bo</h2>
+      <div class="ornate-divider"></div>
+      <p class="text-sm text-[#5c4938]">Ce livre est fermé par un cadenas. Prononcez le mot de passe pour l'ouvrir.</p>
+      <form id="lock-form" class="space-y-3">
+        <input id="lock-input" type="password" autocomplete="off" required placeholder="Mot de passe..." class="w-full bg-[#fffaf0] border border-[#b89f72] rounded px-3 py-2 text-sm text-[#241911] text-center" />
+        <p id="lock-error" class="hidden text-xs text-[#991b1b] font-semibold">Le cadenas reste fermé : ce n'est pas le bon mot de passe.</p>
+        <button type="submit" class="medieval-btn-primary px-5 py-2 rounded text-sm font-semibold w-full">Déverrouiller le livre</button>
+      </form>
+    </div>
+  </div>
+
   <!-- En-tête médiéval -->
   <header class="bg-[#1a1410] border-b-2 border-[#b8860b] text-[#f4e7ce] shadow-xl">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
@@ -806,5 +821,35 @@
     try { await loadFromSheet(); } catch (e) { console.warn('Lecture du Google Sheet impossible', e); }
 })();
   </script>
+<script>
+  (function () {
+    // Mot de passe du journal (simple décor de jeu de rôle, pas une vraie sécurité)
+    const LOCK_PASSWORD = 'Bordurdeciel';
+    const KEY = 'marche_de_bo_unlocked';
+    const lock = document.getElementById('lock-screen');
+    const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+    function openBook() { lock.style.display = 'none'; document.body.style.overflow = ''; }
+    let already = false;
+    try { already = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
+    if (already) { openBook(); return; }
+    document.body.style.overflow = 'hidden';
+    document.getElementById('lock-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const input = document.getElementById('lock-input');
+      if (norm(input.value) === norm(LOCK_PASSWORD)) {
+        try { sessionStorage.setItem(KEY, '1'); } catch (err) {}
+        document.getElementById('lock-icon').innerHTML = '&#128275;';
+        lock.style.transition = 'opacity 0.6s';
+        setTimeout(function () { lock.style.opacity = '0'; }, 400);
+        setTimeout(openBook, 1000);
+      } else {
+        document.getElementById('lock-error').classList.remove('hidden');
+        input.value = '';
+        input.focus();
+      }
+    });
+    document.getElementById('lock-input').focus();
+  })();
+</script>
 </body>
 </html>
