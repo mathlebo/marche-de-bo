@@ -817,8 +817,8 @@
       return 'Stable';
     }
 
-    async function loadFromSheet() {
-      const [villes, marchands, items] = await Promise.all([
+    async function loadFromSheet(pre) {
+      const [villes, marchands, items] = pre ? [parseCSV(pre.villes), parseCSV(pre.marchands), parseCSV(pre.items)] : await Promise.all([
         fetchSheet(SHEET_GIDS.villes), fetchSheet(SHEET_GIDS.marchands), fetchSheet(SHEET_GIDS.items)
       ]);
       if (!villes.length) return;
@@ -858,7 +858,7 @@
           trend: normTrend(r[5]), note: (r[6] || '').trim(), pin: !!(r[7] || '').trim()
         });
       });
-      const rach = await fetchSheet(SHEET_GIDS.buyback).catch(() => []);
+      const rach = pre ? parseCSV(pre.rachat || '') : await fetchSheet(SHEET_GIDS.buyback).catch(() => []);
       const buyback = [];
       rach.forEach((r, i) => {
         const h = byName[norm(r[1])];
@@ -875,26 +875,36 @@
     populateDropdowns();
     updateStats();
     setActiveTab('holds');
-    try { await loadFromSheet(); } catch (e) { console.warn('Lecture du Google Sheet impossible', e); }
+    const mode = await new Promise(res => { if (window.__mode) res(window.__mode); else window.__onMode = res; });
+    try {
+      if (mode === 'live') await loadFromSheet();
+      else await loadFromSheet(await fetch('edition-' + encodeURIComponent(mode) + '.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()));
+    } catch (e) { console.warn('Lecture des données impossible', e); }
 })();
   </script>
 <script>
   (function () {
     // Mot de passe du journal (simple décor de jeu de rôle, pas une vraie sécurité)
-    const LOCK_PASSWORD = 'Langue de dragon';
+    const MASTER_HASH = '65c42c5c120eaacfff1123d91908cf59da29574f2c4b4087e460fca543fb45a9';
+    const EDITIONS = { '2d3a255d588e141c64c1cea5b8b566ad33edee7614dd8a454bceb8e23977dbed': '1' };
     const KEY = 'marche_de_bo_unlocked';
     const lock = document.getElementById('lock-screen');
     const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+    function setMode(m) { window.__mode = m; if (window.__onMode) window.__onMode(m); }
+    async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
     function openBook() { lock.style.display = 'none'; document.body.style.overflow = ''; }
-    let already = false;
-    try { already = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
-    if (already) { openBook(); return; }
+    let saved = null;
+    try { saved = sessionStorage.getItem(KEY); } catch (e) {}
+    if (saved && saved !== '1') { setMode(saved); openBook(); return; }
     document.body.style.overflow = 'hidden';
-    document.getElementById('lock-form').addEventListener('submit', function (e) {
+    document.getElementById('lock-form').addEventListener('submit', async function (e) {
       e.preventDefault();
       const input = document.getElementById('lock-input');
-      if (norm(input.value) === norm(LOCK_PASSWORD)) {
-        try { sessionStorage.setItem(KEY, '1'); } catch (err) {}
+      const hh = await sha(norm(input.value));
+      const mode = hh === MASTER_HASH ? 'live' : EDITIONS[hh];
+      if (mode) {
+        try { sessionStorage.setItem(KEY, mode); } catch (err) {}
+        setMode(mode);
         document.getElementById('lock-icon').innerHTML = '&#128275;';
         lock.style.transition = 'opacity 0.6s';
         setTimeout(function () { lock.style.opacity = '0'; }, 400);
