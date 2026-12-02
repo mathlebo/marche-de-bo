@@ -120,6 +120,12 @@
     </div>
   </div>
 
+  <!-- Bandeau d'édition (visible seulement sur les éditions publiées) -->
+  <div id="edition-banner" class="hidden bg-[#120d0a] border-b border-[#b8860b]/60 text-center py-2.5 px-4">
+    <span id="edition-num" class="font-medieval text-lg sm:text-xl font-bold tracking-wide text-[#f7e3a1]"></span>
+    <span id="edition-date" class="ml-2 text-xs sm:text-sm text-[#c9b492]"></span>
+  </div>
+
   <!-- En-tête médiéval -->
   <header class="bg-[#1a1410] border-b-2 border-[#b8860b] text-[#f4e7ce] shadow-xl">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
@@ -878,7 +884,15 @@
     const mode = await new Promise(res => { if (window.__mode) res(window.__mode); else window.__onMode = res; });
     try {
       if (mode === 'live') await loadFromSheet();
-      else await loadFromSheet(await fetch('edition-' + encodeURIComponent(mode) + '.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()));
+      else {
+        const ed = await fetch('edition-' + encodeURIComponent(mode) + '.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
+        if (ed.edition) {
+          document.getElementById('edition-num').textContent = 'Édition ' + ed.edition;
+          document.getElementById('edition-date').textContent = ed.date || '';
+          document.getElementById('edition-banner').classList.remove('hidden');
+        }
+        await loadFromSheet(ed);
+      }
     } catch (e) { console.warn('Lecture des données impossible', e); }
 })();
   </script>
