@@ -154,6 +154,9 @@
           <button id="nav-buyback" type="button" class="px-3.5 py-2 rounded-md text-xs sm:text-sm font-medium border transition tab-inactive">
             Prix de rachat
           </button>
+          <button id="nav-special" type="button" class="hidden px-3.5 py-2 rounded-md text-xs sm:text-sm font-medium border transition tab-inactive">
+            Ventes spéciales
+          </button>
           <button id="nav-compare" type="button" class="px-3.5 py-2 rounded-md text-xs sm:text-sm font-medium border transition tab-inactive">
             Comparateur
           </button>
@@ -246,6 +249,18 @@
             <tbody id="catalog-tbody" class="divide-y divide-[#d8c4a0]"></tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <section id="view-special" class="hidden space-y-5">
+      <div class="parchment-panel rounded-lg p-5 space-y-4">
+        <div><h2 class="text-lg sm:text-xl font-bold text-[#3b1c12]">Registre des Ventes Spéciales</h2>
+        <p class="text-sm text-[#5c4938]">Les transactions particulières : qui demande, qui rachète, qui vend, et à quel prix.</p></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="special-search" type="search" placeholder="Rechercher un objet, une personne, un lieu..." class="bg-[#fffaf0] border border-[#b89f72] rounded px-3 py-2 text-sm text-[#241911]" />
+          <select id="special-sort" class="bg-[#fffaf0] border border-[#b89f72] rounded px-3 py-2 text-sm text-[#241911]"><option value="row">Ordre du registre</option><option value="name-asc">Objet (A &rarr; Z)</option><option value="brut-desc">Prix brut (du plus élevé au plus bas)</option><option value="net-desc">Prix net (du plus élevé au plus bas)</option></select>
+        </div>
+        <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-sm"><thead><tr class="border-b-2 border-[#b89f72] text-[#4a3623] font-medieval text-xs uppercase"><th class="py-2.5 pr-3">Objet</th><th class="py-2.5 px-3">Demandeur</th><th class="py-2.5 px-3">Racheteur</th><th class="py-2.5 px-3">Vendeur</th><th class="py-2.5 px-3 text-right">Prix brut</th><th class="py-2.5 px-3 text-right">Prix net</th><th class="py-2.5 px-3 text-right">Prix du lot</th></tr></thead><tbody id="special-tbody" class="divide-y divide-[#d8c4a0]"></tbody></table></div>
       </div>
     </section>
 
@@ -465,9 +480,10 @@
       document.getElementById('view-catalog').classList.toggle('hidden', view !== 'catalog');
       document.getElementById('view-compare').classList.toggle('hidden', view !== 'compare');
       document.getElementById('view-buyback').classList.toggle('hidden', view !== 'buyback');
+      document.getElementById('view-special').classList.toggle('hidden', view !== 'special');
 
-      const map = { 'holds': 'nav-holds', 'catalog': 'nav-catalog', 'compare': 'nav-compare', 'buyback': 'nav-buyback' };
-      ['nav-holds', 'nav-catalog', 'nav-compare', 'nav-buyback'].forEach(id => {
+      const map = { 'holds': 'nav-holds', 'catalog': 'nav-catalog', 'compare': 'nav-compare', 'buyback': 'nav-buyback', 'special': 'nav-special' };
+      ['nav-holds', 'nav-catalog', 'nav-compare', 'nav-buyback', 'nav-special'].forEach(id => {
         const el = document.getElementById(id);
         const active = map[view] === id;
         el.classList.toggle('tab-active', active);
@@ -478,6 +494,7 @@
       if (view === 'catalog') renderCatalog();
       if (view === 'compare') renderCompare();
       if (view === 'buyback') renderBuyback();
+      if (view === 'special') renderSpecial();
 
       if (holdId) setTimeout(() => scrollToHold(holdId), 50);
       else window.scrollTo({ top: 0 });
@@ -734,6 +751,25 @@
       }).join('');
     }
 
+    function renderSpecial() {
+      const list0 = state.special || [];
+      const search = document.getElementById('special-search').value.trim().toLowerCase();
+      const sortMode = document.getElementById('special-sort').value;
+      const num = s => Number(String(s || '').replace(',', '.').replace(/[^\d.-]/g, '')) || 0;
+      const money = s => s ? escapeHtml(s) + ' Septims' : '—';
+      const who = (n, p) => n ? '<span class="font-semibold text-[#241911]">' + escapeHtml(n) + '</span>' + (p ? '<span class="block text-xs text-[#5c4938]">' + escapeHtml(p) + '</span>' : '') : '—';
+      const list = list0.filter(s => !search || [s.item, s.asker, s.askerPlace, s.buyer, s.buyerPlace, s.seller, s.sellerPlace].join(' ').toLowerCase().includes(search));
+      list.sort((a, b) => {
+        if (sortMode === 'name-asc') return a.item.localeCompare(b.item);
+        if (sortMode === 'brut-desc') return num(b.brut) - num(a.brut);
+        if (sortMode === 'net-desc') return num(b.net) - num(a.net);
+        return a.i - b.i;
+      });
+      const tbody = document.getElementById('special-tbody');
+      if (!list.length) { tbody.innerHTML = '<tr><td colspan="7" class="py-5 text-center text-sm text-[#5c4938]">Aucune vente spéciale répertoriée pour le moment.</td></tr>'; return; }
+      tbody.innerHTML = list.map(s => '<tr class="hover:bg-[#fffaf0]/60"><td class="py-2.5 pr-3 font-semibold text-[#241911]">' + escapeHtml(s.item) + '</td><td class="py-2.5 px-3">' + who(s.asker, s.askerPlace) + '</td><td class="py-2.5 px-3">' + who(s.buyer, s.buyerPlace) + '</td><td class="py-2.5 px-3">' + who(s.seller, s.sellerPlace) + '</td><td class="py-2.5 px-3 text-right font-bold text-[#8b6508] tabular-nums">' + money(s.brut) + '</td><td class="py-2.5 px-3 text-right font-bold text-[#8b6508] tabular-nums">' + money(s.net) + '</td><td class="py-2.5 px-3 text-right font-bold text-[#8b6508] tabular-nums">' + money(s.lot) + (s.qty ? '<span class="block text-xs font-normal text-[#5c4938]">lot de ' + escapeHtml(s.qty) + '</span>' : '') + '</td></tr>').join('');
+    }
+
     function renderBuyback() {
       const list0 = state.buyback || [];
       const hs = document.getElementById('buyback-filter-hold'), cs = document.getElementById('buyback-filter-cat');
@@ -774,6 +810,8 @@
     document.getElementById('nav-catalog').addEventListener('click', () => setActiveTab('catalog'));
     document.getElementById('nav-compare').addEventListener('click', () => setActiveTab('compare'));
     document.getElementById('nav-buyback').addEventListener('click', () => setActiveTab('buyback'));
+    document.getElementById('nav-special').addEventListener('click', () => setActiveTab('special'));
+    ['special-search', 'special-sort'].forEach(id => { document.getElementById(id).addEventListener('input', renderSpecial); document.getElementById(id).addEventListener('change', renderSpecial); });
     ['buyback-search', 'buyback-filter-hold', 'buyback-filter-cat', 'buyback-sort'].forEach(id => { document.getElementById(id).addEventListener('input', renderBuyback); document.getElementById(id).addEventListener('change', renderBuyback); });
     document.getElementById('filter-hold-status').addEventListener('change', renderHoldsGrid);
     ['catalog-search', 'catalog-filter-hold', 'catalog-filter-cat', 'catalog-sort'].forEach(id => {
@@ -784,7 +822,7 @@
 
     // ===== Données lues depuis le Google Sheet (Villes / Marchands / Items) =====
     const SHEET_ID = '1wn82tTBu8W4GnXiOm33jf_m3yiFhuQyuInBq6LI3Y8U';
-    const SHEET_GIDS = { villes: 0, marchands: 1765311652, items: 848658905, buyback: 904525203 };
+    const SHEET_GIDS = { villes: 0, marchands: 1765311652, items: 848658905, buyback: 904525203, special: 1170363185 };
     const NO_IMAGE = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2018"/><stop offset="1" stop-color="#1a1410"/></linearGradient></defs><rect width="600" height="300" fill="url(#g)"/></svg>');
 
     function parseCSV(text) {
@@ -871,7 +909,10 @@
         if (!h || !(r[0] || '').trim()) return;
         buyback.push({ id: 'b' + i, item: r[0].trim(), holdId: h.id, category: (r[2] || '').trim() || 'Objets divers', merchant: (r[3] || '').trim(), price: Number(String(r[4] || '').replace(',', '.').replace(/[^\d.-]/g, '')) || 0, trend: normTrend(r[5]), note: (r[6] || '').trim() });
       });
-      state = { holds, prices, buyback };
+      const spec = pre ? [] : await fetchSheet(SHEET_GIDS.special).catch(() => []);
+      const special = spec.map((r, i) => ({ i, item: (r[0] || '').trim(), asker: (r[1] || '').trim(), askerPlace: (r[2] || '').trim(), buyer: (r[3] || '').trim(), buyerPlace: (r[4] || '').trim(), seller: (r[5] || '').trim(), sellerPlace: (r[6] || '').trim(), brut: (r[7] || '').trim(), net: (r[8] || '').trim(), lot: (r[9] || '').trim(), qty: (r[10] || '').trim() })).filter(s => s.item);
+      state = { holds, prices, buyback, special };
+      document.getElementById('nav-special').classList.toggle('hidden', !!pre);
       populateDropdowns();
       updateStats();
       setActiveTab(currentView);
