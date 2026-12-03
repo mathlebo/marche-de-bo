@@ -157,6 +157,9 @@
           <button id="nav-special" type="button" class="hidden px-3.5 py-2 rounded-md text-xs sm:text-sm font-medium border transition tab-inactive">
             Ventes spéciales
           </button>
+          <button id="nav-admin" type="button" class="hidden px-3.5 py-2 rounded-md text-xs sm:text-sm font-medium border transition tab-inactive">
+            Administration
+          </button>
           <button id="nav-compare" type="button" class="px-3.5 py-2 rounded-md text-xs sm:text-sm font-medium border transition tab-inactive">
             Comparateur
           </button>
@@ -249,6 +252,21 @@
             <tbody id="catalog-tbody" class="divide-y divide-[#d8c4a0]"></tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <section id="view-admin" class="hidden space-y-5">
+      <div class="parchment-panel rounded-lg p-5 space-y-4">
+        <div><h2 class="text-lg sm:text-xl font-bold text-[#3b1c12]">Administration du registre</h2>
+        <p class="text-sm text-[#5c4938]">Les changements sont écrits directement dans le Google Sheet.</p></div>
+        <div class="flex flex-wrap gap-2 items-center">
+          <select id="adm-tab" class="border border-[#c9b48c] rounded-md px-3 py-2 text-sm bg-white"></select>
+          <input id="adm-search" type="search" placeholder="Rechercher…" class="border border-[#c9b48c] rounded-md px-3 py-2 text-sm bg-white flex-1 min-w-[10rem]">
+          <button id="adm-refresh" type="button" class="px-3.5 py-2 rounded-md text-sm font-medium border tab-inactive">Actualiser</button>
+          <button id="adm-add" type="button" class="px-3.5 py-2 rounded-md text-sm font-medium border tab-active">+ Ajouter</button>
+        </div>
+        <div id="adm-status" class="text-sm text-[#5c4938]"></div>
+        <div class="overflow-x-auto"><table class="min-w-full text-sm"><thead id="adm-thead"></thead><tbody id="adm-tbody" class="divide-y divide-[#d8c4a0]"></tbody></table></div>
       </div>
     </section>
 
@@ -477,9 +495,10 @@
       document.getElementById('view-compare').classList.toggle('hidden', view !== 'compare');
       document.getElementById('view-buyback').classList.toggle('hidden', view !== 'buyback');
       document.getElementById('view-special').classList.toggle('hidden', view !== 'special');
+      document.getElementById('view-admin').classList.toggle('hidden', view !== 'admin');
 
-      const map = { 'holds': 'nav-holds', 'catalog': 'nav-catalog', 'compare': 'nav-compare', 'buyback': 'nav-buyback', 'special': 'nav-special' };
-      ['nav-holds', 'nav-catalog', 'nav-compare', 'nav-buyback', 'nav-special'].forEach(id => {
+      const map = { 'holds': 'nav-holds', 'catalog': 'nav-catalog', 'compare': 'nav-compare', 'buyback': 'nav-buyback', 'special': 'nav-special', 'admin': 'nav-admin' };
+      ['nav-holds', 'nav-catalog', 'nav-compare', 'nav-buyback', 'nav-special', 'nav-admin'].forEach(id => {
         const el = document.getElementById(id);
         const active = map[view] === id;
         el.classList.toggle('tab-active', active);
@@ -491,6 +510,7 @@
       if (view === 'compare') renderCompare();
       if (view === 'buyback') renderBuyback();
       if (view === 'special') renderSpecial();
+      if (view === 'admin') renderAdmin();
 
       if (holdId) setTimeout(() => scrollToHold(holdId), 50);
       else window.scrollTo({ top: 0 });
@@ -807,6 +827,7 @@
     document.getElementById('nav-compare').addEventListener('click', () => setActiveTab('compare'));
     document.getElementById('nav-buyback').addEventListener('click', () => setActiveTab('buyback'));
     document.getElementById('nav-special').addEventListener('click', () => setActiveTab('special'));
+    document.getElementById('nav-admin').addEventListener('click', () => setActiveTab('admin'));
     ['special-search', 'special-sort'].forEach(id => { document.getElementById(id).addEventListener('input', renderSpecial); document.getElementById(id).addEventListener('change', renderSpecial); });
     ['buyback-search', 'buyback-filter-hold', 'buyback-filter-cat', 'buyback-sort'].forEach(id => { document.getElementById(id).addEventListener('input', renderBuyback); document.getElementById(id).addEventListener('change', renderBuyback); });
     document.getElementById('filter-hold-status').addEventListener('change', renderHoldsGrid);
@@ -909,10 +930,78 @@
       const special = spec.map((r, i) => ({ i, item: (r[0] || '').trim(), asker: (r[1] || '').trim(), askerPlace: (r[2] || '').trim(), buyer: (r[3] || '').trim(), buyerPlace: (r[4] || '').trim(), seller: (r[5] || '').trim(), sellerPlace: (r[6] || '').trim(), brut: (r[7] || '').trim(), net: (r[8] || '').trim(), lot: (r[9] || '').trim(), qty: (r[10] || '').trim() })).filter(s => s.item);
       state = { holds, prices, buyback, special };
       document.getElementById('nav-special').classList.toggle('hidden', !!pre);
+      document.getElementById('nav-admin').classList.toggle('hidden', !!pre);
       populateDropdowns();
       updateStats();
       setActiveTab(currentView);
     }
+
+
+    // ===== Administration (écriture directe dans le Sheet) =====
+    const ADM_URL = 'https://script.google.com/macros/s/AKfycbzUW43GKAeLlDmOB0YiKzBT8oWvHjU-JZC8-8xyKMi-sTMAF_jZXK0BHJvKBrp0j1J-/exec';
+    const ADM_TABS = ['Villes', 'Marchands', 'Items', 'Rachat', 'Ventes spéciales'];
+    const adm = { tab: 'Items', header: [], rows: [], loaded: false, busy: false };
+    const admEsc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    function admPw() { let p = ''; try { p = sessionStorage.getItem('marche_de_bo_pw') || ''; } catch (e) {} if (!p) { p = window.prompt('Mot de passe administrateur :') || ''; try { sessionStorage.setItem('marche_de_bo_pw', p); } catch (e) {} } return p; }
+    async function admCall(body) {
+      body.pw = admPw();
+      try {
+        const r = await fetch(ADM_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify(body) }).then(x => x.json());
+        if (!r.ok && /passe/i.test(r.error || '')) { try { sessionStorage.removeItem('marche_de_bo_pw'); } catch (e) {} }
+        return r;
+      } catch (e) { return { ok: false, error: 'Connexion impossible : ' + e.message }; }
+    }
+    function admStatus(msg, bad) { const el = document.getElementById('adm-status'); el.textContent = msg || ''; el.style.color = bad ? '#9b1c1c' : ''; }
+    async function admLoad() {
+      admStatus('Chargement…');
+      const r = await admCall({ action: 'list', tab: adm.tab });
+      if (!r.ok) { admStatus(r.error || 'Erreur', true); return; }
+      adm.header = r.header; adm.rows = r.rows; adm.loaded = true; admStatus(''); admDraw();
+    }
+    function renderAdmin() {
+      const sel = document.getElementById('adm-tab');
+      if (!sel.options.length) sel.innerHTML = ADM_TABS.map(t => '<option' + (t === adm.tab ? ' selected' : '') + '>' + admEsc(t) + '</option>').join('');
+      if (!adm.loaded) admLoad(); else admDraw();
+    }
+    function admDraw() {
+      const q = norm(document.getElementById('adm-search').value);
+      document.getElementById('adm-thead').innerHTML = '<tr class="text-left text-xs uppercase text-[#5c4938]"><th class="px-2 py-2"></th>' + adm.header.map(c => '<th class="px-2 py-2">' + admEsc(c) + '</th>').join('') + '</tr>';
+      const rows = adm.rows.filter(r => !q || norm(r.values.join(' ')).includes(q));
+      document.getElementById('adm-tbody').innerHTML = rows.map(r => '<tr><td class="px-2 py-2 whitespace-nowrap"><button type="button" data-adm="edit" data-row="' + r.row + '" class="px-2 py-1 rounded border text-xs tab-inactive">Modifier</button> <button type="button" data-adm="del" data-row="' + r.row + '" class="px-2 py-1 rounded border text-xs tab-inactive">Supprimer</button></td>' + r.values.map(v => '<td class="px-2 py-2 max-w-[14rem] truncate" title="' + admEsc(v) + '">' + admEsc(v) + '</td>').join('') + '</tr>').join('') || '<tr><td class="px-2 py-4 text-[#5c4938]" colspan="99">Aucune ligne.</td></tr>';
+    }
+    async function admRefreshSite() { try { await loadFromSheet(); } catch (e) {} }
+    function admForm(row) {
+      const cur = row ? adm.rows.find(r => r.row === row) : null;
+      const ov = document.createElement('div');
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:1rem';
+      ov.innerHTML = '<form class="parchment-panel rounded-lg p-5 space-y-3 w-full max-w-lg my-4"><h3 class="text-lg font-bold text-[#3b1c12]">' + (cur ? 'Modifier la ligne' : 'Ajouter une ligne') + ' — ' + admEsc(adm.tab) + '</h3>' +
+        adm.header.map((c, i) => '<label class="block text-sm text-[#3b1c12]">' + admEsc(c) + (/note/i.test(c) ? '<textarea rows="2"' : '<input type="text"') + ' data-i="' + i + '" class="mt-1 w-full border border-[#c9b48c] rounded-md px-3 py-2 text-sm bg-white"' + (/note/i.test(c) ? '>' + admEsc(cur ? cur.values[i] : '') + '</textarea>' : ' value="' + admEsc(cur ? cur.values[i] : '') + '">') + '</label>').join('') +
+        '<div id="adm-form-err" class="text-sm" style="color:#9b1c1c"></div><div class="flex gap-2 justify-end"><button type="button" id="adm-cancel" class="px-3.5 py-2 rounded-md text-sm border tab-inactive">Annuler</button><button type="submit" id="adm-save" class="px-3.5 py-2 rounded-md text-sm border tab-active">Enregistrer</button></div></form>';
+      document.body.appendChild(ov);
+      ov.querySelector('#adm-cancel').onclick = () => ov.remove();
+      ov.querySelector('form').onsubmit = async ev => {
+        ev.preventDefault();
+        const values = [...ov.querySelectorAll('[data-i]')].map(x => x.value);
+        const btn = ov.querySelector('#adm-save'); btn.disabled = true; btn.textContent = 'Enregistrement…';
+        const r = await admCall(cur ? { action: 'update', tab: adm.tab, row: cur.row, values } : { action: 'add', tab: adm.tab, values });
+        if (!r.ok) { ov.querySelector('#adm-form-err').textContent = r.error || 'Erreur'; btn.disabled = false; btn.textContent = 'Enregistrer'; return; }
+        ov.remove(); await admLoad(); admStatus('Enregistré dans le Sheet.'); setTimeout(admRefreshSite, 3000);
+      };
+    }
+    document.getElementById('adm-tab').addEventListener('change', e => { adm.tab = e.target.value; adm.loaded = false; adm.header = []; adm.rows = []; admDraw(); admLoad(); });
+    document.getElementById('adm-search').addEventListener('input', admDraw);
+    document.getElementById('adm-refresh').addEventListener('click', admLoad);
+    document.getElementById('adm-add').addEventListener('click', () => { if (adm.header.length) admForm(null); });
+    document.getElementById('adm-tbody').addEventListener('click', async e => {
+      const b = e.target.closest('button[data-adm]'); if (!b) return;
+      const row = Number(b.dataset.row);
+      if (b.dataset.adm === 'edit') return admForm(row);
+      if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Confirmer ?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'Supprimer'; } }, 4000); return; }
+      b.disabled = true; admStatus('Suppression…');
+      const r = await admCall({ action: 'delete', tab: adm.tab, row });
+      if (!r.ok) { admStatus(r.error || 'Erreur', true); b.disabled = false; return; }
+      await admLoad(); admStatus('Ligne supprimée.'); setTimeout(admRefreshSite, 3000);
+    });
 
     // Initialisation
     populateDropdowns();
@@ -954,7 +1043,7 @@
       const hh = await sha(norm(input.value));
       const mode = hh === MASTER_HASH ? 'live' : EDITIONS[hh];
       if (mode) {
-        try { sessionStorage.setItem(KEY, mode); } catch (err) {}
+        try { sessionStorage.setItem(KEY, mode); if (mode === 'live') sessionStorage.setItem('marche_de_bo_pw', input.value); } catch (err) {}
         setMode(mode);
         document.getElementById('lock-icon').innerHTML = '&#128275;';
         lock.style.transition = 'opacity 0.6s';
