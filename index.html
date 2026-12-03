@@ -874,19 +874,21 @@
       return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’‘`]/g, "'").replace(/\s+/g, ' ').trim();
     }
 
-    async function fetchText(gid) {
-      const url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&gid=' + gid + '&t=' + Date.now();
-      const res = await fetch(url, { cache: 'no-store' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.text();
+    let __liveP = null;
+    const GID_KEY = {}; GID_KEY[SHEET_GIDS.villes] = 'villes'; GID_KEY[SHEET_GIDS.marchands] = 'marchands'; GID_KEY[SHEET_GIDS.items] = 'items'; GID_KEY[SHEET_GIDS.buyback] = 'rachat'; GID_KEY[SHEET_GIDS.special] = 'special';
+    function liveData() {
+      if (!__liveP) {
+        let pw = '', dv = 'anon'; try { pw = sessionStorage.getItem('marche_de_bo_lpw') || ''; dv = localStorage.getItem('marche_de_bo_dev') || 'anon'; } catch (e) {}
+        __liveP = fetch('https://script.google.com/macros/s/AKfycbzUW43GKAeLlDmOB0YiKzBT8oWvHjU-JZC8-8xyKMi-sTMAF_jZXK0BHJvKBrp0j1J-/exec', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify({ action: 'live', pw: pw, dev: dv }) }).then(x => x.json()).then(r => {
+          if (!r.ok) { if (/incorrect/i.test(r.error || '')) { try { sessionStorage.clear(); } catch (e) {} location.reload(); } throw new Error(r.error || 'Lecture impossible'); }
+          return r.data;
+        });
+        __liveP.catch(() => { __liveP = null; });
+      }
+      return __liveP;
     }
-
-    async function fetchSheet(gid) {
-      const url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&gid=' + gid + '&t=' + Date.now();
-      const res = await fetch(url, { cache: 'no-store' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return parseCSV(await res.text());
-    }
+    async function fetchText(gid) { const d = await liveData(); return d[GID_KEY[gid]] || ''; }
+    async function fetchSheet(gid) { const d = await liveData(); return parseCSV(d[GID_KEY[gid]] || ''); }
 
     function normTrend(t) {
       const n = norm(t);
@@ -896,6 +898,7 @@
     }
 
     async function loadFromSheet(pre) {
+      if (!pre) __liveP = null;
       const mRaw = pre ? pre.marchands : await fetchText(SHEET_GIDS.marchands);
       const [villes, items] = pre ? [parseCSV(pre.villes), parseCSV(pre.items)] : await Promise.all([
         fetchSheet(SHEET_GIDS.villes), fetchSheet(SHEET_GIDS.items)
@@ -1143,7 +1146,6 @@
 <script>
   (function () {
     // Mot de passe du journal (simple décor de jeu de rôle, pas une vraie sécurité)
-    const MASTER_HASH = '65c42c5c120eaacfff1123d91908cf59da29574f2c4b4087e460fca543fb45a9';
     function devId_() { try { var d = localStorage.getItem('marche_de_bo_dev'); if (!d) { d = 'd' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('marche_de_bo_dev', d); } return d; } catch (e) { return 'anon'; } }
     const ADM_URL = 'https://script.google.com/macros/s/AKfycbzUW43GKAeLlDmOB0YiKzBT8oWvHjU-JZC8-8xyKMi-sTMAF_jZXK0BHJvKBrp0j1J-/exec';
     const KEY = 'marche_de_bo_unlocked';
@@ -1153,21 +1155,22 @@
     async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
     function openBook() { lock.style.display = 'none'; document.body.style.overflow = ''; }
     document.getElementById('lock-btn').addEventListener('click', function () {
-      try { sessionStorage.removeItem(KEY); sessionStorage.removeItem('marche_de_bo_pw'); sessionStorage.removeItem('marche_de_bo_ed'); } catch (e) {}
+      try { sessionStorage.removeItem(KEY); sessionStorage.removeItem('marche_de_bo_pw'); sessionStorage.removeItem('marche_de_bo_lpw'); sessionStorage.removeItem('marche_de_bo_ed'); } catch (e) {}
       location.reload();
     });
     let saved = null;
     try { saved = sessionStorage.getItem(KEY); } catch (e) {}
     let edSaved = null;
     try { edSaved = JSON.parse(sessionStorage.getItem('marche_de_bo_ed') || 'null'); } catch (e) {}
-    if (saved === 'live' || (saved === 'ed' && edSaved)) { if (saved === 'ed') window.__edition = edSaved; setMode(saved); openBook(); return; }
+    let lpwOk = false;
+    try { lpwOk = !!sessionStorage.getItem('marche_de_bo_lpw'); } catch (e) {}
+    if ((saved === 'live' && lpwOk) || (saved === 'ed' && edSaved)) { if (saved === 'ed') window.__edition = edSaved; setMode(saved); openBook(); return; }
     try { sessionStorage.removeItem(KEY); } catch (e) {}
     document.body.style.overflow = 'hidden';
     document.getElementById('lock-form').addEventListener('submit', async function (e) {
       e.preventDefault();
       const input = document.getElementById('lock-input');
-      const hh = await sha(norm(input.value));
-      let mode = hh === MASTER_HASH ? 'live' : null;
+      let mode = null;
       const errEl = document.getElementById('lock-error');
       let netErr = false, lockMsg = '';
       if (!mode) {
@@ -1176,12 +1179,12 @@
         const oldTxt = btn.textContent; btn.disabled = true; btn.textContent = 'Ouverture du journal…';
         try {
           const r = await fetch(ADM_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify({ action: 'open', pw: input.value, dev: devId_() }) }).then(x => x.json());
-          if (r.ok) { window.__edition = r.edition; try { sessionStorage.setItem('marche_de_bo_ed', JSON.stringify(r.edition)); } catch (e2) {} mode = 'ed'; } else if (r.locked) { lockMsg = r.error; }
+          if (r.ok && r.live) { try { sessionStorage.setItem('marche_de_bo_lpw', input.value); if (r.admin) sessionStorage.setItem('marche_de_bo_pw', input.value); } catch (e2) {} mode = 'live'; } else if (r.ok) { window.__edition = r.edition; try { sessionStorage.setItem('marche_de_bo_ed', JSON.stringify(r.edition)); } catch (e2) {} mode = 'ed'; } else if (r.locked) { lockMsg = r.error; }
         } catch (err) { netErr = true; }
         btn.disabled = false; btn.textContent = oldTxt;
       }
       if (mode) {
-        try { sessionStorage.setItem(KEY, mode); if (mode === 'live') sessionStorage.setItem('marche_de_bo_pw', input.value); } catch (err) {}
+        try { sessionStorage.setItem(KEY, mode); } catch (err) {}
         setMode(mode);
         document.getElementById('lock-icon').innerHTML = '&#128275;';
         lock.style.transition = 'opacity 0.6s';
