@@ -163,8 +163,8 @@
           <button id="nav-compare" type="button" class="px-3.5 py-2 rounded-md text-xs sm:text-sm font-medium border transition tab-inactive">
             Comparateur
           </button>
-          <button id="lock-btn" type="button" class="px-3.5 py-2 rounded-md text-xs sm:text-sm font-medium border transition tab-inactive" title="Se déconnecter et choisir un autre mot de passe / une autre édition">
-            &#128274; Verrouiller / changer d'édition
+          <button id="lock-btn" type="button" class="px-3.5 py-2 rounded-md text-xs sm:text-sm font-medium border transition tab-inactive" title="Se déconnecter et ouvrir un autre journal avec son mot de passe">
+            &#128274; Changer de journal
           </button>
           </nav>
       </div>
@@ -1091,6 +1091,10 @@
     function setMode(m) { window.__mode = m; if (window.__onMode) window.__onMode(m); }
     async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
     function openBook() { lock.style.display = 'none'; document.body.style.overflow = ''; }
+    document.getElementById('lock-btn').addEventListener('click', function () {
+      try { sessionStorage.removeItem(KEY); sessionStorage.removeItem('marche_de_bo_pw'); } catch (e) {}
+      location.reload();
+    });
     let saved = null;
     try { saved = sessionStorage.getItem(KEY); } catch (e) {}
     if (saved && saved !== '1') { setMode(saved); openBook(); return; }
@@ -1114,10 +1118,6 @@
       }
     });
     document.getElementById('lock-input').focus();
-    document.getElementById('lock-btn').addEventListener('click', function () {
-      try { sessionStorage.removeItem(KEY); sessionStorage.removeItem('marche_de_bo_pw'); } catch (e) {}
-      location.reload();
-    });
   })();
 </script>
 </body>
