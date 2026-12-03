@@ -971,13 +971,14 @@
 
 
     // ===== Administration (écriture directe dans le Sheet) =====
+    function devId_() { try { var d = localStorage.getItem('marche_de_bo_dev'); if (!d) { d = 'd' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('marche_de_bo_dev', d); } return d; } catch (e) { return 'anon'; } }
     const ADM_URL = 'https://script.google.com/macros/s/AKfycbzUW43GKAeLlDmOB0YiKzBT8oWvHjU-JZC8-8xyKMi-sTMAF_jZXK0BHJvKBrp0j1J-/exec';
     const ADM_TABS = ['Villes', 'Marchands', 'Items', 'Rachat', 'Ventes spéciales'];
     const adm = { tab: 'Items', header: [], rows: [], loaded: false, busy: false };
     const admEsc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     function admPw() { let p = ''; try { p = sessionStorage.getItem('marche_de_bo_pw') || ''; } catch (e) {} if (!p) { p = window.prompt('Mot de passe administrateur :') || ''; try { sessionStorage.setItem('marche_de_bo_pw', p); } catch (e) {} } return p; }
     async function admCall(body) {
-      body.pw = admPw();
+      body.pw = admPw(); body.dev = devId_();
       try {
         const r = await fetch(ADM_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify(body) }).then(x => x.json());
         if (!r.ok && /Mot de passe incorrect/i.test(r.error || '')) { try { sessionStorage.removeItem('marche_de_bo_pw'); } catch (e) {} }
@@ -1143,6 +1144,7 @@
   (function () {
     // Mot de passe du journal (simple décor de jeu de rôle, pas une vraie sécurité)
     const MASTER_HASH = '65c42c5c120eaacfff1123d91908cf59da29574f2c4b4087e460fca543fb45a9';
+    function devId_() { try { var d = localStorage.getItem('marche_de_bo_dev'); if (!d) { d = 'd' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('marche_de_bo_dev', d); } return d; } catch (e) { return 'anon'; } }
     const ADM_URL = 'https://script.google.com/macros/s/AKfycbzUW43GKAeLlDmOB0YiKzBT8oWvHjU-JZC8-8xyKMi-sTMAF_jZXK0BHJvKBrp0j1J-/exec';
     const KEY = 'marche_de_bo_unlocked';
     const lock = document.getElementById('lock-screen');
@@ -1173,7 +1175,7 @@
         errEl.classList.add('hidden');
         const oldTxt = btn.textContent; btn.disabled = true; btn.textContent = 'Ouverture du journal…';
         try {
-          const r = await fetch(ADM_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify({ action: 'open', pw: input.value }) }).then(x => x.json());
+          const r = await fetch(ADM_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify({ action: 'open', pw: input.value, dev: devId_() }) }).then(x => x.json());
           if (r.ok) { window.__edition = r.edition; try { sessionStorage.setItem('marche_de_bo_ed', JSON.stringify(r.edition)); } catch (e2) {} mode = 'ed'; } else if (r.locked) { lockMsg = r.error; }
         } catch (err) { netErr = true; }
         btn.disabled = false; btn.textContent = oldTxt;
