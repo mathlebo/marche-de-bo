@@ -1167,14 +1167,14 @@
       const hh = await sha(norm(input.value));
       let mode = hh === MASTER_HASH ? 'live' : null;
       const errEl = document.getElementById('lock-error');
-      let netErr = false;
+      let netErr = false, lockMsg = '';
       if (!mode) {
         const btn = document.querySelector('#lock-form button[type=submit]');
         errEl.classList.add('hidden');
         const oldTxt = btn.textContent; btn.disabled = true; btn.textContent = 'Ouverture du journal…';
         try {
           const r = await fetch(ADM_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify({ action: 'open', pw: input.value }) }).then(x => x.json());
-          if (r.ok) { window.__edition = r.edition; try { sessionStorage.setItem('marche_de_bo_ed', JSON.stringify(r.edition)); } catch (e2) {} mode = 'ed'; }
+          if (r.ok) { window.__edition = r.edition; try { sessionStorage.setItem('marche_de_bo_ed', JSON.stringify(r.edition)); } catch (e2) {} mode = 'ed'; } else if (r.locked) { lockMsg = r.error; }
         } catch (err) { netErr = true; }
         btn.disabled = false; btn.textContent = oldTxt;
       }
@@ -1186,7 +1186,7 @@
         setTimeout(function () { lock.style.opacity = '0'; }, 400);
         setTimeout(openBook, 1000);
       } else {
-        errEl.textContent = netErr ? 'Impossible de joindre le journal pour le moment. Réessayez dans un instant.' : 'Le cadenas reste fermé : ce n\'est pas le bon mot de passe.';
+        errEl.textContent = lockMsg ? lockMsg : netErr ? 'Impossible de joindre le journal pour le moment. Réessayez dans un instant.' : 'Le cadenas reste fermé : ce n\'est pas le bon mot de passe.';
         errEl.classList.remove('hidden');
         input.value = '';
         input.focus();
