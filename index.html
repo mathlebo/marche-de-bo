@@ -927,8 +927,8 @@
       if (mode === 'live') await loadFromSheet();
       else {
         const ed = await fetch('edition-' + encodeURIComponent(mode) + '.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
-        if (ed.edition) {
-          document.getElementById('edition-num').textContent = 'Édition ' + ed.edition;
+        if (ed.edition || ed.title) {
+          document.getElementById('edition-num').textContent = ed.title || ('Édition ' + ed.edition);
           document.getElementById('edition-date').textContent = ed.date || '';
           document.getElementById('edition-banner').classList.remove('hidden');
         }
@@ -941,7 +941,7 @@
   (function () {
     // Mot de passe du journal (simple décor de jeu de rôle, pas une vraie sécurité)
     const MASTER_HASH = '65c42c5c120eaacfff1123d91908cf59da29574f2c4b4087e460fca543fb45a9';
-    const EDITIONS = { '2d3a255d588e141c64c1cea5b8b566ad33edee7614dd8a454bceb8e23977dbed': '1' };
+    const EDITIONS = { '2d3a255d588e141c64c1cea5b8b566ad33edee7614dd8a454bceb8e23977dbed': '1', '3a8625150c784de02b475633e838e86ff6eaa324153c12c46121d251060a4eed': 'roche-ebene' };
     const KEY = 'marche_de_bo_unlocked';
     const lock = document.getElementById('lock-screen');
     const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
