@@ -954,7 +954,9 @@
     function admStatus(msg, bad) { const el = document.getElementById('adm-status'); el.textContent = msg || ''; el.style.color = bad ? '#9b1c1c' : ''; }
     async function admLoad() {
       admStatus('Chargement…');
-      const r = await admCall({ action: 'list', tab: adm.tab });
+      const wanted = adm.tab;
+      const r = await admCall({ action: 'list', tab: wanted });
+      if (wanted !== adm.tab) return;
       if (!r.ok) { admStatus(r.error || 'Erreur', true); return; }
       adm.header = r.header; adm.rows = r.rows; adm.loaded = true; admStatus(''); admDraw();
     }
