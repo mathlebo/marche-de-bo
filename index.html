@@ -173,7 +173,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
       <div class="flex flex-wrap items-center gap-4 sm:gap-6">
         <span>Chandeliers : <strong id="stat-holds" class="text-[#f7e3a1] tabular-nums">9</strong></span>
-        <span>Marchands suivis : <strong id="stat-merchants" class="text-[#f7e3a1] tabular-nums">0</strong></span>
+        <span>Établissements suivis : <strong id="stat-merchants" class="text-[#f7e3a1] tabular-nums">0</strong></span>
         <span>Prix répertoriés : <strong id="stat-items" class="text-[#f7e3a1] tabular-nums">0</strong></span>
       </div>
       </div>
@@ -222,7 +222,7 @@
           </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <input id="catalog-search" type="search" placeholder="Rechercher un objet, marchand..." class="bg-[#fffaf0] border border-[#b89f72] rounded px-3 py-2 text-sm text-[#241911]" />
+          <input id="catalog-search" type="search" placeholder="Rechercher un objet, établissement, personne..." class="bg-[#fffaf0] border border-[#b89f72] rounded px-3 py-2 text-sm text-[#241911]" />
           <select id="catalog-filter-hold" class="bg-[#fffaf0] border border-[#b89f72] rounded px-3 py-2 text-sm text-[#241911]">
             <option value="all">Tous les chandeliers</option>
           </select>
@@ -244,7 +244,7 @@
                 <th class="py-2.5 pr-3">Objet</th>
                 <th class="py-2.5 px-3">Chandelier</th>
                 <th class="py-2.5 px-3">Catégorie</th>
-                <th class="py-2.5 px-3">Marchand</th>
+                <th class="py-2.5 px-3">Établissement</th>
                 <th class="py-2.5 px-3 text-right">Prix de vente</th>
                 <th class="py-2.5 px-3">Tendance</th>
               </tr>
@@ -288,12 +288,12 @@
         <div><h2 class="text-lg sm:text-xl font-bold text-[#3b1c12]">Grand Registre des Prix de Rachat</h2>
         <p class="text-sm text-[#5c4938]">Les tarifs auxquels les marchands rachètent mes marchandises.</p></div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <input id="buyback-search" type="search" placeholder="Rechercher un objet, marchand..." class="bg-[#fffaf0] border border-[#b89f72] rounded px-3 py-2 text-sm text-[#241911]" />
+          <input id="buyback-search" type="search" placeholder="Rechercher un objet, établissement, personne..." class="bg-[#fffaf0] border border-[#b89f72] rounded px-3 py-2 text-sm text-[#241911]" />
           <select id="buyback-filter-hold" class="bg-[#fffaf0] border border-[#b89f72] rounded px-3 py-2 text-sm text-[#241911]"><option value="all">Tous les chandeliers</option></select>
           <select id="buyback-filter-cat" class="bg-[#fffaf0] border border-[#b89f72] rounded px-3 py-2 text-sm text-[#241911]"><option value="all">Toutes les catégories</option></select>
           <select id="buyback-sort" class="bg-[#fffaf0] border border-[#b89f72] rounded px-3 py-2 text-sm text-[#241911]"><option value="name-asc">Nom (A &rarr; Z)</option><option value="price-desc">Prix (du plus élevé au plus bas)</option><option value="price-asc">Prix (du plus bas au plus élevé)</option><option value="hold-asc">Chandelier (A &rarr; Z)</option></select>
         </div>
-        <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-sm"><thead><tr class="border-b-2 border-[#b89f72] text-[#4a3623] font-medieval text-xs uppercase"><th class="py-2.5 pr-3">Objet</th><th class="py-2.5 px-3">Chandelier</th><th class="py-2.5 px-3">Catégorie</th><th class="py-2.5 px-3">Marchand</th><th class="py-2.5 px-3 text-right">Prix de rachat</th><th class="py-2.5 px-3">Tendance</th></tr></thead><tbody id="buyback-tbody" class="divide-y divide-[#d8c4a0]"></tbody></table></div>
+        <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-sm"><thead><tr class="border-b-2 border-[#b89f72] text-[#4a3623] font-medieval text-xs uppercase"><th class="py-2.5 pr-3">Objet</th><th class="py-2.5 px-3">Chandelier</th><th class="py-2.5 px-3">Catégorie</th><th class="py-2.5 px-3">Établissement</th><th class="py-2.5 px-3 text-right">Prix de rachat</th><th class="py-2.5 px-3">Tendance</th></tr></thead><tbody id="buyback-tbody" class="divide-y divide-[#d8c4a0]"></tbody></table></div>
       </div>
     </section>
 
@@ -548,7 +548,7 @@
                 <p class="line-clamp-2 text-[#5c4938]">${escapeHtml(hold.notes)}</p>
               </div>
               <div class="pt-2 border-t border-[#d8c4a0] flex items-center justify-between text-xs font-semibold text-[#3b1c12]">
-                <span>${hold.merchants.length} marchand(s)</span>
+                <span>${hold.merchants.length} établissement(s)</span>
                 <span>Voir la fiche &darr;</span>
               </div>
             </div>
@@ -569,10 +569,11 @@
             <div class="bg-[#fffaf0] border border-[#d6c29d] rounded p-3">
               <p class="font-bold text-sm text-[#241911]">${escapeHtml(m.name)}</p>
               <p class="text-xs text-[#5c4938]">${escapeHtml(m.shop)}</p>
+              ${m.people ? `<p class="text-xs text-[#4a3623] mt-1"><strong>Sur place :</strong> ${escapeHtml(m.people)}</p>` : ''}
               <p class="text-xs text-[#7f1d1d] font-medium mt-1">${escapeHtml(m.type)}</p>
               ${m.note ? `<p class="text-xs text-[#5c4938] mt-1">${escapeHtml(m.note)}</p>` : ''}
             </div>`).join('')
-          : '<p class="text-sm text-[#5c4938] col-span-full">Aucun marchand enregistré pour cette ville.</p>';
+          : '<p class="text-sm text-[#5c4938] col-span-full">Aucun établissement enregistré pour ce chandelier.</p>';
 
         const PRICE_LIMIT = 10;
         const holdPrices = state.prices.filter(p => p.holdId === hold.id)
@@ -635,7 +636,7 @@
           </div>
 
           <div class="parchment-panel rounded-lg p-5 space-y-4">
-            <h3 class="text-lg font-bold text-[#3b1c12]">Échoppes &amp; Marchands locaux</h3>
+            <h3 class="text-lg font-bold text-[#3b1c12]">Établissements &amp; Marchands locaux</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${merchants}</div>
           </div>
 
@@ -647,7 +648,7 @@
                   <tr class="border-b-2 border-[#b89f72] text-[#4a3623] font-medieval text-xs uppercase">
                     <th class="py-2.5 pr-3">Objet</th>
                     <th class="py-2.5 px-3">Catégorie</th>
-                    <th class="py-2.5 px-3">Marchand</th>
+                    <th class="py-2.5 px-3">Établissement</th>
                     <th class="py-2.5 px-3 text-right">Prix de vente</th>
                     <th class="py-2.5 px-3">Tendance</th>
                     <th class="py-2.5 pl-3">Notes</th>
@@ -683,8 +684,8 @@
         if (holdFilter !== 'all' && p.holdId !== holdFilter) return false;
         if (catFilter !== 'all' && p.category !== catFilter) return false;
         if (search) {
-          const hay = `${p.item} ${p.merchant} ${p.note} ${holdMap[p.holdId] || ''}`.toLowerCase();
-          if (!hay.includes(search)) return false;
+          const hay = norm(`${p.item} ${p.merchant} ${p.mextra || ''} ${p.note} ${holdMap[p.holdId] || ''}`);
+          if (!hay.includes(norm(search))) return false;
         }
         return true;
       });
@@ -751,7 +752,7 @@
                   <strong class="text-sm text-[#241911]">${escapeHtml(hold ? hold.name : m.holdId)}</strong>
                   ${idx === 0 ? '<span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-[#b8860b] text-white">Meilleur prix</span>' : ''}
                 </div>
-                <p class="text-xs text-[#5c4938]">Marchand : ${escapeHtml(m.merchant || 'Non précisé')} &bull; ${escapeHtml(m.note || 'Tarif relevé')}</p>
+                <p class="text-xs text-[#5c4938]">Établissement : ${escapeHtml(m.merchant || 'Non précisé')} &bull; ${escapeHtml(m.note || 'Tarif relevé')}</p>
               </div>
             </div>
             <div class="sm:w-56 space-y-1">
@@ -802,7 +803,7 @@
       const list = list0.filter(p => {
         if (hs.value !== 'all' && p.holdId !== hs.value) return false;
         if (cs.value !== 'all' && p.category !== cs.value) return false;
-        if (search && !(p.item + ' ' + p.merchant + ' ' + p.note + ' ' + (holdMap[p.holdId] || '')).toLowerCase().includes(search)) return false;
+        if (search && !norm(p.item + ' ' + p.merchant + ' ' + (p.mextra || '') + ' ' + p.note + ' ' + (holdMap[p.holdId] || '')).includes(norm(search))) return false;
         return true;
       });
       list.sort((a, b) => {
@@ -865,6 +866,13 @@
       return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’‘`]/g, "'").replace(/\s+/g, ' ').trim();
     }
 
+    async function fetchText(gid) {
+      const url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&gid=' + gid + '&t=' + Date.now();
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    }
+
     async function fetchSheet(gid) {
       const url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&gid=' + gid + '&t=' + Date.now();
       const res = await fetch(url, { cache: 'no-store' });
@@ -880,9 +888,12 @@
     }
 
     async function loadFromSheet(pre) {
-      const [villes, marchands, items] = pre ? [parseCSV(pre.villes), parseCSV(pre.marchands), parseCSV(pre.items)] : await Promise.all([
-        fetchSheet(SHEET_GIDS.villes), fetchSheet(SHEET_GIDS.marchands), fetchSheet(SHEET_GIDS.items)
+      const mRaw = pre ? pre.marchands : await fetchText(SHEET_GIDS.marchands);
+      const [villes, items] = pre ? [parseCSV(pre.villes), parseCSV(pre.items)] : await Promise.all([
+        fetchSheet(SHEET_GIDS.villes), fetchSheet(SHEET_GIDS.items)
       ]);
+      const marchands = parseCSV(mRaw);
+      const newFmt = norm(String(mRaw).split('\n')[0]).includes('etablissement');
       if (!villes.length) return;
       const imageById = {};
       const holds = villes.map((r, i) => ({
@@ -900,12 +911,22 @@
       const byName = Object.fromEntries(holds.map(h => [norm(h.name), h]));
       marchands.forEach((r, i) => {
         const h = byName[norm(r[0])];
-        if (!h || !(r[1] || '').trim()) return;
-        h.merchants.push({
-          id: 'm' + i, name: r[1].trim(), shop: (r[2] || '').trim(),
-          type: (r[3] || '').trim() || 'Marchand',
-          note: (r[4] || '').trim()
-        });
+        if (!h) return;
+        if (newFmt) {
+          if (!(r[2] || '').trim()) return;
+          h.merchants.push({
+            id: 'm' + i, name: r[2].trim(), shop: (r[1] || '').trim(), people: (r[3] || '').trim(),
+            type: (r[4] || '').trim() || 'Marchand',
+            note: (r[5] || '').trim()
+          });
+        } else {
+          if (!(r[1] || '').trim()) return;
+          h.merchants.push({
+            id: 'm' + i, name: r[1].trim(), shop: (r[2] || '').trim(), people: '',
+            type: (r[3] || '').trim() || 'Marchand',
+            note: (r[4] || '').trim()
+          });
+        }
       });
       const prices = [];
       items.forEach((r, i) => {
@@ -929,6 +950,9 @@
       });
       const spec = pre ? [] : await fetchSheet(SHEET_GIDS.special).catch(() => []);
       const special = spec.map((r, i) => ({ i, item: (r[0] || '').trim(), asker: (r[1] || '').trim(), askerPlace: (r[2] || '').trim(), buyer: (r[3] || '').trim(), buyerPlace: (r[4] || '').trim(), seller: (r[5] || '').trim(), sellerPlace: (r[6] || '').trim(), brut: (r[7] || '').trim(), net: (r[8] || '').trim(), lot: (r[9] || '').trim(), qty: (r[10] || '').trim() })).filter(s => s.item);
+      const extraFor = p => { const h = holds.find(x => x.id === p.holdId); const m = h && h.merchants.find(x => norm(x.name) === norm(p.merchant)); return m ? (m.people + ' ' + m.shop).trim() : ''; };
+      prices.forEach(p => { p.mextra = extraFor(p); });
+      buyback.forEach(p => { p.mextra = extraFor(p); });
       state = { holds, prices, buyback, special };
       document.getElementById('nav-special').classList.toggle('hidden', !!pre);
       document.getElementById('nav-admin').classList.toggle('hidden', !!pre);
