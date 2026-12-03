@@ -270,7 +270,12 @@
           <button id="adm-add" type="button" class="px-3.5 py-2 rounded-md text-sm font-medium border tab-active">+ Ajouter</button>
         </div>
         <div id="adm-status" class="text-sm text-[#5c4938]"></div>
-        <div class="overflow-x-auto"><table class="min-w-full text-sm"><thead id="adm-thead"></thead><tbody id="adm-tbody" class="divide-y divide-[#d8c4a0]"></tbody></table></div>
+        <div id="adm-ed" class="hidden space-y-3">
+          <p class="text-sm text-[#5c4938]">Une édition est une copie figée du Sheet (Villes, Marchands, Items, Rachat), protégée par son propre mot de passe. La date reste celle de la première publication.</p>
+          <div><button id="ed-new" type="button" class="px-3.5 py-2 rounded-md text-sm font-medium border tab-active">+ Publier une nouvelle édition</button></div>
+          <div class="overflow-x-auto"><table class="min-w-full text-sm"><thead><tr class="text-left text-xs uppercase text-[#5c4938]"><th class="px-2 py-2"></th><th class="px-2 py-2">Édition</th><th class="px-2 py-2">Date</th><th class="px-2 py-2">Mot de passe</th><th class="px-2 py-2">Données du</th></tr></thead><tbody id="ed-tbody" class="divide-y divide-[#d8c4a0]"></tbody></table></div>
+        </div>
+        <div id="adm-table-wrap" class="overflow-x-auto"><table class="min-w-full text-sm"><thead id="adm-thead"></thead><tbody id="adm-tbody" class="divide-y divide-[#d8c4a0]"></tbody></table></div>
       </div>
     </section>
 
@@ -981,6 +986,7 @@
     }
     function admStatus(msg, bad) { const el = document.getElementById('adm-status'); el.textContent = msg || ''; el.style.color = bad ? '#9b1c1c' : ''; }
     async function admLoad() {
+      if (adm.tab === '__ed') return edLoad();
       admStatus('Chargement…');
       const wanted = adm.tab;
       const r = await admCall({ action: 'list', tab: wanted });
@@ -990,7 +996,9 @@
     }
     function renderAdmin() {
       const sel = document.getElementById('adm-tab');
-      if (!sel.options.length) sel.innerHTML = ADM_TABS.map(t => '<option' + (t === adm.tab ? ' selected' : '') + '>' + admEsc(t) + '</option>').join('');
+      if (!sel.options.length) sel.innerHTML = ADM_TABS.map(t => '<option' + (t === adm.tab ? ' selected' : '') + '>' + admEsc(t) + '</option>').join('') + '<option value="__ed">✦ Éditions (journaux figés)</option>';
+      if (adm.tab === '__ed') { admMode(true); edLoad(); return; }
+      admMode(false);
       if (!adm.loaded) admLoad(); else admDraw();
     }
     const ADM_MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
@@ -1038,7 +1046,7 @@
         ov.remove(); await admLoad(); admStatus('Enregistré dans le Sheet.'); setTimeout(admRefreshSite, 3000);
       };
     }
-    document.getElementById('adm-tab').addEventListener('change', e => { adm.tab = e.target.value; adm.loaded = false; adm.header = []; adm.rows = []; admDraw(); admLoad(); });
+    document.getElementById('adm-tab').addEventListener('change', e => { adm.tab = e.target.value; if (adm.tab === '__ed') { adm.loaded = false; admMode(true); edLoad(); return; } admMode(false); adm.loaded = false; adm.header = []; adm.rows = []; admDraw(); admLoad(); });
     document.getElementById('adm-search').addEventListener('input', admDraw);
     document.getElementById('adm-filter').addEventListener('change', admDraw);
     document.getElementById('adm-refresh').addEventListener('click', admLoad);
@@ -1061,6 +1069,57 @@
       await admLoad(); admStatus('Ligne supprimée.'); setTimeout(admRefreshSite, 3000);
     });
 
+    // ===== Éditions figées (gérées depuis Administration) =====
+    let edList = [];
+    function admMode(isEd) {
+      ['adm-search', 'adm-filter', 'adm-add'].forEach(id => document.getElementById(id).classList.toggle('hidden', isEd));
+      document.getElementById('adm-table-wrap').classList.toggle('hidden', isEd);
+      document.getElementById('adm-ed').classList.toggle('hidden', !isEd);
+    }
+    function edFmt(d) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? (+m[3] + ' ' + ADM_MOIS[+m[2] - 1] + ' ' + m[1]) : (d || ''); }
+    async function edLoad() {
+      admStatus('Chargement des éditions…');
+      const r = await admCall({ action: 'ed_list' });
+      if (adm.tab !== '__ed') return;
+      if (!r.ok) { admStatus(r.error || 'Erreur', true); return; }
+      edList = r.editions; admStatus(''); edDraw();
+    }
+    function edDraw() {
+      document.getElementById('ed-tbody').innerHTML = edList.map(e => '<tr><td class="px-2 py-2 whitespace-nowrap"><button type="button" data-ed="upd" data-id="' + admEsc(e.id) + '" class="px-2 py-1 rounded border text-xs tab-inactive" title="Remplace les données par celles du Sheet actuel (la date ne change pas)">Mettre à jour</button> <button type="button" data-ed="edit" data-id="' + admEsc(e.id) + '" class="px-2 py-1 rounded border text-xs tab-inactive">Modifier</button> <button type="button" data-ed="del" data-id="' + admEsc(e.id) + '" class="px-2 py-1 rounded border text-xs tab-inactive">Supprimer</button></td><td class="px-2 py-2 font-semibold">' + admEsc(e.title) + '</td><td class="px-2 py-2 whitespace-nowrap">' + admEsc(e.date) + '</td><td class="px-2 py-2">' + admEsc(e.pw) + '</td><td class="px-2 py-2 whitespace-nowrap">' + admEsc(edFmt(e.updated)) + '</td></tr>').join('') || '<tr><td class="px-2 py-4 text-[#5c4938]" colspan="5">Aucune édition publiée.</td></tr>';
+    }
+    function edForm(cur) {
+      const ov = document.createElement('div');
+      ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:1rem';
+      const inp = (label, name, val, ph) => '<label class="block text-sm text-[#3b1c12]">' + label + '<input type="text" data-f="' + name + '" value="' + admEsc(val) + '" placeholder="' + admEsc(ph || '') + '" class="mt-1 w-full border border-[#c9b48c] rounded-md px-3 py-2 text-sm bg-white"></label>';
+      ov.innerHTML = '<form class="parchment-panel rounded-lg p-5 space-y-3 w-full max-w-lg my-4"><h3 class="text-lg font-bold text-[#3b1c12]">' + (cur ? 'Modifier l’édition' : 'Publier une nouvelle édition') + '</h3>' +
+        (cur ? '' : '<p class="text-sm text-[#5c4938]">Une copie figée du Sheet actuel sera enregistrée.</p>') +
+        inp('Titre affiché en haut de la page', 'title', cur ? cur.title : '', 'Édition 2') +
+        inp(cur ? 'Date' : 'Date (laisser vide = aujourd’hui)', 'date', cur ? cur.date : '', 'ex. 4 décembre 2026') +
+        inp('Mot de passe de l’édition', 'pw', cur ? cur.pw : '', '') +
+        '<div id="ed-form-err" class="text-sm" style="color:#9b1c1c"></div><div class="flex gap-2 justify-end"><button type="button" id="ed-cancel" class="px-3.5 py-2 rounded-md text-sm border tab-inactive">Annuler</button><button type="submit" id="ed-save" class="px-3.5 py-2 rounded-md text-sm border tab-active">' + (cur ? 'Enregistrer' : 'Publier') + '</button></div></form>';
+      document.body.appendChild(ov);
+      ov.querySelector('#ed-cancel').onclick = () => ov.remove();
+      ov.querySelector('form').onsubmit = async ev => {
+        ev.preventDefault();
+        const g = n => ov.querySelector('[data-f="' + n + '"]').value;
+        const btn = ov.querySelector('#ed-save'); btn.disabled = true; btn.textContent = cur ? 'Enregistrement…' : 'Publication…';
+        const r = await admCall(cur ? { action: 'ed_edit', id: cur.id, title: g('title'), date: g('date'), edPw: g('pw') } : { action: 'ed_publish', title: g('title'), date: g('date'), edPw: g('pw') });
+        if (!r.ok) { ov.querySelector('#ed-form-err').textContent = r.error || 'Erreur'; btn.disabled = false; btn.textContent = cur ? 'Enregistrer' : 'Publier'; return; }
+        ov.remove(); edList = r.editions; edDraw(); admStatus(cur ? 'Édition modifiée.' : 'Édition publiée.');
+      };
+    }
+    document.getElementById('ed-new').addEventListener('click', () => edForm(null));
+    document.getElementById('ed-tbody').addEventListener('click', async e => {
+      const b = e.target.closest('button[data-ed]'); if (!b) return;
+      const id = b.dataset.id, cur = edList.find(x => x.id === id), act = b.dataset.ed;
+      if (act === 'edit') return edForm(cur);
+      if (!b.dataset.armed) { const t = b.textContent; b.dataset.armed = '1'; b.textContent = 'Confirmer ?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = t; } }, 4000); return; }
+      b.disabled = true; admStatus(act === 'upd' ? 'Mise à jour de l’édition…' : 'Suppression…');
+      const r = await admCall({ action: act === 'upd' ? 'ed_update' : 'ed_delete', id });
+      if (!r.ok) { admStatus(r.error || 'Erreur', true); b.disabled = false; return; }
+      edList = r.editions; edDraw(); admStatus(act === 'upd' ? 'Édition mise à jour avec les données actuelles du Sheet.' : 'Édition supprimée.');
+    });
+
     // Initialisation
     populateDropdowns();
     updateStats();
@@ -1069,7 +1128,7 @@
     try {
       if (mode === 'live') await loadFromSheet();
       else {
-        const ed = await fetch('edition-' + encodeURIComponent(mode) + '.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
+        const ed = window.__edition || await fetch('edition-' + encodeURIComponent(mode) + '.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
         if (ed.edition || ed.title) {
           document.getElementById('edition-num').textContent = ed.title || ('Édition ' + ed.edition);
           document.getElementById('edition-date').textContent = ed.date || '';
@@ -1084,7 +1143,7 @@
   (function () {
     // Mot de passe du journal (simple décor de jeu de rôle, pas une vraie sécurité)
     const MASTER_HASH = '65c42c5c120eaacfff1123d91908cf59da29574f2c4b4087e460fca543fb45a9';
-    const EDITIONS = { '2d3a255d588e141c64c1cea5b8b566ad33edee7614dd8a454bceb8e23977dbed': '1', '3a8625150c784de02b475633e838e86ff6eaa324153c12c46121d251060a4eed': 'roche-ebene' };
+    const ADM_URL = 'https://script.google.com/macros/s/AKfycbzUW43GKAeLlDmOB0YiKzBT8oWvHjU-JZC8-8xyKMi-sTMAF_jZXK0BHJvKBrp0j1J-/exec';
     const KEY = 'marche_de_bo_unlocked';
     const lock = document.getElementById('lock-screen');
     const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
@@ -1092,18 +1151,33 @@
     async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
     function openBook() { lock.style.display = 'none'; document.body.style.overflow = ''; }
     document.getElementById('lock-btn').addEventListener('click', function () {
-      try { sessionStorage.removeItem(KEY); sessionStorage.removeItem('marche_de_bo_pw'); } catch (e) {}
+      try { sessionStorage.removeItem(KEY); sessionStorage.removeItem('marche_de_bo_pw'); sessionStorage.removeItem('marche_de_bo_ed'); } catch (e) {}
       location.reload();
     });
     let saved = null;
     try { saved = sessionStorage.getItem(KEY); } catch (e) {}
-    if (saved && saved !== '1') { setMode(saved); openBook(); return; }
+    let edSaved = null;
+    try { edSaved = JSON.parse(sessionStorage.getItem('marche_de_bo_ed') || 'null'); } catch (e) {}
+    if (saved === 'live' || (saved === 'ed' && edSaved)) { if (saved === 'ed') window.__edition = edSaved; setMode(saved); openBook(); return; }
+    try { sessionStorage.removeItem(KEY); } catch (e) {}
     document.body.style.overflow = 'hidden';
     document.getElementById('lock-form').addEventListener('submit', async function (e) {
       e.preventDefault();
       const input = document.getElementById('lock-input');
       const hh = await sha(norm(input.value));
-      const mode = hh === MASTER_HASH ? 'live' : EDITIONS[hh];
+      let mode = hh === MASTER_HASH ? 'live' : null;
+      const errEl = document.getElementById('lock-error');
+      let netErr = false;
+      if (!mode) {
+        const btn = document.querySelector('#lock-form button[type=submit]');
+        errEl.classList.add('hidden');
+        const oldTxt = btn.textContent; btn.disabled = true; btn.textContent = 'Ouverture du journal…';
+        try {
+          const r = await fetch(ADM_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify({ action: 'open', pw: input.value }) }).then(x => x.json());
+          if (r.ok) { window.__edition = r.edition; try { sessionStorage.setItem('marche_de_bo_ed', JSON.stringify(r.edition)); } catch (e2) {} mode = 'ed'; }
+        } catch (err) { netErr = true; }
+        btn.disabled = false; btn.textContent = oldTxt;
+      }
       if (mode) {
         try { sessionStorage.setItem(KEY, mode); if (mode === 'live') sessionStorage.setItem('marche_de_bo_pw', input.value); } catch (err) {}
         setMode(mode);
@@ -1112,7 +1186,8 @@
         setTimeout(function () { lock.style.opacity = '0'; }, 400);
         setTimeout(openBook, 1000);
       } else {
-        document.getElementById('lock-error').classList.remove('hidden');
+        errEl.textContent = netErr ? 'Impossible de joindre le journal pour le moment. Réessayez dans un instant.' : 'Le cadenas reste fermé : ce n\'est pas le bon mot de passe.';
+        errEl.classList.remove('hidden');
         input.value = '';
         input.focus();
       }
@@ -1122,4 +1197,4 @@
 </script>
 </body>
 </html>
-<!-- rev:1796319133138 -->
+<!-- rev:1796319625979 -->
