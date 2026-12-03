@@ -163,6 +163,9 @@
           <button id="nav-compare" type="button" class="px-3.5 py-2 rounded-md text-xs sm:text-sm font-medium border transition tab-inactive">
             Comparateur
           </button>
+          <button id="lock-btn" type="button" class="px-3.5 py-2 rounded-md text-xs sm:text-sm font-medium border transition tab-inactive" title="Se déconnecter et choisir un autre mot de passe / une autre édition">
+            &#128274; Verrouiller / changer d'édition
+          </button>
           </nav>
       </div>
     </div>
@@ -1111,6 +1114,10 @@
       }
     });
     document.getElementById('lock-input').focus();
+    document.getElementById('lock-btn').addEventListener('click', function () {
+      try { sessionStorage.removeItem(KEY); sessionStorage.removeItem('marche_de_bo_pw'); } catch (e) {}
+      location.reload();
+    });
   })();
 </script>
 </body>
