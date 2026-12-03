@@ -262,6 +262,7 @@
         <div class="flex flex-wrap gap-2 items-center">
           <select id="adm-tab" class="border border-[#c9b48c] rounded-md px-3 py-2 text-sm bg-white"></select>
           <input id="adm-search" type="search" placeholder="Rechercher…" class="border border-[#c9b48c] rounded-md px-3 py-2 text-sm bg-white flex-1 min-w-[10rem]">
+          <select id="adm-filter" class="border border-[#c9b48c] rounded-md px-3 py-2 text-sm bg-white"><option value="all">Toutes</option><option value="red">À vérifier (rouges)</option><option value="green">À jour (vertes)</option></select>
           <button id="adm-refresh" type="button" class="px-3.5 py-2 rounded-md text-sm font-medium border tab-inactive">Actualiser</button>
           <button id="adm-add" type="button" class="px-3.5 py-2 rounded-md text-sm font-medium border tab-active">+ Ajouter</button>
         </div>
@@ -965,11 +966,31 @@
       if (!sel.options.length) sel.innerHTML = ADM_TABS.map(t => '<option' + (t === adm.tab ? ' selected' : '') + '>' + admEsc(t) + '</option>').join('');
       if (!adm.loaded) admLoad(); else admDraw();
     }
+    const ADM_MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+    function admToday() { return new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Toronto' }).format(new Date()); }
+    function admAge(r) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(r.updated || ''); if (!m) return null;
+      const t = admToday().split('-').map(Number);
+      return Math.round((Date.UTC(t[0], t[1] - 1, t[2]) - Date.UTC(+m[1], +m[2] - 1, +m[3])) / 86400000);
+    }
+    function admOld(r) { const a = admAge(r); return a === null || a > 7; }
+    function admBadge(r) {
+      const a = admAge(r), old = admOld(r);
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(r.updated || '');
+      const label = m ? (+m[3] + ' ' + ADM_MOIS[+m[2] - 1] + ' ' + m[1]) : 'Jamais';
+      const sub = a === null ? '' : (a <= 0 ? " aujourd’hui" : ' · il y a ' + a + ' j');
+      const st = old ? 'background:#fee2e2;color:#991b1b;border:1px solid #fca5a5' : 'background:#dcfce7;color:#166534;border:1px solid #86efac';
+      return '<td class="px-2 py-2 whitespace-nowrap"><span style="' + st + ';border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600">' + label + sub + '</span></td>';
+    }
     function admDraw() {
       const q = norm(document.getElementById('adm-search').value);
-      document.getElementById('adm-thead').innerHTML = '<tr class="text-left text-xs uppercase text-[#5c4938]"><th class="px-2 py-2"></th>' + adm.header.map(c => '<th class="px-2 py-2">' + admEsc(c) + '</th>').join('') + '</tr>';
-      const rows = adm.rows.filter(r => !q || norm(r.values.join(' ')).includes(q));
-      document.getElementById('adm-tbody').innerHTML = rows.map(r => '<tr><td class="px-2 py-2 whitespace-nowrap"><button type="button" data-adm="edit" data-row="' + r.row + '" class="px-2 py-1 rounded border text-xs tab-inactive">Modifier</button> <button type="button" data-adm="del" data-row="' + r.row + '" class="px-2 py-1 rounded border text-xs tab-inactive">Supprimer</button></td>' + r.values.map(v => '<td class="px-2 py-2 max-w-[14rem] truncate" title="' + admEsc(v) + '">' + admEsc(v) + '</td>').join('') + '</tr>').join('') || '<tr><td class="px-2 py-4 text-[#5c4938]" colspan="99">Aucune ligne.</td></tr>';
+      document.getElementById('adm-thead').innerHTML = '<tr class="text-left text-xs uppercase text-[#5c4938]"><th class="px-2 py-2"></th><th class="px-2 py-2">Mise à jour</th>' + adm.header.map(c => '<th class="px-2 py-2">' + admEsc(c) + '</th>').join('') + '</tr>';
+      const flt = document.getElementById('adm-filter').value;
+      const nRed = adm.rows.filter(r => admOld(r)).length;
+      const fo = document.getElementById('adm-filter').options;
+      fo[1].text = 'À vérifier (rouges) : ' + nRed; fo[2].text = 'À jour (vertes) : ' + (adm.rows.length - nRed);
+      const rows = adm.rows.filter(r => (!q || norm(r.values.join(' ')).includes(q)) && (flt === 'all' || (flt === 'red') === admOld(r)));
+      document.getElementById('adm-tbody').innerHTML = rows.map(r => '<tr><td class="px-2 py-2 whitespace-nowrap"><button type="button" data-adm="ok" data-row="' + r.row + '" class="px-2 py-1 rounded border text-xs tab-inactive" title="Informations vérifiées : remet la date à aujourd’hui">✓ Vérifié</button> <button type="button" data-adm="edit" data-row="' + r.row + '" class="px-2 py-1 rounded border text-xs tab-inactive">Modifier</button> <button type="button" data-adm="del" data-row="' + r.row + '" class="px-2 py-1 rounded border text-xs tab-inactive">Supprimer</button></td>' + admBadge(r) + r.values.map(v => '<td class="px-2 py-2 max-w-[14rem] truncate" title="' + admEsc(v) + '">' + admEsc(v) + '</td>').join('') + '</tr>').join('') || '<tr><td class="px-2 py-4 text-[#5c4938]" colspan="99">Aucune ligne.</td></tr>';
     }
     async function admRefreshSite() { try { await loadFromSheet(); } catch (e) {} }
     function admForm(row) {
@@ -992,12 +1013,20 @@
     }
     document.getElementById('adm-tab').addEventListener('change', e => { adm.tab = e.target.value; adm.loaded = false; adm.header = []; adm.rows = []; admDraw(); admLoad(); });
     document.getElementById('adm-search').addEventListener('input', admDraw);
+    document.getElementById('adm-filter').addEventListener('change', admDraw);
     document.getElementById('adm-refresh').addEventListener('click', admLoad);
     document.getElementById('adm-add').addEventListener('click', () => { if (adm.header.length) admForm(null); });
     document.getElementById('adm-tbody').addEventListener('click', async e => {
       const b = e.target.closest('button[data-adm]'); if (!b) return;
       const row = Number(b.dataset.row);
       if (b.dataset.adm === 'edit') return admForm(row);
+      if (b.dataset.adm === 'ok') {
+        b.disabled = true; admStatus('Mise à jour de la date…');
+        const r = await admCall({ action: 'verify', tab: adm.tab, row });
+        if (!r.ok) { admStatus(r.error || 'Erreur', true); b.disabled = false; return; }
+        const it = adm.rows.find(x => x.row === row); if (it) it.updated = admToday();
+        admStatus('Marquée comme vérifiée.'); admDraw(); return;
+      }
       if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Confirmer ?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'Supprimer'; } }, 4000); return; }
       b.disabled = true; admStatus('Suppression…');
       const r = await admCall({ action: 'delete', tab: adm.tab, row });
