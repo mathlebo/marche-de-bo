@@ -980,7 +980,7 @@
       body.pw = admPw();
       try {
         const r = await fetch(ADM_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify(body) }).then(x => x.json());
-        if (!r.ok && /passe/i.test(r.error || '')) { try { sessionStorage.removeItem('marche_de_bo_pw'); } catch (e) {} }
+        if (!r.ok && /Mot de passe incorrect/i.test(r.error || '')) { try { sessionStorage.removeItem('marche_de_bo_pw'); } catch (e) {} }
         return r;
       } catch (e) { return { ok: false, error: 'Connexion impossible : ' + e.message }; }
     }
@@ -1197,4 +1197,4 @@
 </script>
 </body>
 </html>
-<!-- rev:1796319625979 -->
+<!-- rev:1796319874917 -->
