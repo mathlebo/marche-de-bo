@@ -991,7 +991,7 @@
         ov.querySelector('[data-c]').addEventListener('click', function () { done(''); });
       });
     }
-    async function admPw() { let p = ''; try { p = sessionStorage.getItem('marche_de_bo_pw') || ''; } catch (e) {} if (!p) { p = await admAsk(); if (p) { try { sessionStorage.setItem('marche_de_bo_pw', p); } catch (e) {} } } return p; }
+    async function admPw() { let p = ''; try { p = sessionStorage.getItem('marche_de_bo_pw') || ''; } catch (e) {} if (!p) { if (!window.__admAskP) { window.__admAskP = admAsk().then(function (v) { window.__admAskP = null; return v; }); } p = await window.__admAskP; if (p) { try { sessionStorage.setItem('marche_de_bo_pw', p); } catch (e) {} } } return p; }
     async function admCall(body) {
       body.pw = await admPw(); if (!body.pw) return { ok: false, error: 'Mot de passe administrateur requis' }; body.dev = devId_();
       try {
