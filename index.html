@@ -1015,6 +1015,7 @@
       if (!sel.options.length) sel.innerHTML = ADM_TABS.map(t => '<option' + (t === adm.tab ? ' selected' : '') + '>' + admEsc(t) + '</option>').join('') + '<option value="__ed">✦ Éditions (journaux figés)</option>';
       if (adm.tab === '__ed') { admMode(true); edLoad(); return; }
       admMode(false);
+      admGetRefs();
       if (!adm.loaded) admLoad(); else admDraw();
     }
     const ADM_MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
@@ -1044,22 +1045,201 @@
       document.getElementById('adm-tbody').innerHTML = rows.map(r => '<tr><td class="px-2 py-2 whitespace-nowrap"><button type="button" data-adm="ok" data-row="' + r.row + '" class="px-2 py-1 rounded border text-xs tab-inactive" title="Informations vérifiées : remet la date à aujourd’hui">✓ Vérifié</button> <button type="button" data-adm="edit" data-row="' + r.row + '" class="px-2 py-1 rounded border text-xs tab-inactive">Modifier</button> <button type="button" data-adm="del" data-row="' + r.row + '" class="px-2 py-1 rounded border text-xs tab-inactive">Supprimer</button></td>' + admBadge(r) + r.values.map(v => '<td class="px-2 py-2 max-w-[14rem] truncate" title="' + admEsc(v) + '">' + admEsc(v) + '</td>').join('') + '</tr>').join('') || '<tr><td class="px-2 py-4 text-[#5c4938]" colspan="99">Aucune ligne.</td></tr>';
     }
     async function admRefreshSite() { try { await loadFromSheet(); } catch (e) {} }
-    function admForm(row) {
-      const cur = row ? adm.rows.find(r => r.row === row) : null;
+    // ===== Menus déroulants et saisie rapide (administration) =====
+    let cbPop = null;
+    function cbClose() { if (cbPop) { cbPop.remove(); cbPop = null; } }
+    window.addEventListener('scroll', function (e) { if (cbPop && !cbPop.contains(e.target)) cbClose(); }, true);
+    const uniqBy = list => { const seen = new Set(), out = []; list.forEach(v => { v = String(v == null ? '' : v).trim().replace(/\s+/g, ' '); const k = norm(v); if (v && !seen.has(k)) { seen.add(k); out.push(v); } }); return out; };
+    const byFr = (a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' });
+    function admRefsBuild(d) {
+      const V = parseCSV(d.villes || ''), M = parseCSV(d.marchands || ''), I = parseCSV(d.items || ''), R = parseCSV(d.rachat || ''), S = parseCSV(d.special || '');
+      const refs = {};
+      refs.villes = uniqBy([].concat(V.map(r => r[0]), M.map(r => r[0]), I.map(r => r[1]), R.map(r => r[1]))).sort(byFr);
+      refs.lieux = uniqBy([].concat(M.map(r => r[1]), refs.villes)).sort(byFr);
+      const em = new Map();
+      M.forEach(r => { const k = norm(r[2]); if ((r[2] || '').trim() && !em.has(k)) em.set(k, { v: r[2].trim(), chand: (r[0] || '').trim(), lieu: (r[1] || '').trim() }); });
+      I.concat(R).forEach(r => { const k = norm(r[3]); if ((r[3] || '').trim() && !em.has(k)) em.set(k, { v: r[3].trim(), chand: (r[1] || '').trim(), lieu: '' }); });
+      refs.estabs = [...em.values()].sort((a, b) => byFr(a.v, b.v));
+      refs.cats = uniqBy([].concat(I.map(r => r[2]), R.map(r => r[2]))).sort(byFr);
+      const om = new Map();
+      I.concat(R).forEach(r => { const n = (r[0] || '').trim().replace(/\s+/g, ' '); if (!n) return; const k = norm(n); const e = om.get(k) || { v: n, cats: [] }; const c = (r[2] || '').trim(); if (c && !e.cats.some(x => norm(x) === norm(c))) e.cats.push(c); om.set(k, e); });
+      S.forEach(r => { const n = (r[0] || '').trim(); if (n && !om.has(norm(n))) om.set(norm(n), { v: n, cats: [] }); });
+      refs.objs = [...om.values()].sort((a, b) => byFr(a.v, b.v));
+      refs.specs = uniqBy(M.map(r => r[4])).sort(byFr);
+      refs.region = uniqBy(V.map(r => r[1])).sort(byFr);
+      refs.jarl = uniqBy(V.map(r => r[2])).sort(byFr);
+      refs.alleg = uniqBy(['Inconnu'].concat(V.map(r => r[3]))).sort(byFr);
+      refs.vspec = uniqBy(['Inconnu'].concat(V.map(r => r[4]))).sort(byFr);
+      refs.etat = uniqBy(['Inconnu'].concat(V.map(r => r[5]))).sort(byFr);
+      return refs;
+    }
+    async function admGetRefs() { try { return admRefsBuild(await liveData()); } catch (e) { return admRefsBuild({}); } }
+    function admCombo(input, getOpts, onPick) {
+      let items = [], act = 0, navd = false, last = norm(input.value);
+      input.autocomplete = 'off';
+      const exactOf = v => getOpts().find(o => norm(o.v) === norm(v));
+      function mark() { const v = input.value.trim(); const isNew = !!v && !exactOf(v); input.dataset.new = isNew ? '1' : '0'; input.style.borderColor = isNew ? '#d97706' : ''; input.style.background = isNew ? '#fffbeb' : '#fff'; input.title = isNew ? 'Nouvelle valeur : elle n’existe pas encore dans le Sheet' : ''; input.dispatchEvent(new CustomEvent('cbmark')); }
+      input._mark = mark;
+      function draw() {
+        const q = norm(input.value), all = getOpts();
+        let list = all.filter(o => !q || norm(o.v).includes(q) || norm(o.s || '').includes(q));
+        if (q) list.sort((a, b) => (norm(b.v).startsWith(q) ? 1 : 0) - (norm(a.v).startsWith(q) ? 1 : 0));
+        items = list.slice(0, 80);
+        if (q && !all.some(o => norm(o.v) === q)) items.push({ v: input.value.trim().replace(/\s+/g, ' '), add: true });
+        if (act >= items.length) act = items.length - 1;
+        if (act < 0) act = 0;
+        cbClose();
+        if (!items.length) return;
+        const r = input.getBoundingClientRect(), below = innerHeight - r.bottom, up = below < 160 && r.top > below;
+        const p = document.createElement('div');
+        p.style.cssText = 'position:fixed;z-index:100000;background:#fffdf7;border:1px solid #c9b48c;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.25);overflow:auto;font-size:14px;color:#241911;left:' + r.left + 'px;width:' + Math.max(r.width, 240) + 'px;max-height:' + Math.max(100, Math.min(260, (up ? r.top : below) - 12)) + 'px;' + (up ? 'bottom:' + (innerHeight - r.top + 2) + 'px' : 'top:' + (r.bottom + 2) + 'px');
+        p.innerHTML = items.map((o, i) => '<div data-k="' + i + '" style="padding:7px 10px;cursor:pointer;border-bottom:1px solid #eee3c8;' + (i === act ? 'background:#f3e3b8;' : '') + (o.add ? 'color:#92400e;font-weight:600;' : '') + '">' + (o.add ? '+ Ajouter « ' + admEsc(o.v) + ' »' : admEsc(o.v) + (o.s ? ' <span style="color:#8a7660;font-size:12px">· ' + admEsc(o.s) + '</span>' : '')) + '</div>').join('');
+        p.addEventListener('mousedown', e => { e.preventDefault(); const d = e.target.closest('[data-k]'); if (d) pick(items[+d.dataset.k]); });
+        document.body.appendChild(p); cbPop = p;
+        const a = p.querySelector('[data-k="' + act + '"]'); if (a && a.scrollIntoView) a.scrollIntoView({ block: 'nearest' });
+      }
+      function pick(o) { if (!o) return; input.value = o.v; last = norm(o.v); cbClose(); mark(); if (onPick) onPick(o); }
+      input.addEventListener('focus', () => { act = 0; navd = false; draw(); });
+      input.addEventListener('click', () => { if (!cbPop) { act = 0; draw(); } });
+      input.addEventListener('input', () => { act = 0; navd = false; draw(); mark(); });
+      input.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!cbPop) draw(); navd = true; act = Math.max(0, Math.min(items.length - 1, act + (e.key === 'ArrowDown' ? 1 : -1))); draw(); }
+        else if (e.key === 'Enter') { if (cbPop) { e.preventDefault(); if (navd || input.value.trim()) pick(items[act]); else cbClose(); } }
+        else if (e.key === 'Escape') { if (cbPop) { e.preventDefault(); e.stopPropagation(); cbClose(); } }
+      });
+      input.addEventListener('blur', () => { cbClose(); const o = exactOf(input.value); if (o) { if (o.v !== input.value) input.value = o.v; if (norm(o.v) !== last) { last = norm(o.v); if (onPick) onPick(o); } } mark(); });
+      mark();
+    }
+    const COMBO = new Set(['obj', 'ville', 'chand', 'lieu', 'cat', 'estab', 'spec', 'vspec', 'region', 'jarl', 'alleg', 'etat', 'party', 'loc']);
+    function admRole(tab, h) {
+      const n = norm(h);
+      if (/^notes?$/.test(n)) return 'note';
+      if (n === 'tendance') return 'tend';
+      if (n === 'mettre en avant') return 'avant';
+      if (/^prix/.test(n)) return 'prix';
+      if (tab === 'Items' || tab === 'Rachat') return n === 'objet' ? 'obj' : n === 'ville' ? 'ville' : n === 'categorie' ? 'cat' : n === 'etablissement' ? 'estab' : 'text';
+      if (tab === 'Marchands') return n === 'chandelier' ? 'chand' : n === 'lieu / ville' ? 'lieu' : n === 'specialite' ? 'spec' : 'text';
+      if (tab === 'Villes') return n === 'region' ? 'region' : /^jarl/.test(n) ? 'jarl' : n === 'allegeance' ? 'alleg' : n === 'specialite' ? 'vspec' : /^etat/.test(n) ? 'etat' : 'text';
+      if (tab === 'Ventes spéciales') return n === 'item' ? 'obj' : /^emplacement/.test(n) ? 'loc' : (n === 'demandeur' || n === 'racheteur' || n === 'vendeur') ? 'party' : 'text';
+      return 'text';
+    }
+    function admOpts(role, refs, scope, root) {
+      const val = r => { const sel = '[data-role="' + r + '"]'; const el = scope.querySelector(sel) || root.querySelector(sel); return el ? el.value : ''; };
+      switch (role) {
+        case 'obj': { const c = norm(val('cat')); return refs.objs.map(o => ({ v: o.v, s: o.cats.slice(0, 3).join(' · '), cats: o.cats })).sort((a, b) => (c && b.cats.some(x => norm(x) === c) ? 1 : 0) - (c && a.cats.some(x => norm(x) === c) ? 1 : 0)); }
+        case 'ville': case 'chand': return refs.villes.map(v => ({ v }));
+        case 'lieu': case 'loc': return refs.lieux.map(v => ({ v }));
+        case 'cat': return refs.cats.map(v => ({ v }));
+        case 'spec': return refs.specs.map(v => ({ v }));
+        case 'vspec': case 'region': case 'jarl': case 'alleg': case 'etat': return refs[role].map(v => ({ v }));
+        case 'estab': { const vv = norm(val('ville')), known = vv && refs.villes.some(x => norm(x) === vv); return refs.estabs.filter(e => !known || !e.chand || norm(e.chand) === vv).map(e => ({ v: e.v, chand: e.chand, s: [e.lieu && norm(e.lieu) !== norm(e.chand) ? e.lieu : '', e.chand].filter(Boolean).join(' · ') })); }
+        case 'party': return refs.estabs.map(e => ({ v: e.v, chand: e.chand, s: e.chand }));
+      }
+      return [];
+    }
+    function admWire(root, refs) {
+      root.querySelectorAll('[data-role]').forEach(el => {
+        const role = el.dataset.role; if (!COMBO.has(role)) return;
+        const scope = el.closest('tr') || root;
+        admCombo(el, () => admOpts(role, refs, scope, root), o => {
+          const set = (r, v) => { const t = (scope.querySelector('[data-role="' + r + '"]') || root.querySelector('[data-role="' + r + '"]')); if (t) { t.value = v; if (t._mark) t._mark(); } };
+          if (role === 'estab' && o.chand) set('ville', o.chand);
+          if (role === 'obj' && o.cats && o.cats.length === 1) { const c = scope.querySelector('[data-role="cat"]') || root.querySelector('[data-role="cat"]'); if (c && (!c.value.trim() || c.dataset.auto === '1')) { delete c.dataset.auto; set('cat', o.cats[0]); } }
+          if (role === 'chand') { const l = root.querySelector('[data-role="lieu"]'); if (l && !l.value.trim()) { l.value = o.v; if (l._mark) l._mark(); } }
+          if (role === 'party' && o.chand) { const nx = root.querySelector('[data-i="' + (Number(el.dataset.i) + 1) + '"][data-role="loc"]'); if (nx && !nx.value.trim()) { nx.value = o.chand; if (nx._mark) nx._mark(); } }
+        });
+      });
+    }
+    const TEND = [['', '—'], ['stable', 'Stable'], ['hausse', 'En hausse'], ['baisse', 'En baisse']];
+    function tendKey(v) { const n = norm(v); return n.includes('hausse') ? 'hausse' : n.includes('baisse') ? 'baisse' : n.includes('stable') ? 'stable' : ''; }
+    const FCLS = 'mt-1 w-full border border-[#c9b48c] rounded-md px-3 py-2 text-sm bg-white';
+    function admFieldHtml(c, i, v, role) {
+      const lab = '<label class="block text-sm text-[#3b1c12]">' + admEsc(c);
+      if (role === 'note') return lab + '<textarea rows="2" data-i="' + i + '" data-role="note" class="' + FCLS + '">' + admEsc(v) + '</textarea></label>';
+      if (role === 'tend') { const k = tendKey(v); return lab + '<select data-i="' + i + '" data-role="tend" class="' + FCLS + '">' + TEND.map(t => '<option value="' + t[0] + '"' + (t[0] === k ? ' selected' : '') + '>' + t[1] + '</option>').join('') + '</select></label>'; }
+      if (role === 'avant') { const on = !!norm(v) && !/^(non|0|false|faux)$/.test(norm(v)); return '<label class="flex items-center gap-2 text-sm text-[#3b1c12]"><input type="checkbox" data-i="' + i + '" data-role="avant"' + (on ? ' checked' : '') + '> ' + admEsc(c) + '</label>'; }
+      return lab + '<input type="text" data-i="' + i + '" data-role="' + role + '"' + (role === 'prix' ? ' inputmode="decimal"' : '') + ' class="' + FCLS + '" value="' + admEsc(v) + '"></label>';
+    }
+    const admRead = ov => [...ov.querySelectorAll('[data-i]')].sort((a, b) => a.dataset.i - b.dataset.i).map(x => x.type === 'checkbox' ? (x.checked ? 'x' : '') : String(x.value).trim().replace(/[ \t]+/g, ' '));
+    function admModal(inner, wide) {
       const ov = document.createElement('div');
       ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:1rem';
-      ov.innerHTML = '<form class="parchment-panel rounded-lg p-5 space-y-3 w-full max-w-lg my-4"><h3 class="text-lg font-bold text-[#3b1c12]">' + (cur ? 'Modifier la ligne' : 'Ajouter une ligne') + ' — ' + admEsc(adm.tab) + '</h3>' +
-        adm.header.map((c, i) => '<label class="block text-sm text-[#3b1c12]">' + admEsc(c) + (/note/i.test(c) ? '<textarea rows="2"' : '<input type="text"') + ' data-i="' + i + '" class="mt-1 w-full border border-[#c9b48c] rounded-md px-3 py-2 text-sm bg-white"' + (/note/i.test(c) ? '>' + admEsc(cur ? cur.values[i] : '') + '</textarea>' : ' value="' + admEsc(cur ? cur.values[i] : '') + '">') + '</label>').join('') +
-        '<div id="adm-form-err" class="text-sm" style="color:#9b1c1c"></div><div class="flex gap-2 justify-end"><button type="button" id="adm-cancel" class="px-3.5 py-2 rounded-md text-sm border tab-inactive">Annuler</button><button type="submit" id="adm-save" class="px-3.5 py-2 rounded-md text-sm border tab-active">Enregistrer</button></div></form>';
+      ov.innerHTML = '<form autocomplete="off" class="parchment-panel rounded-lg p-5 space-y-3 w-full ' + (wide ? 'max-w-4xl' : 'max-w-lg') + ' my-4">' + inner + '</form>';
+      ov.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && !e.defaultPrevented) e.preventDefault(); });
       document.body.appendChild(ov);
-      ov.querySelector('#adm-cancel').onclick = () => ov.remove();
+      ov.querySelector('#adm-cancel').onclick = () => { cbClose(); ov.remove(); };
+      return ov;
+    }
+    const BTNS = '<div id="adm-form-err" class="text-sm" style="color:#9b1c1c"></div><div class="flex gap-2 justify-end"><button type="button" id="adm-cancel" class="px-3.5 py-2 rounded-md text-sm border tab-inactive">Annuler</button><button type="submit" id="adm-save" class="px-3.5 py-2 rounded-md text-sm border tab-active">Enregistrer</button></div>';
+    async function admForm(row) {
+      const cur = row ? adm.rows.find(r => r.row === row) : null;
+      if (!cur && (adm.tab === 'Items' || adm.tab === 'Rachat')) return admGrid();
+      const refs = await admGetRefs();
+      const ov = admModal('<h3 class="text-lg font-bold text-[#3b1c12]">' + (cur ? 'Modifier la ligne' : 'Ajouter une ligne') + ' — ' + admEsc(adm.tab) + '</h3>' +
+        adm.header.map((c, i) => admFieldHtml(c, i, cur ? cur.values[i] : '', admRole(adm.tab, c))).join('') + BTNS, false);
+      admWire(ov, refs);
+      const f0 = ov.querySelector('[data-i]'); if (f0) f0.focus();
       ov.querySelector('form').onsubmit = async ev => {
         ev.preventDefault();
-        const values = [...ov.querySelectorAll('[data-i]')].map(x => x.value);
-        const btn = ov.querySelector('#adm-save'); btn.disabled = true; btn.textContent = 'Enregistrement…';
+        const values = admRead(ov), btn = ov.querySelector('#adm-save'); btn.disabled = true; btn.textContent = 'Enregistrement…';
         const r = await admCall(cur ? { action: 'update', tab: adm.tab, row: cur.row, values } : { action: 'add', tab: adm.tab, values });
         if (!r.ok) { ov.querySelector('#adm-form-err').textContent = r.error || 'Erreur'; btn.disabled = false; btn.textContent = 'Enregistrer'; return; }
-        ov.remove(); await admLoad(); admStatus('Enregistré dans le Sheet.'); setTimeout(admRefreshSite, 3000);
+        cbClose(); ov.remove(); await admLoad(); admStatus('Enregistré dans le Sheet.'); setTimeout(admRefreshSite, 300);
+      };
+    }
+    async function admGrid() {
+      const refs = await admGetRefs(), isItems = adm.tab === 'Items', H = adm.header, roles = H.map(h => admRole(adm.tab, h));
+      const idx = r => roles.indexOf(r);
+      const ov = admModal('<h3 class="text-lg font-bold text-[#3b1c12]">Ajouter des lignes — ' + admEsc(adm.tab) + '</h3>' +
+        '<div class="grid sm:grid-cols-2 gap-3"><label class="block text-sm text-[#3b1c12]">Établissement<input type="text" data-role="estab" placeholder="Choisis ou écris…" class="' + FCLS + '"></label>' +
+        '<label class="block text-sm text-[#3b1c12]">Ville (chandelier)<input type="text" data-role="ville" placeholder="Se remplit toute seule" class="' + FCLS + '"></label></div>' +
+        '<p id="adm-hint" class="text-xs" style="color:#92400e;display:none">Nouvel établissement : pense à l’ajouter aussi dans l’onglet Marchands.</p>' +
+        '<div class="overflow-x-auto"><table class="min-w-full text-sm"><thead><tr class="text-left text-xs uppercase text-[#5c4938]"><th class="py-1 pr-2">Objet</th><th class="py-1 pr-2">Catégorie</th><th class="py-1 pr-2">Prix</th><th class="py-1 pr-2">Tendance</th>' + (isItems ? '<th class="py-1 pr-2" title="Mettre en avant">★</th>' : '') + '<th class="py-1 pr-2">Note</th><th></th></tr></thead><tbody id="adm-grid-body"></tbody></table></div>' +
+        '<div><button type="button" id="adm-grid-add" class="px-3 py-1.5 rounded-md text-sm border tab-inactive">+ Ligne</button></div>' + BTNS, true);
+      const body = ov.querySelector('#adm-grid-body'), top = r => ov.querySelector('[data-role="' + r + '"]');
+      const inp = 'w-full border border-[#c9b48c] rounded-md px-2 py-1.5 text-sm bg-white';
+      function addRow(cat) {
+        const tr = document.createElement('tr'); tr.className = 'align-top';
+        tr.innerHTML = '<td class="py-1 pr-2" style="min-width:12rem"><input type="text" data-role="obj" placeholder="Objet" class="' + inp + '"><div class="dup text-xs" style="color:#b45309"></div></td>' +
+          '<td class="py-1 pr-2" style="min-width:9rem"><input type="text" data-role="cat" value="' + admEsc(cat || '') + '" class="' + inp + '"></td>' +
+          '<td class="py-1 pr-2" style="width:6rem"><input type="text" data-role="prix" inputmode="decimal" class="' + inp + '"></td>' +
+          '<td class="py-1 pr-2"><select data-role="tend" class="' + inp + '">' + TEND.map(t => '<option value="' + t[0] + '">' + t[1] + '</option>').join('') + '</select></td>' +
+          (isItems ? '<td class="py-1 pr-2 text-center"><input type="checkbox" data-role="avant" title="Mettre en avant"></td>' : '') +
+          '<td class="py-1 pr-2" style="min-width:9rem"><input type="text" data-role="note" class="' + inp + '"></td>' +
+          '<td class="py-1"><button type="button" data-del tabindex="-1" class="px-2 py-1 rounded border text-xs tab-inactive" title="Retirer la ligne">✕</button></td>';
+        body.appendChild(tr); admWire(tr, refs);
+        const ci = tr.querySelector('[data-role="cat"]'); if (cat) ci.dataset.auto = '1'; ci.addEventListener('input', () => { delete ci.dataset.auto; });
+        const pr = tr.querySelector('[data-role="prix"]');
+        pr.addEventListener('keydown', e => { if (e.key === 'Enter' && tr === body.lastElementChild) { e.preventDefault(); addRow(tr.querySelector('[data-role="cat"]').value).querySelector('[data-role="obj"]').focus(); } });
+        return tr;
+      }
+      body.addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b && body.rows.length > 1) b.closest('tr').remove(); });
+      ov.querySelector('#adm-grid-add').onclick = () => { const l = body.lastElementChild; addRow(l ? l.querySelector('[data-role="cat"]').value : '').querySelector('[data-role="obj"]').focus(); };
+      addRow('');
+      admWire({ querySelectorAll: s => [top('estab'), top('ville')], querySelector: s => ov.querySelector(s), closest: () => null }, refs);
+      const eb = top('estab'); eb.addEventListener('cbmark', () => { ov.querySelector('#adm-hint').style.display = eb.dataset.new === '1' && eb.value.trim() ? '' : 'none'; });
+      function dups() {
+        const iO = idx('obj'), iC = idx('cat'), iE = idx('estab'), iP = idx('prix'), e = norm(top('estab').value);
+        body.querySelectorAll('tr').forEach(tr => {
+          const o = norm(tr.querySelector('[data-role="obj"]').value), c = norm(tr.querySelector('[data-role="cat"]').value);
+          const hit = o && adm.rows.find(r => norm(r.values[iO]) === o && norm(r.values[iC]) === c && norm(r.values[iE]) === e);
+          tr.querySelector('.dup').textContent = hit ? 'Déjà dans la liste' + (iP >= 0 && hit.values[iP] ? ' (prix ' + hit.values[iP] + ')' : '') + ' : tu peux le modifier plutôt.' : '';
+        });
+      }
+      ov.addEventListener('focusout', () => setTimeout(dups, 50));
+      top('estab').focus();
+      ov.querySelector('form').onsubmit = async ev => {
+        ev.preventDefault(); const err = ov.querySelector('#adm-form-err');
+        const estab = top('estab').value.trim(), ville = top('ville').value.trim();
+        const rows = [...body.querySelectorAll('tr')].map(tr => { const g = r => { const el = tr.querySelector('[data-role="' + r + '"]'); return el ? (el.type === 'checkbox' ? (el.checked ? 'x' : '') : el.value.trim().replace(/[ \t]+/g, ' ')) : ''; }; return { obj: g('obj'), cat: g('cat'), prix: g('prix'), tend: g('tend'), avant: g('avant'), note: g('note') }; }).filter(r => r.obj);
+        if (!estab) { err.textContent = 'Choisis ou écris l’établissement.'; return; }
+        if (!ville) { err.textContent = 'Choisis la ville (chandelier).'; return; }
+        if (!rows.length) { err.textContent = 'Ajoute au moins un objet.'; return; }
+        const vals = rows.map(r => H.map((h, i) => ({ obj: r.obj, ville: ville, cat: r.cat, estab: estab, prix: r.prix, tend: r.tend, avant: r.avant, note: r.note })[roles[i]] || ''));
+        const btn = ov.querySelector('#adm-save'); btn.disabled = true; btn.textContent = 'Enregistrement…'; err.textContent = '';
+        const r = await admCall({ action: 'add_many', tab: adm.tab, rows: vals });
+        if (!r.ok) { err.textContent = r.error || 'Erreur'; btn.disabled = false; btn.textContent = 'Enregistrer'; return; }
+        cbClose(); ov.remove(); await admLoad(); admStatus(rows.length + (rows.length > 1 ? ' lignes ajoutées' : ' ligne ajoutée') + ' dans le Sheet.'); setTimeout(admRefreshSite, 300);
       };
     }
     document.getElementById('adm-tab').addEventListener('change', e => { adm.tab = e.target.value; if (adm.tab === '__ed') { adm.loaded = false; admMode(true); edLoad(); return; } admMode(false); adm.loaded = false; adm.header = []; adm.rows = []; admDraw(); admLoad(); });
@@ -1082,7 +1262,7 @@
       b.disabled = true; admStatus('Suppression…');
       const r = await admCall({ action: 'delete', tab: adm.tab, row });
       if (!r.ok) { admStatus(r.error || 'Erreur', true); b.disabled = false; return; }
-      await admLoad(); admStatus('Ligne supprimée.'); setTimeout(admRefreshSite, 3000);
+      await admLoad(); admStatus('Ligne supprimée.'); setTimeout(admRefreshSite, 400);
     });
 
     // ===== Éditions figées (gérées depuis Administration) =====
