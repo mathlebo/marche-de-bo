@@ -98,6 +98,8 @@
       color: #ffffff;
     }
 
+    .pt-hide-merch [data-c="merch"], .pt-hide-cat [data-c="cat"] { display: none; }
+
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
@@ -536,7 +538,20 @@
       }
 
       grid.innerHTML = filtered.map(hold => {
-        const itemCount = state.prices.filter(p => p.holdId === hold.id).length;
+        const picks = holdCardPicks(hold);
+        const hasStar = picks.some(x => x.star);
+        const picksHtml = picks.length ? `
+              <div class="pt-2.5 border-t border-[#d8c4a0]">
+                <div class="flex items-baseline justify-between gap-2 mb-1.5">
+                  <p class="text-[11px] font-bold uppercase tracking-wide text-[#7f1d1d]">Objets à l'étal</p>
+                  ${hasStar ? '<span class="text-[10px] text-[#6e5842]"><span class="text-[#b8860b]">&#9733;</span> mis en avant</span>' : ''}
+                </div>
+                <ul class="space-y-1">${picks.map(({ p, star }) => `
+                  <li class="flex items-baseline justify-between gap-2 text-xs">
+                    <span class="min-w-0 truncate text-[#241911]${star ? ' font-semibold' : ''}" title="${escapeHtml(p.item)}">${star ? '<span class="text-[#b8860b]">&#9733;</span> ' : ''}${escapeHtml(p.item)}</span>
+                    <span class="shrink-0 font-bold text-[#8b6508] tabular-nums">${p.price} Septims</span>
+                  </li>`).join('')}</ul>
+              </div>` : '';
         return `
           <article class="parchment-card rounded-lg overflow-hidden flex flex-col cursor-pointer" data-open-hold="${hold.id}">
             <div class="relative h-44 overflow-hidden" style="background:#0e0c0b url('fond-texture.jpg'); box-shadow: inset 0 0 55px rgba(0,0,0,.7)">
@@ -551,9 +566,12 @@
               </div>
             </div>
             <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-              <div class="space-y-1.5 text-xs text-[#4a3623]">
-                <p><strong>Spécialité :</strong> ${escapeHtml(hold.specialty)}</p>
-                <p class="line-clamp-2 text-[#5c4938]">${escapeHtml(hold.notes)}</p>
+              <div class="space-y-3">
+                <div class="space-y-1.5 text-xs text-[#4a3623]">
+                  <p><strong>Spécialité :</strong> ${escapeHtml(hold.specialty)}</p>
+                  <p class="line-clamp-2 text-[#5c4938]">${escapeHtml(hold.notes)}</p>
+                </div>
+                ${picksHtml}
               </div>
               <div class="pt-2 border-t border-[#d8c4a0] flex items-center justify-between text-xs font-semibold text-[#3b1c12]">
                 <span>${hold.merchants.length} établissement(s)</span>
@@ -569,37 +587,161 @@
       });
     }
 
-    function renderHoldSections() {
-      const container = document.getElementById('holds-details');
-      container.innerHTML = state.holds.map(hold => {
-        const merchants = hold.merchants.length
-          ? hold.merchants.map(m => `
-            <div class="bg-[#fffaf0] border border-[#d6c29d] rounded p-3">
+    // ===== Objets à l'étal sur les cartes : 10 au maximum, mis en avant d'abord, puis complétés au hasard =====
+    const __cardPicks = new WeakMap();
+    function holdCardPicks(hold) {
+      let cache = __cardPicks.get(state.prices);
+      if (!cache) { cache = new Map(); __cardPicks.set(state.prices, cache); }
+      if (cache.has(hold.id)) return cache.get(hold.id);
+      const MAX = 10, picks = [], seen = new Set();
+      const take = (p, star) => {
+        const k = norm(p.item);
+        if (picks.length >= MAX || seen.has(k)) return;
+        seen.add(k); picks.push({ p, star });
+      };
+      const mine = state.prices.filter(p => p.holdId === hold.id);
+      mine.filter(p => p.pin).sort((a, b) => (b.trend === 'En hausse') - (a.trend === 'En hausse')).forEach(p => take(p, true));
+      const rest = mine.filter(p => !p.pin);
+      for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+      rest.forEach(p => take(p, false));
+      cache.set(hold.id, picks);
+      return picks;
+    }
+
+    // ===== Fiches des chandeliers : un étal par établissement =====
+    const PRICE_LIMIT = 10;
+    const __holdUi = { key: null, map: {} };
+    function holdUi(hold) {
+      if (__holdUi.key !== state.prices) { __holdUi.key = state.prices; __holdUi.map = {}; }
+      return __holdUi.map[hold.id] || (__holdUi.map[hold.id] = { merch: null, cat: 'all', q: '', open: false });
+    }
+
+    function holdPricesSorted(hold) {
+      return state.prices.filter(p => p.holdId === hold.id)
+        .map((p, i) => ({ p, i }))
+        .sort((a, b) => ((b.p.pin === true) - (a.p.pin === true)) || ((b.p.trend === 'En hausse') - (a.p.trend === 'En hausse')) || (a.i - b.i))
+        .map(x => x.p);
+    }
+
+    function merchPrices(m, all) {
+      const k = norm(m.name);
+      return all.filter(p => norm(p.merchant) === k);
+    }
+
+    function merchantCardsHtml(hold) {
+      if (!hold.merchants.length) return '<p class="text-sm text-[#5c4938] col-span-full">Aucun établissement enregistré pour ce chandelier.</p>';
+      const u = holdUi(hold);
+      const all = holdPricesSorted(hold);
+      return hold.merchants.map(m => {
+        const n = merchPrices(m, all).length;
+        const on = u.merch === m.id;
+        const attrs = n ? `data-merch="${m.id}" role="button" tabindex="0" aria-pressed="${on}"` : '';
+        const label = !n ? 'Aucun objet relevé'
+          : on ? '&#10003; Étal affiché ci-dessous'
+          : n + ' objet' + (n > 1 ? 's' : '') + ' à l\'étal &darr;';
+        return `
+            <div ${attrs} class="flex flex-col rounded p-3 border transition ${on ? 'bg-[#fff1c9] border-[#b8860b] ring-2 ring-[#b8860b]/70' : 'bg-[#fffaf0] border-[#d6c29d]'}${n ? ' cursor-pointer hover:border-[#b8860b]' : ''}">
               <p class="font-bold text-sm text-[#241911]">${escapeHtml(m.name)}</p>
               <p class="text-xs text-[#5c4938]">${escapeHtml(m.shop)}</p>
               ${m.people ? `<p class="text-xs text-[#4a3623] mt-1"><strong>Sur place :</strong> ${escapeHtml(m.people)}</p>` : ''}
               <p class="text-xs text-[#7f1d1d] font-medium mt-1">${escapeHtml(m.type)}</p>
               ${m.note ? `<p class="text-xs text-[#5c4938] mt-1">${escapeHtml(m.note)}</p>` : ''}
-            </div>`).join('')
-          : '<p class="text-sm text-[#5c4938] col-span-full">Aucun établissement enregistré pour ce chandelier.</p>';
+              <p class="mt-auto pt-2 text-xs font-semibold ${n ? 'text-[#8b6508]' : 'text-[#8a7556]'}">${label}</p>
+            </div>`;
+      }).join('');
+    }
 
-        const PRICE_LIMIT = 10;
-        const holdPrices = state.prices.filter(p => p.holdId === hold.id)
-          .map((p, i) => ({ p, i }))
-          .sort((a, b) => ((b.p.pin === true) - (a.p.pin === true)) || ((b.p.trend === 'En hausse') - (a.p.trend === 'En hausse')) || (a.i - b.i))
-          .map(x => x.p);
-        const rows = holdPrices.length
-          ? holdPrices.map((p, idx) => `
-            <tr class="hover:bg-[#fffaf0]/60${idx >= PRICE_LIMIT ? ' extra-price hidden' : ''}">
-              <td class="py-2.5 pr-3 font-semibold text-[#241911]">${escapeHtml(p.item)}</td>
-              <td class="py-2.5 px-3 text-xs text-[#5c4938]">${escapeHtml(p.category)}</td>
-              <td class="py-2.5 px-3 text-[#4a3623]">${escapeHtml(p.merchant || '—')}</td>
+    function priceRowHtml(p) {
+      return `
+            <tr class="hover:bg-[#fffaf0]/60">
+              <td class="py-2.5 pr-3 font-semibold text-[#241911]">${p.pin ? '<span class="text-[#b8860b]" title="Mis en avant">&#9733;</span>&nbsp;' : ''}${escapeHtml(p.item)}</td>
+              <td data-c="cat" class="py-2.5 px-3 text-xs text-[#5c4938]">${escapeHtml(p.category)}</td>
+              <td data-c="merch" class="py-2.5 px-3 text-[#4a3623]">${escapeHtml(p.merchant || '—')}</td>
               <td class="py-2.5 px-3 text-right font-bold text-[#8b6508] tabular-nums">${p.price} Septims</td>
               <td class="py-2.5 px-3">${trendBadge(p.trend)}</td>
               <td class="py-2.5 pl-3 text-xs text-[#5c4938] max-w-xs">${escapeHtml(p.note || '—')}</td>
-            </tr>`).join('')
-          : '<tr><td colspan="6" class="py-4 text-center text-sm text-[#5c4938]">Aucun prix répertorié dans cette ville pour le moment.</td></tr>';
+            </tr>`;
+    }
 
+    function drawPriceTable(hold) {
+      const panel = document.querySelector('[data-ptable="' + hold.id + '"]');
+      if (!panel) return;
+      const u = holdUi(hold);
+      const all = holdPricesSorted(hold);
+      const mer = u.merch ? hold.merchants.find(m => m.id === u.merch) : null;
+      const pool = mer ? merchPrices(mer, all) : all;
+
+      const cats = new Map();
+      pool.forEach(p => cats.set(p.category, (cats.get(p.category) || 0) + 1));
+      if (u.cat !== 'all' && !cats.has(u.cat)) u.cat = 'all';
+
+      const q = norm(u.q);
+      const list = pool.filter(p => (u.cat === 'all' || p.category === u.cat) && (!q || norm(p.item + ' ' + p.category + ' ' + (p.note || '')).includes(q)));
+      const filtered = !!(mer || u.cat !== 'all' || q);
+      const grouped = !!mer && u.cat === 'all' && !q;
+
+      let rows;
+      if (!list.length) {
+        rows = '<tr><td colspan="6" class="py-4 text-center text-sm text-[#5c4938]">' + (all.length ? 'Aucun objet ne correspond à ce filtre.' : 'Aucun prix répertorié dans cette ville pour le moment.') + '</td></tr>';
+      } else if (grouped) {
+        rows = [...cats.keys()].sort((a, b) => a.localeCompare(b, 'fr')).map(c => {
+          const part = list.filter(p => p.category === c);
+          return `<tr><td colspan="6" class="pt-4 pb-1.5 border-b border-[#b89f72] font-medieval text-xs font-bold uppercase tracking-wide text-[#7f1d1d]">${escapeHtml(c)} <span class="font-sans font-semibold normal-case tracking-normal text-[#8b6508]">(${part.length})</span></td></tr>` + part.map(p => priceRowHtml(p)).join('');
+        }).join('');
+      } else {
+        const shown = (!filtered && !u.open) ? list.slice(0, PRICE_LIMIT) : list;
+        rows = shown.map(p => priceRowHtml(p)).join('');
+      }
+      panel.querySelector('[data-pt-body]').innerHTML = rows;
+      panel.classList.toggle('pt-hide-merch', !!mer);
+      panel.classList.toggle('pt-hide-cat', grouped);
+
+      const chipsEl = panel.querySelector('[data-pt-chips]');
+      if (chipsEl) {
+        const chip = (val, label, n) => {
+          const on = u.cat === val;
+          return `<button type="button" data-pt-cat="${escapeHtml(val)}" class="px-2.5 py-1 rounded-full text-xs font-semibold border transition ${on ? 'tab-active' : 'bg-[#fffaf0] border-[#c5ad82] text-[#4a3623] hover:border-[#b8860b]'}">${escapeHtml(label)} <span class="tabular-nums ${on ? 'opacity-80' : 'text-[#8b6508]'}">${n}</span></button>`;
+        };
+        const order = [...cats.entries()].sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0], 'fr'));
+        chipsEl.innerHTML = chip('all', 'Toutes', pool.length) + order.map(([c, n]) => chip(c, c, n)).join('');
+      }
+
+      const si = panel.querySelector('[data-pt-search]');
+      if (si && si.value !== u.q) si.value = u.q;
+
+      const n = filtered ? list.length : all.length;
+      panel.querySelector('[data-pt-count]').textContent =
+        (filtered ? n + ' sur ' + all.length : n) + ' objet' + (all.length > 1 ? 's' : '') +
+        (mer ? ' · ' + mer.name : '') + (u.cat !== 'all' ? ' · ' + u.cat : '');
+      panel.querySelector('[data-pt-reset]').classList.toggle('hidden', !filtered);
+
+      panel.querySelector('[data-pt-more]').innerHTML = (!filtered && list.length > PRICE_LIMIT)
+        ? `<button type="button" data-pt-toggle class="medieval-btn-secondary px-4 py-2 rounded-md text-sm font-medium transition">${u.open ? 'Voir moins' : 'Voir plus (' + (list.length - PRICE_LIMIT) + ' autres)'}</button>`
+        : '';
+    }
+
+    function drawMerchantCards(hold, focusId) {
+      const grid = document.querySelector('[data-mgrid="' + hold.id + '"]');
+      if (!grid) return;
+      grid.innerHTML = merchantCardsHtml(hold);
+      if (focusId) { const el = grid.querySelector('[data-merch="' + focusId + '"]'); if (el) el.focus({ preventScroll: true }); }
+    }
+
+    function toggleMerch(hold, id) {
+      if (!hold) return;
+      const u = holdUi(hold);
+      u.merch = (u.merch === id) ? null : id;
+      u.cat = 'all'; u.open = false;
+      drawMerchantCards(hold, id);
+      drawPriceTable(hold);
+      const panel = document.querySelector('[data-ptable="' + hold.id + '"]');
+      if (u.merch && panel && panel.getBoundingClientRect().top > window.innerHeight * 0.6) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderHoldSections() {
+      const container = document.getElementById('holds-details');
+      container.innerHTML = state.holds.map(hold => {
+        const showTools = holdPricesSorted(hold).length > PRICE_LIMIT;
         return `
         <section id="ville-${hold.id}" class="space-y-5" style="scroll-margin-top: 12px;">
           <div class="flex items-center justify-between gap-3">
@@ -644,40 +786,70 @@
           </div>
 
           <div class="parchment-panel rounded-lg p-5 space-y-4">
-            <h3 class="text-lg font-bold text-[#3b1c12]">Établissements &amp; Marchands locaux</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${merchants}</div>
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h3 class="text-lg font-bold text-[#3b1c12]">Établissements &amp; Marchands locaux</h3>
+              ${hold.merchants.length > 1 ? '<span class="text-xs text-[#6e5842]">Cliquez sur un établissement pour n\'afficher que son étal.</span>' : ''}
+            </div>
+            <div data-mgrid="${hold.id}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${merchantCardsHtml(hold)}</div>
           </div>
 
-          <div class="parchment-panel rounded-lg p-5 space-y-4">
-            <h3 class="text-lg font-bold text-[#3b1c12]">Prix de vente répertoriés dans cette ville</h3>
+          <div data-ptable="${hold.id}" class="parchment-panel rounded-lg p-5 space-y-4" style="scroll-margin-top: 12px;">
+            <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <div>
+                <h3 class="text-lg font-bold text-[#3b1c12]">Prix de vente répertoriés dans cette ville</h3>
+                <p data-pt-count class="text-xs font-semibold text-[#8b6508]"></p>
+              </div>
+              <button type="button" data-pt-reset class="hidden medieval-btn-secondary px-3.5 py-2 rounded-md text-xs sm:text-sm font-medium transition">&#10005; Tout afficher</button>
+            </div>
+            ${showTools ? `
+            <input type="search" data-pt-search placeholder="Rechercher un objet dans cette ville…" autocomplete="off" class="w-full sm:max-w-sm bg-[#fffaf0] border border-[#b89f72] rounded px-3 py-2 text-sm text-[#241911]" />
+            <div data-pt-chips class="flex flex-wrap gap-1.5"></div>` : ''}
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-sm">
                 <thead>
                   <tr class="border-b-2 border-[#b89f72] text-[#4a3623] font-medieval text-xs uppercase">
                     <th class="py-2.5 pr-3">Objet</th>
-                    <th class="py-2.5 px-3">Catégorie</th>
-                    <th class="py-2.5 px-3">Établissement</th>
+                    <th data-c="cat" class="py-2.5 px-3">Catégorie</th>
+                    <th data-c="merch" class="py-2.5 px-3">Établissement</th>
                     <th class="py-2.5 px-3 text-right">Prix de vente</th>
                     <th class="py-2.5 px-3">Tendance</th>
                     <th class="py-2.5 pl-3">Notes</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-[#d8c4a0]">${rows}</tbody>
+                <tbody data-pt-body class="divide-y divide-[#d8c4a0]"></tbody>
               </table>
             </div>
-            ${holdPrices.length > PRICE_LIMIT ? `<div class="text-center pt-1"><button type="button" data-more-prices="${holdPrices.length - PRICE_LIMIT}" class="medieval-btn-secondary px-4 py-2 rounded-md text-sm font-medium transition">Voir plus (${holdPrices.length - PRICE_LIMIT} autres)</button></div>` : ''}
+            <div data-pt-more class="text-center pt-1"></div>
           </div>
         </section>`;
       }).join('');
 
       container.querySelectorAll('[data-back-top]').forEach(b => b.addEventListener('click', scrollToTop));
-      container.querySelectorAll('[data-more-prices]').forEach(btn => btn.addEventListener('click', () => {
-        const sec = btn.closest('section');
-        const extra = sec.querySelectorAll('.extra-price');
-        const open = extra.length && extra[0].classList.contains('hidden');
-        extra.forEach(r => r.classList.toggle('hidden', !open));
-        btn.textContent = open ? 'Voir moins' : 'Voir plus (' + btn.getAttribute('data-more-prices') + ' autres)';
-      }));
+      state.holds.forEach(h => drawPriceTable(h));
+
+      if (!container.__wired) {
+        container.__wired = true;
+        const holdOf = el => { const s = el.closest('section[id^="ville-"]'); return s ? state.holds.find(h => 'ville-' + h.id === s.id) : null; };
+        container.addEventListener('click', e => {
+          const mc = e.target.closest('[data-merch]');
+          if (mc) { toggleMerch(holdOf(mc), mc.getAttribute('data-merch')); return; }
+          const h = holdOf(e.target);
+          if (!h) return;
+          const u = holdUi(h);
+          const cc = e.target.closest('[data-pt-cat]');
+          if (cc) { u.cat = cc.getAttribute('data-pt-cat'); drawPriceTable(h); return; }
+          if (e.target.closest('[data-pt-reset]')) { u.merch = null; u.cat = 'all'; u.q = ''; u.open = false; drawMerchantCards(h); drawPriceTable(h); return; }
+          if (e.target.closest('[data-pt-toggle]')) { u.open = !u.open; drawPriceTable(h); }
+        });
+        container.addEventListener('keydown', e => {
+          const mc = e.target.closest && e.target.closest('[data-merch]');
+          if (mc && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleMerch(holdOf(mc), mc.getAttribute('data-merch')); }
+        });
+        container.addEventListener('input', e => {
+          const si = e.target.closest && e.target.closest('[data-pt-search]');
+          if (si) { const h = holdOf(si); if (h) { holdUi(h).q = si.value; drawPriceTable(h); } }
+        });
+      }
     }
 
     function renderCatalog() {
