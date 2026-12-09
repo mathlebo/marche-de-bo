@@ -979,9 +979,21 @@
     const ADM_TABS = ['Villes', 'Marchands', 'Items', 'Rachat', 'Ventes spéciales'];
     const adm = { tab: 'Items', header: [], rows: [], loaded: false, busy: false };
     const admEsc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    function admPw() { let p = ''; try { p = sessionStorage.getItem('marche_de_bo_pw') || ''; } catch (e) {} if (!p) { p = window.prompt('Mot de passe administrateur :') || ''; try { sessionStorage.setItem('marche_de_bo_pw', p); } catch (e) {} } return p; }
+    function admAsk() {
+      return new Promise(function (res) {
+        var ov = document.createElement('div');
+        ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+        ov.innerHTML = '<form style="background:#f6efe0;border:2px solid #b8860b;border-radius:10px;padding:20px;max-width:340px;width:100%;font-family:Inter,sans-serif;color:#241911"><p style="font-weight:700;margin:0 0 10px">Mot de passe administrateur</p><input type="password" autocomplete="off" style="width:100%;padding:8px;border:1px solid #c5ad82;border-radius:6px;margin-bottom:12px;background:#fff"><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" data-c style="padding:6px 12px;border:1px solid #c5ad82;border-radius:6px">Annuler</button><button type="submit" style="padding:6px 12px;background:#7f1d1d;color:#fff;border-radius:6px">Entrer</button></div></form>';
+        document.body.appendChild(ov);
+        var f = ov.querySelector('form'), i = ov.querySelector('input'); i.focus();
+        function done(v) { ov.remove(); res(v); }
+        f.addEventListener('submit', function (ev) { ev.preventDefault(); done(i.value); });
+        ov.querySelector('[data-c]').addEventListener('click', function () { done(''); });
+      });
+    }
+    async function admPw() { let p = ''; try { p = sessionStorage.getItem('marche_de_bo_pw') || ''; } catch (e) {} if (!p) { p = await admAsk(); if (p) { try { sessionStorage.setItem('marche_de_bo_pw', p); } catch (e) {} } } return p; }
     async function admCall(body) {
-      body.pw = admPw(); body.dev = devId_();
+      body.pw = await admPw(); if (!body.pw) return { ok: false, error: 'Mot de passe administrateur requis' }; body.dev = devId_();
       try {
         const r = await fetch(ADM_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify(body) }).then(x => x.json());
         if (!r.ok && /Mot de passe incorrect/i.test(r.error || '')) { try { sessionStorage.removeItem('marche_de_bo_pw'); } catch (e) {} }
