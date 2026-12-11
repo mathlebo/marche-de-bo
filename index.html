@@ -139,6 +139,133 @@
 body.sk-map-on #sk-strip { display: none; }
 @media (max-width: 640px) { .sk-bar .sk-sub, .sk-bar .sk-hint { display: none; } .sk-bar { padding-bottom: .45rem; } }
 </style>
+<style id="sk-pins-css">
+/* ===== Carte de Skyrim — étape 2 : épingles, barre d'outils, filtre ===== */
+.sk-btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: .35rem .7rem; border-radius: .375rem; border: 1px solid #8c6d3f; background: #2f241a; color: #f4e7ce; font: 500 .82rem/1.2 Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s; }
+.sk-btn:hover { background: #4b392a; border-color: #d4a634; }
+.sk-btn:disabled { opacity: .45; cursor: default; }
+.sk-btn:disabled:hover { background: #2f241a; border-color: #8c6d3f; }
+.sk-btn.on { background: linear-gradient(180deg, #b8860b 0%, #8b6508 100%); border-color: #f3d27a; color: #fff; }
+.sk-btn.sk-danger { border-color: #b3443b; color: #ffd9d4; }
+.sk-btn.sk-danger:hover { background: #6e2020; border-color: #e0685e; }
+.sk-btn.sk-small { padding: .2rem .5rem; font-size: .75rem; }
+.sk-btn:focus-visible, .sk-pinwrap:focus-visible { outline: 2px solid #f3d27a; outline-offset: 2px; }
+.sk-editbtn { margin-left: .25rem; }
+.sk-pubnote { flex-basis: 100%; font-size: .74rem; color: #e6c97a; }
+
+/* Épingles */
+.sk-pinwrap { background: none; border: 0; }
+.sk-pin { position: relative; width: 28px; height: 38px; transform: scale(var(--sk-ps, 1)); transform-origin: 14px 37px; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .7)); cursor: pointer; }
+.sk-pinsvg { display: block; }
+.sk-lbl { display: none; position: absolute; left: 31px; top: 6px; white-space: nowrap; font: 600 12px/1.25 Inter, system-ui, sans-serif; color: #1c1409; background: rgba(255, 250, 236, .9); padding: 1px 6px; border-radius: 4px; border: 1px solid rgba(70, 48, 12, .45); pointer-events: none; }
+.sk-lbl-on .sk-lbl, .sk-pinwrap:hover .sk-lbl, .sk-pinwrap:focus .sk-lbl { display: block; }
+.sk-editing .sk-pinwrap { cursor: grab; }
+.sk-editing .sk-pinwrap:active { cursor: grabbing; }
+.sk-placing, .sk-placing .leaflet-grab, .sk-placing .leaflet-dragging .leaflet-grab { cursor: crosshair; }
+.sk-map-box.sk-editing { border-color: #f3d27a; box-shadow: 0 0 0 3px rgba(243, 210, 122, .35), 0 8px 24px rgba(0, 0, 0, .45); }
+
+/* Petit dessin rond (barre d'outils, filtre, types) */
+.sk-sw { display: inline-flex; flex: none; line-height: 0; }
+.sk-sw svg { display: block; }
+
+/* Barre d'outils (administrateur) */
+.sk-tools { position: absolute; z-index: 900; left: 50%; bottom: 30px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 16px); background: rgba(26, 20, 16, .94); border: 1px solid #8c6d3f; border-radius: .6rem; box-shadow: 0 6px 20px rgba(0, 0, 0, .55); padding: .45rem .55rem; color: #f4e7ce; font-family: Inter, system-ui, sans-serif; }
+.sk-thint { font-size: .74rem; color: #e6d3ab; padding: 0 .1rem .35rem; max-width: 56rem; }
+.sk-trow { display: flex; align-items: center; gap: .5rem .9rem; flex-wrap: wrap; }
+.sk-ttypes { display: flex; gap: .35rem; flex-wrap: wrap; min-width: 0; }
+.sk-tnone { font-size: .8rem; color: #e6d3ab; }
+.sk-tool { display: inline-flex; align-items: center; gap: .4rem; padding: .22rem .6rem .22rem .3rem; border-radius: 999px; border: 1px solid #5c4938; background: #2f241a; color: #f4e7ce; font: 500 .82rem/1.2 Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+.sk-tool:hover { border-color: #d4a634; background: #3d2f22; }
+.sk-tool.on { border-color: #f3d27a; background: #6b4f12; box-shadow: 0 0 0 2px rgba(243, 210, 122, .45); }
+.sk-tacts { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin-left: auto; }
+.sk-status { font-size: .76rem; color: #cdbb94; max-width: 24rem; }
+.sk-st-saved { color: #9fd9a0; }
+.sk-st-error, .sk-st-conflict, .sk-st-fatal { color: #ffb4a8; }
+
+/* Filtre */
+.sk-filter { background: rgba(26, 20, 16, .94); border: 1px solid #8c6d3f; border-radius: .5rem; box-shadow: 0 2px 10px rgba(0, 0, 0, .5); color: #f4e7ce; font-family: Inter, system-ui, sans-serif; font-size: .82rem; min-width: 8.5rem; max-width: 15rem; }
+.sk-fhead { display: flex; width: 100%; align-items: center; gap: .4rem; padding: .4rem .6rem; background: transparent; border: 0; color: #f4e7ce; font: 600 .82rem/1.2 Inter, system-ui, sans-serif; cursor: pointer; }
+.sk-fhead:hover { color: #fff; }
+.sk-fcar { margin-left: auto; color: #cdbb94; }
+.sk-fbody { padding: .1rem .6rem .5rem; max-height: 55vh; overflow: auto; border-top: 1px solid #4a3828; }
+.sk-frow { display: flex; align-items: center; gap: .45rem; padding: .22rem 0; cursor: pointer; }
+.sk-frow input { width: 1rem; height: 1rem; accent-color: #b8860b; flex: none; }
+.sk-fname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sk-fn { color: #cdbb94; font-size: .74rem; }
+.sk-fall { padding-top: .3rem; font-size: .76rem; color: #cdbb94; }
+.sk-link { background: none; border: 0; padding: 0; color: #f3d27a; text-decoration: underline; cursor: pointer; font: inherit; }
+
+/* Fenêtre d'une épingle */
+.sk-popup .leaflet-popup-content-wrapper { background: #f6efe0; color: #241911; border: 2px solid #b8860b; border-radius: .5rem; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
+.sk-popup .leaflet-popup-tip { background: #f6efe0; border: 1px solid #b8860b; }
+.sk-popup .leaflet-popup-tip-container { left: var(--sk-tipx, 50%); }
+.sk-popup.sk-below .leaflet-popup-tip-container, .sk-popup.sk-side .leaflet-popup-tip-container, .sk-popup.sk-over .leaflet-popup-tip-container { display: none; }
+.sk-popup.sk-side-r .leaflet-popup-content-wrapper::before { content: ''; position: absolute; top: var(--sk-tipy, 50%); left: -12px; margin-top: -10px; width: 0; height: 0; border: 10px solid transparent; border-left: 0; border-right: 10px solid #b8860b; }
+.sk-popup.sk-side-r .leaflet-popup-content-wrapper::after { content: ''; position: absolute; top: var(--sk-tipy, 50%); left: -9px; margin-top: -8px; width: 0; height: 0; border: 8px solid transparent; border-left: 0; border-right: 9px solid #f6efe0; }
+.sk-popup.sk-side-l .leaflet-popup-content-wrapper::before { content: ''; position: absolute; top: var(--sk-tipy, 50%); right: -12px; margin-top: -10px; width: 0; height: 0; border: 10px solid transparent; border-right: 0; border-left: 10px solid #b8860b; }
+.sk-popup.sk-side-l .leaflet-popup-content-wrapper::after { content: ''; position: absolute; top: var(--sk-tipy, 50%); right: -9px; margin-top: -8px; width: 0; height: 0; border: 8px solid transparent; border-right: 0; border-left: 9px solid #f6efe0; }
+.sk-popup.sk-below .leaflet-popup-content-wrapper::before { content: ''; position: absolute; left: var(--sk-tipx, 50%); top: -12px; margin-left: -10px; width: 0; height: 0; border: 10px solid transparent; border-top: 0; border-bottom: 10px solid #b8860b; }
+.sk-popup.sk-below .leaflet-popup-content-wrapper::after { content: ''; position: absolute; left: var(--sk-tipx, 50%); top: -9px; margin-left: -8px; width: 0; height: 0; border: 8px solid transparent; border-top: 0; border-bottom: 9px solid #f6efe0; }
+.sk-popup .leaflet-popup-content { margin: .7rem .85rem; font: 400 .88rem/1.4 Inter, system-ui, sans-serif; }
+.sk-popup a.leaflet-popup-close-button { color: #5c4938; }
+.sk-pop { min-width: 12rem; }
+.sk-chip { display: inline-block; padding: .08rem .55rem; border-radius: 999px; font-size: .72rem; font-weight: 600; border: 1px solid rgba(0, 0, 0, .25); }
+.sk-pop-name { font-size: 1.05rem; font-weight: 700; margin-top: .3rem; color: #3b1c12; overflow-wrap: anywhere; }
+.sk-pop-note { margin-top: .35rem; white-space: pre-wrap; overflow-wrap: anywhere; color: #3a2a1c; }
+.sk-lab { display: block; margin-top: .5rem; font-size: .74rem; font-weight: 600; color: #5c4938; }
+.sk-pop-edit input[type=text], .sk-pop-edit textarea { display: block; width: 100%; margin-top: .2rem; padding: .35rem .5rem; border: 1px solid #c9b48c; border-radius: .375rem; background: #fff; color: #241911; font: 400 .88rem/1.35 Inter, system-ui, sans-serif; }
+.sk-pop-edit textarea { resize: vertical; }
+.sk-chips { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .25rem; }
+.sk-chipbtn { display: inline-flex; align-items: center; gap: .3rem; padding: .12rem .5rem .12rem .2rem; border-radius: 999px; border: 1px solid #c9b48c; background: #fff; color: #241911; font: 500 .78rem/1.2 Inter, system-ui, sans-serif; cursor: pointer; }
+.sk-chipbtn:hover { border-color: #b8860b; }
+.sk-chipbtn.on { border-color: #8b6508; background: #f3e2ae; box-shadow: 0 0 0 2px rgba(184, 134, 11, .35); }
+.sk-pop-btns { display: flex; justify-content: space-between; gap: .5rem; margin-top: .7rem; }
+
+/* Fenêtre « Types d'épingles » */
+.sk-modal { position: absolute; inset: 0; z-index: 1200; display: flex; align-items: center; justify-content: center; padding: .75rem; background: rgba(15, 11, 8, .65); }
+.sk-modal-card { background: #f6efe0; color: #241911; border: 2px solid #b8860b; border-radius: .6rem; padding: 1rem 1.1rem; width: 100%; max-width: 30rem; max-height: 100%; overflow: auto; font-family: Inter, system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0, 0, 0, .6); }
+.sk-modal-card h3 { font-size: 1.1rem; font-weight: 700; color: #3b1c12; }
+.sk-modal-help { font-size: .8rem; color: #5c4938; margin: .2rem 0 .6rem; }
+.sk-tlist { display: flex; flex-direction: column; gap: .4rem; }
+.sk-typerow { border: 1px solid #d8c7a3; border-radius: .5rem; background: #fffaf0; padding: .35rem .45rem; }
+.sk-typerow.open { border-color: #b8860b; }
+.sk-thead { display: flex; align-items: center; gap: .5rem; }
+.sk-swbtn { display: inline-flex; flex: none; padding: 0; background: none; border: 0; cursor: pointer; border-radius: 999px; }
+.sk-swbtn:hover { box-shadow: 0 0 0 2px #b8860b; }
+.sk-tname-in { flex: 1; min-width: 0; padding: .3rem .45rem; border: 1px solid #c9b48c; border-radius: .375rem; background: #fff; color: #241911; font: 500 .88rem/1.3 Inter, system-ui, sans-serif; }
+.sk-tcount { font-size: .72rem; color: #6b5a42; white-space: nowrap; }
+.sk-modal-card .sk-btn { background: #fffaf0; color: #3b1c12; border-color: #b8a47c; }
+.sk-modal-card .sk-btn:hover { background: #f3e2ae; border-color: #b8860b; }
+.sk-modal-card .sk-btn.on { background: linear-gradient(180deg, #b8860b 0%, #8b6508 100%); border-color: #8b6508; color: #fff; }
+.sk-modal-card .sk-btn.sk-danger { color: #8b1d14; border-color: #c4756c; }
+.sk-modal-card .sk-btn.sk-danger:hover { background: #fbe1dd; border-color: #b3443b; }
+.sk-tdet { padding: .3rem .1rem .2rem 2.2rem; }
+.sk-pal { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin-top: .25rem; }
+.sk-col { width: 1.5rem; height: 1.5rem; padding: 0; border-radius: 999px; border: 2px solid #fff; box-shadow: 0 0 0 1px #8c6d3f; cursor: pointer; }
+.sk-col.on { box-shadow: 0 0 0 2px #241911; }
+.sk-colin { width: 2rem; height: 1.6rem; padding: 0; border: 1px solid #c9b48c; border-radius: .3rem; background: #fff; cursor: pointer; }
+.sk-syms { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .25rem; }
+.sk-symb { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; padding: 0; border-radius: .375rem; border: 1px solid #c9b48c; background: #fff; color: #3b1c12; cursor: pointer; }
+.sk-symb:hover { border-color: #b8860b; }
+.sk-symb.on { border-color: #8b6508; background: #f3e2ae; box-shadow: 0 0 0 2px rgba(184, 134, 11, .35); }
+.sk-modal-foot { display: flex; justify-content: space-between; gap: .5rem; margin-top: .8rem; }
+
+/* Message sur la carte */
+.sk-banner { position: absolute; z-index: 950; top: 10px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 120px); display: flex; align-items: center; gap: .6rem; padding: .45rem .7rem; border-radius: .5rem; border: 1px solid #b3443b; background: rgba(60, 20, 16, .94); color: #ffe3de; font: 500 .82rem/1.3 Inter, system-ui, sans-serif; box-shadow: 0 4px 14px rgba(0, 0, 0, .5); }
+
+@media (max-width: 640px), (max-height: 560px) { .sk-map-box.sk-popup-open .sk-tools { display: none; } }   /* petit écran : la barre d'outils s'efface pendant que la fenêtre d'une épingle est ouverte */
+@media (max-width: 640px) {
+  .sk-tools { bottom: 26px; padding: .4rem; }
+  .sk-thint { display: none; }
+  .sk-ttypes { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: .15rem; }
+  .sk-tacts { margin-left: 0; width: 100%; }
+  .sk-status { max-width: 100%; }
+  .sk-pubnote { font-size: .72rem; }
+  .sk-filter { max-width: 11rem; }
+  .sk-banner { max-width: calc(100% - 100px); top: 56px; }
+  .sk-tdet { padding-left: .1rem; }
+}
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -315,7 +442,7 @@ body.sk-map-on #sk-strip { display: none; }
         </div>
         <div id="adm-status" class="text-sm text-[#5c4938]"></div>
         <div id="adm-ed" class="hidden space-y-3">
-          <p class="text-sm text-[#5c4938]">Une édition est une copie figée du Sheet (Villes, Marchands, Items, Rachat), protégée par son propre mot de passe. La date reste celle de la première publication. La case «&nbsp;Carte&nbsp;» donne accès à la carte de Skyrim (petit bouton en haut à droite) aux lecteurs de l’édition.</p>
+          <p class="text-sm text-[#5c4938]">Une édition est une copie figée du Sheet (Villes, Marchands, Items, Rachat), protégée par son propre mot de passe. La date reste celle de la première publication. La case «&nbsp;Carte&nbsp;» donne accès à la carte de Skyrim (petit bouton en haut à droite) aux lecteurs de l’édition. Ils voient la carte telle qu’elle était quand tu as coché la case, publié l’édition ou cliqué «&nbsp;Mettre à jour&nbsp;», jamais ta carte en cours de modification.</p>
           <div><button id="ed-new" type="button" class="px-3.5 py-2 rounded-md text-sm font-medium border tab-active">+ Publier une nouvelle édition</button></div>
           <div class="overflow-x-auto"><table class="min-w-full text-sm"><thead><tr class="text-left text-xs uppercase text-[#5c4938]"><th class="px-2 py-2"></th><th class="px-2 py-2">Édition</th><th class="px-2 py-2">Date</th><th class="px-2 py-2">Mot de passe</th><th class="px-2 py-2">Carte</th><th class="px-2 py-2">Données du</th></tr></thead><tbody id="ed-tbody" class="divide-y divide-[#d8c4a0]"></tbody></table></div>
         </div>
@@ -561,6 +688,7 @@ body.sk-map-on #sk-strip { display: none; }
       document.addEventListener('fullscreenchange', function () { setTimeout(function () { fit(box); relimit(); }, 120); });
     }
 
+    if (window.SkyMap && window.SkyMap.onBuilt) window.SkyMap.onBuilt(L, map, box);   // étape 2 : épingles
     map.fitBounds(state.bounds, { animate: false });            // d'abord la carte entière
     relimit();
     if (window.ResizeObserver) { new ResizeObserver(function () { relimit(); }).observe(box); }
@@ -586,6 +714,558 @@ body.sk-map-on #sk-strip { display: none; }
   }
 
   window.SkyMap = { show: show, _state: state, _geo: { OX: OX, OY: OY, LAND: LAND, TOTAL_H: TOTAL_H, SKY_W: SKY_W, SKY_H: SKY_H } };
+})();
+  </script>
+
+  <script id="sk-pins-module">
+/* ===== Carte de Skyrim — étape 2 : épingles, types, couleurs, filtre =====
+   Se greffe sur la carte de l'étape 1 (SkyMap.onBuilt).
+   · Lecteurs : voient la copie de la carte enregistrée dans leur édition ; aucune modification possible.
+   · Administrateur : bouton « Modifier la carte » ; tout s'enregistre tout seul dans Drive (carte.json).
+     Les lecteurs ne voient les changements qu'après « Mettre à jour » (Administration → Éditions). */
+(function () {
+  'use strict';
+  var SM = window.SkyMap;
+  if (!SM) return;
+
+  var HIDE_KEY = 'marche_de_bo_map_hidden';
+  var PALETTE = ['#c62828', '#ef6c00', '#f9a825', '#2e7d32', '#00838f', '#1565c0', '#4527a0', '#8e24aa', '#d81b60', '#6d4c41', '#37474f', '#eceff1'];
+  // Petits dessins (grille 16 x 16) pour le centre des épingles
+  var SYM = {
+    dot:    { n: 'Point', d: '<circle cx="8" cy="8" r="3.8"/>' },
+    city:   { n: 'Ville', d: '<path fill-rule="evenodd" d="M2 14V5h2.4v2h1.7V5h3.8v2h1.7V5H14v9zM6.8 14v-3a1.2 1.2 0 0 1 2.4 0v3z"/>' },
+    house:  { n: 'Village', d: '<path fill-rule="evenodd" d="M1.8 8.4 8 2.6l6.2 5.8h-1.9V14H3.7V8.4zM6.9 14v-3.4h2.2V14z"/>' },
+    cave:   { n: 'Caverne', d: '<path d="M1.4 14.2C1.4 7.2 4.4 3 8 3s6.6 4.2 6.6 11.2h-3.3c0-3.8-1.3-5.8-3.3-5.8s-3.3 2-3.3 5.8z"/>' },
+    paw:    { n: 'Animaux', d: '<ellipse cx="8" cy="10.8" rx="3.7" ry="3.1"/><circle cx="3.5" cy="7.4" r="1.6"/><circle cx="6.1" cy="4.4" r="1.7"/><circle cx="9.9" cy="4.4" r="1.7"/><circle cx="12.5" cy="7.4" r="1.6"/>' },
+    tent:   { n: 'Camp', d: '<path fill-rule="evenodd" d="M8 2.2 14.6 13.8H1.4zM8 8.6l1.9 5.2H6.1z"/>' },
+    flag:   { n: 'Fort', d: '<path d="M3 1.8h1.5v12.6H3zM4.5 2.4h8.8l-2.3 3.3 2.3 3.3H4.5z"/>' },
+    star:   { n: 'Étoile', d: '<path d="M8 1.5l2 4.3 4.7.5-3.5 3.2 1 4.6L8 11.7l-4.2 2.4 1-4.6L1.3 6.3l4.7-.5z"/>' },
+    skull:  { n: 'Danger', d: '<path fill-rule="evenodd" d="M8 1.8c-3.2 0-5.4 2.2-5.4 5.2 0 1.7.8 3 1.9 3.8V13h1.6v-1.2h1.1V13h1.6v-1.2h1.1V13h1.6v-2.2c1.1-.8 1.9-2.1 1.9-3.8 0-3-2.2-5.2-5.4-5.2zM5.6 6.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm4.8 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/>' },
+    gem:    { n: 'Mine', d: '<path fill-rule="evenodd" d="M4.2 2.4h7.6L14.6 6 8 14.2 1.4 6zM4.9 6 8 11.1 11.1 6z"/>' },
+    tree:   { n: 'Forêt', d: '<path d="M8 1.5 12.8 8.6H10.3L13.6 12.6H8.9V14.6H7.1V12.6H2.4L5.7 8.6H3.2z"/>' },
+    boat:   { n: 'Port', d: '<path d="M1.8 10h12.4l-2.4 3.8H4.2zM8.7 2.2v6.8h4.4zM7.3 3.8V9H2.9z"/>' },
+    shrine: { n: 'Sanctuaire', d: '<path d="M6.5 1.6h3v4.9h4.9v3H9.5v4.9h-3V9.5H1.6v-3h4.9z"/>' }
+  };
+  var SYM_ORDER = ['dot', 'city', 'house', 'cave', 'paw', 'tent', 'flag', 'star', 'skull', 'gem', 'tree', 'boat', 'shrine'];
+  var DEFAULT_TYPES = [
+    { id: 'ville', name: 'Ville', color: '#c62828', sym: 'city' },
+    { id: 'caverne', name: 'Caverne', color: '#4527a0', sym: 'cave' },
+    { id: 'troupeau', name: 'Troupeau', color: '#2e7d32', sym: 'paw' },
+    { id: 'fort', name: 'Fort', color: '#ef6c00', sym: 'flag' },
+    { id: 'autre', name: 'Autre', color: '#1565c0', sym: '' }
+  ];
+  var NOTYPE = { id: '', name: 'Sans type', color: '#8a8a8a', sym: '' };
+
+  var S = { L: null, map: null, box: null, C: null, loaded: false, canEdit: false, editing: false, tool: '', layer: null, markers: {}, hidden: {}, undo: [], undoKey: '', undoAt: 0, ui: {} };
+  var SV = { dirty: false, busy: false, timer: 0, ver: 0, retry: 0, fatal: false, conflict: false, kind: 'saved' };
+
+  // ---------- Petits outils ----------
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function btn(text, cls, title) { var b = el('button', cls || 'sk-btn', text); b.type = 'button'; if (title) b.title = title; return b; }
+  function safeColor(c) { c = String(c || ''); return /^#[0-9a-fA-F]{6}$/.test(c) ? c.toLowerCase() : '#8a8a8a'; }
+  function ink(c) { c = safeColor(c); var r = parseInt(c.slice(1, 3), 16), g = parseInt(c.slice(3, 5), 16), b = parseInt(c.slice(5, 7), 16); return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62 ? '#2a1d12' : '#ffffff'; }
+  function uid(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function r4(v) { return Math.round(v * 10000) / 10000; }
+  function bridge() { return window.SkyBridge || null; }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  // Nos boutons se redessinent quand on clique dessus : le clic ne doit jamais atteindre la carte (sinon une épingle serait posée sous le bouton).
+  function prot(node) { S.L.DomEvent.disableClickPropagation(node); S.L.DomEvent.disableScrollPropagation(node); S.L.DomEvent.on(node, 'click', S.L.DomEvent.stopPropagation); return node; }
+  function visible() { return !!S.box && S.box.getClientRects().length > 0; }
+
+  function normCarte(c) {
+    c = c || {};
+    var o = { rev: Math.max(0, Math.floor(Number(c.rev) || 0)), types: [], pins: [], routes: Array.isArray(c.routes) ? c.routes : [], regions: Array.isArray(c.regions) ? c.regions : [] };
+    (Array.isArray(c.types) ? c.types : []).forEach(function (t) {
+      if (t && t.id) o.types.push({ id: String(t.id), name: String(t.name == null ? '' : t.name), color: safeColor(t.color), sym: SYM[t.sym] ? String(t.sym) : '' });
+    });
+    (Array.isArray(c.pins) ? c.pins : []).forEach(function (p) {
+      if (p && p.id && typeof p.lat === 'number' && typeof p.lng === 'number') o.pins.push({ id: String(p.id), t: String(p.t || ''), name: String(p.name == null ? '' : p.name), note: String(p.note == null ? '' : p.note), lat: p.lat, lng: p.lng });
+    });
+    return o;
+  }
+  function typeOf(id) { for (var i = 0; i < S.C.types.length; i++) { if (S.C.types[i].id === id) return S.C.types[i]; } return NOTYPE; }
+  function pinById(id) { for (var i = 0; i < S.C.pins.length; i++) { if (S.C.pins[i].id === id) return S.C.pins[i]; } return null; }
+  function countOf(tid) { var n = 0; S.C.pins.forEach(function (p) { if (typeOf(p.t).id === tid) n++; }); return n; }
+
+  // ---------- Apparence des épingles ----------
+  function swatch(t) {
+    var s = el('span', 'sk-sw'), c = safeColor(t.color), sy = SYM[t.sym] || SYM.dot;
+    s.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11" fill="' + c + '" stroke="#fff" stroke-width="1.4"/><g transform="translate(5.2 5.2) scale(.85)" fill="' + ink(c) + '">' + sy.d + '</g></svg>';
+    return s;
+  }
+  function pinIcon(p) {
+    var t = typeOf(p.t), c = safeColor(t.color), sy = SYM[t.sym] || SYM.dot;
+    var html = '<div class="sk-pin"><svg class="sk-pinsvg" viewBox="0 0 28 38" width="28" height="38" aria-hidden="true" focusable="false"><path d="M14 1C7 1 1.5 6.5 1.5 13.3c0 9.2 12.5 23.7 12.5 23.7s12.5-14.5 12.5-23.7C26.5 6.5 21 1 14 1z" fill="' + c + '" stroke="#fff" stroke-width="2"/><g transform="translate(6 5.3)" fill="' + ink(c) + '">' + sy.d + '</g></svg>' +
+      (p.name ? '<span class="sk-lbl">' + esc(p.name) + '</span>' : '') + '</div>';
+    return S.L.divIcon({ className: 'sk-pinwrap', html: html, iconSize: [28, 38], iconAnchor: [14, 37], popupAnchor: [0, -30] });
+  }
+  function isHidden(p) { return !!S.hidden[typeOf(p.t).id]; }
+  function addMarker(p) {
+    if (isHidden(p) || S.markers[p.id]) return;
+    var m = S.L.marker([p.lat, p.lng], { icon: pinIcon(p), title: p.name || '', keyboard: true, riseOnHover: true, draggable: S.editing });
+    m.on('click', function () { openPin(p.id); });
+    m.on('dragstart', closePopup);
+    m.on('dragend', function () { var ll = m.getLatLng(); movePin(p.id, ll.lat, ll.lng); });
+    m.addTo(S.layer);
+    S.markers[p.id] = m;
+  }
+  function renderPins() { S.layer.clearLayers(); S.markers = {}; S.C.pins.forEach(addMarker); }
+  function refreshMarker(p) { var m = S.markers[p.id]; if (!m) return; m.options.title = p.name || ''; m.setIcon(pinIcon(p)); }
+  function setDraggable(on) { Object.keys(S.markers).forEach(function (k) { var d = S.markers[k].dragging; if (d) { if (on) d.enable(); else d.disable(); } }); }
+  function applyZoom() {
+    if (!S.map) return;
+    var z = S.map.getZoom();
+    S.box.style.setProperty('--sk-ps', pinScale().toFixed(3));
+    S.box.classList.toggle('sk-lbl-on', z >= 5);
+  }
+
+  // ---------- Filtre (qui voir) ----------
+  function loadHidden() { try { (JSON.parse(lsGet(HIDE_KEY) || '[]') || []).forEach(function (k) { S.hidden[String(k)] = true; }); } catch (e) {} }
+  function saveHidden() { lsSet(HIDE_KEY, JSON.stringify(Object.keys(S.hidden))); }
+  function groups() {
+    var out = [];
+    S.C.types.forEach(function (t) { var n = countOf(t.id); if (n || S.editing) out.push({ t: t, n: n }); });
+    var n0 = countOf('');
+    if (n0) out.push({ t: NOTYPE, n: n0 });
+    return out;
+  }
+  function buildFilter() {
+    var C = S.L.Control.extend({
+      options: { position: 'topright' },
+      onAdd: function () { var d = S.L.DomUtil.create('div', 'leaflet-control sk-filter'); prot(d); S.ui.filter = d; return d; }
+    });
+    new C().addTo(S.map);
+    S.ui.filterOpen = window.innerWidth >= 640;
+  }
+  function renderFilter() {
+    var d = S.ui.filter; if (!d) return;
+    var g = groups();
+    d.innerHTML = '';
+    d.style.display = g.length ? '' : 'none';
+    if (!g.length) return;
+    var hd = btn('', 'sk-fhead', 'Choisir ce qu’on voit sur la carte');
+    hd.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 5h18l-7 8.2V20l-4-2v-4.8z" fill="currentColor"/></svg><span>Filtrer</span><span class="sk-fcar">' + (S.ui.filterOpen ? '▾' : '▸') + '</span>';
+    hd.onclick = function () { S.ui.filterOpen = !S.ui.filterOpen; renderFilter(); };
+    d.appendChild(hd);
+    if (!S.ui.filterOpen) return;
+    var body = el('div', 'sk-fbody');
+    g.forEach(function (x) {
+      var row = el('label', 'sk-frow'), cb = el('input'); cb.type = 'checkbox'; cb.checked = !S.hidden[x.t.id];
+      cb.onchange = function () { if (cb.checked) delete S.hidden[x.t.id]; else S.hidden[x.t.id] = true; saveHidden(); closePopup(); renderPins(); };
+      row.appendChild(cb); row.appendChild(swatch(x.t)); row.appendChild(el('span', 'sk-fname', x.t.name || 'Sans nom')); row.appendChild(el('span', 'sk-fn', String(x.n)));
+      body.appendChild(row);
+    });
+    var all = el('div', 'sk-fall');
+    var a1 = btn('Tout', 'sk-link'), a2 = btn('Aucun', 'sk-link');
+    a1.onclick = function () { g.forEach(function (x) { delete S.hidden[x.t.id]; }); saveHidden(); closePopup(); renderPins(); renderFilter(); };
+    a2.onclick = function () { g.forEach(function (x) { S.hidden[x.t.id] = true; }); saveHidden(); closePopup(); renderPins(); renderFilter(); };
+    all.appendChild(a1); all.appendChild(document.createTextNode(' · ')); all.appendChild(a2);
+    body.appendChild(all);
+    d.appendChild(body);
+  }
+
+  // ---------- Fenêtre d'une épingle (lecture pour tous, modification pour l'administrateur) ----------
+  function closePopup() { S.popupFor = ''; if (S.map) S.map.closePopup(); }
+  function pinScale() { return clamp(0.5 + (S.map.getZoom() - 2) * 0.125, 0.5, 1); }
+  function narrowUI() { try { return window.matchMedia('(max-width: 640px), (max-height: 560px)').matches; } catch (e) { return false; } }
+  function inBox(sel) {   // rectangle (en pixels de la carte) d'un élément visible posé sur la carte, ou null
+    var n = S.box.querySelector(sel); if (!n || n.offsetParent === null) return null;
+    var b = S.box.getBoundingClientRect(), r = n.getBoundingClientRect(), ox = b.left + S.box.clientLeft, oy = b.top + S.box.clientTop;
+    return { l: r.left - ox, t: r.top - oy, r: r.right - ox, b: r.bottom - oy };
+  }
+  // La fenêtre d'une épingle reste TOUJOURS entièrement visible : au-dessus de l'épingle, sinon en dessous, sinon à côté, sinon par-dessus
+  // (en évitant la barre d'outils et le filtre, qui sont posés sur la carte).
+  function placePopup(pop) {
+    var c = pop && pop._container; if (!c || !S.map) return;
+    var sz = S.map.getSize(), pt = S.map.latLngToContainerPoint(pop.getLatLng());
+    var w = c.offsetWidth, h = c.offsetHeight, TIP = 20, up = Math.round(36 * pinScale());
+    var tb = inBox('.sk-tools'), fl = inBox('.sk-filter'), obs = [tb, fl].filter(Boolean);
+    var minT = 10, minL = 56, maxR = sz.x - 10, maxB = sz.y - 10;
+    function fits(L, T) {
+      if (L < minL - 0.5 || T < minT - 0.5 || L + w > maxR + 0.5 || T + h > maxB + 0.5) return false;
+      for (var i = 0; i < obs.length; i++) { var o = obs[i]; if (!(L + w <= o.l - 6 || L >= o.r + 6 || T + h <= o.t - 6 || T >= o.b + 6)) return false; }
+      return true;
+    }
+    function cx(x) { return Math.max(minL, Math.min(x, maxR - w)); }
+    function cy(y) { return Math.max(minT, Math.min(y, maxB - h)); }
+    var tops = [cy(pt.y - h / 2), minT]; if (tb) tops.push(tb.t - 8 - h); if (fl) tops.push(fl.b + 8);
+    var cands = [['up', cx(pt.x - w / 2), pt.y - up - TIP - h], ['below', cx(pt.x - w / 2), pt.y + 14]];
+    tops.forEach(function (T) { cands.push(['side-r', pt.x + 24, T]); });
+    tops.forEach(function (T) { cands.push(['side-l', pt.x - 24 - w, T]); });
+    var pick = null;
+    for (var i = 0; i < cands.length && !pick; i++) if (fits(cands[i][1], cands[i][2])) pick = cands[i];
+    if (!pick) pick = ['over', cx(pt.x - w / 2), cy(pt.y - h / 2)];
+    var mode = pick[0], L = pick[1], T = pick[2];
+    pop.options.offset = S.L.point(L - pt.x + Math.round(w / 2), T + h + TIP - pt.y);
+    pop._updatePosition();
+    ['below', 'side-r', 'side-l', 'over'].forEach(function (m) { c.classList.toggle('sk-' + m, mode === m); });
+    c.classList.toggle('sk-side', mode === 'side-r' || mode === 'side-l');
+    c.style.setProperty('--sk-tipx', Math.max(24, Math.min(w - 24, pt.x - L)) + 'px');
+    c.style.setProperty('--sk-tipy', Math.max(24, Math.min(h - 24, pt.y - T)) + 'px');
+  }
+  function openPin(id, focus) {
+    var p = pinById(id), m = S.markers[id]; if (!p || !m) return;
+    var node = prot(S.editing ? editNode(p) : readNode(p));
+    S.popupFor = id;
+    var mh = Math.max(150, S.map.getSize().y - 60 - (S.editing && !narrowUI() ? 130 : 0));
+    S.L.popup({ className: 'sk-popup', minWidth: 230, maxWidth: 300, maxHeight: mh, autoPan: false, offset: [0, -Math.round(36 * pinScale())] })
+      .setLatLng(m.getLatLng()).setContent(node).openOn(S.map);
+    S.popupFor = id;
+    if (focus) { var i = node.querySelector('input[type=text]'); if (i) setTimeout(function () { try { i.focus(); i.select(); } catch (e) {} }, 60); }
+  }
+  function readNode(p) {
+    var t = typeOf(p.t), n = el('div', 'sk-pop'), chip = el('span', 'sk-chip', t.name || 'Sans nom');
+    chip.style.background = safeColor(t.color); chip.style.color = ink(t.color);
+    n.appendChild(chip);
+    n.appendChild(el('div', 'sk-pop-name', p.name || '(sans nom)'));
+    if (p.note) n.appendChild(el('div', 'sk-pop-note', p.note));
+    return n;
+  }
+  function editNode(p) {
+    var n = el('form', 'sk-pop sk-pop-edit');
+    n.onsubmit = function (e) { e.preventDefault(); closePopup(); };
+    var l1 = el('label', 'sk-lab', 'Nom'), inp = el('input'); inp.type = 'text'; inp.maxLength = 80; inp.value = p.name; inp.placeholder = 'Nom du lieu';
+    inp.addEventListener('input', function () { pushUndo('pin:' + p.id); p.name = inp.value; refreshMarker(p); changed(); });
+    l1.appendChild(inp); n.appendChild(l1);
+    n.appendChild(el('div', 'sk-lab', 'Type'));
+    var chips = el('div', 'sk-chips'); n.appendChild(chips);
+    function drawChips() {
+      chips.innerHTML = '';
+      var list = S.C.types.slice(); if (typeOf(p.t) === NOTYPE) list.push(NOTYPE);
+      list.forEach(function (t) {
+        var b = btn('', 'sk-chipbtn' + (typeOf(p.t).id === t.id ? ' on' : ''));
+        b.appendChild(swatch(t)); b.appendChild(el('span', '', t.name || 'Sans nom'));
+        b.onclick = function () {
+          if (typeOf(p.t).id === t.id) return;
+          pushUndo(); p.t = t.id; delete S.hidden[t.id]; saveHidden(); refreshMarker(p); drawChips(); renderFilter(); changed();
+        };
+        chips.appendChild(b);
+      });
+    }
+    drawChips();
+    var l3 = el('label', 'sk-lab', 'Note'), ta = el('textarea'); ta.rows = 3; ta.maxLength = 800; ta.value = p.note; ta.placeholder = 'Facultatif';
+    ta.addEventListener('input', function () { pushUndo('pin:' + p.id); p.note = ta.value; changed(); });
+    l3.appendChild(ta); n.appendChild(l3);
+    var row = el('div', 'sk-pop-btns'), del = btn('Supprimer', 'sk-btn sk-danger'), ok = btn('OK', 'sk-btn on'); ok.type = 'submit';
+    del.onclick = function () {
+      if (!del.dataset.armed) { del.dataset.armed = '1'; del.textContent = 'Confirmer ?'; setTimeout(function () { if (del.isConnected) { delete del.dataset.armed; del.textContent = 'Supprimer'; } }, 4000); return; }
+      deletePin(p.id);
+    };
+    row.appendChild(del); row.appendChild(ok); n.appendChild(row);
+    return n;
+  }
+
+  // ---------- Modifications (avec « Annuler ») ----------
+  function snap() { return JSON.stringify({ types: S.C.types, pins: S.C.pins, routes: S.C.routes, regions: S.C.regions }); }
+  function pushUndo(key) {
+    var now = Date.now();
+    if (key && key === S.undoKey && now - S.undoAt < 8000) { S.undoAt = now; return; }
+    S.undo.push(snap()); if (S.undo.length > 60) S.undo.shift();
+    S.undoKey = key || ''; S.undoAt = now; updateUndoBtn();
+  }
+  function updateUndoBtn() { if (S.ui.undoBtn) S.ui.undoBtn.disabled = !S.undo.length; }
+  function undo() {
+    var s = S.undo.pop(); if (!s) return;
+    var o = JSON.parse(s);
+    S.C.types = o.types; S.C.pins = o.pins; S.C.routes = o.routes; S.C.regions = o.regions;
+    S.undoKey = '';
+    if (S.tool && typeOf(S.tool) === NOTYPE) S.tool = '';
+    closePopup(); renderPins(); renderTools(); renderFilter(); updateUndoBtn(); changed();
+  }
+  function placePin(ll) {
+    var p = { id: uid('p'), t: S.tool, name: '', note: '', lat: r4(clamp(ll.lat, -SM._geo.TOTAL_H, 0)), lng: r4(clamp(ll.lng, 0, SM._geo.SKY_W)) };
+    pushUndo();
+    S.C.pins.push(p);
+    if (S.hidden[S.tool]) { delete S.hidden[S.tool]; saveHidden(); }
+    addMarker(p); renderFilter(); changed(); openPin(p.id, true);
+  }
+  function movePin(id, lat, lng) {
+    var p = pinById(id); if (!p) return;
+    var nl = r4(clamp(lat, -SM._geo.TOTAL_H, 0)), ng = r4(clamp(lng, 0, SM._geo.SKY_W));
+    pushUndo(); p.lat = nl; p.lng = ng;
+    var m = S.markers[id]; if (m) m.setLatLng([nl, ng]);
+    changed();
+  }
+  function deletePin(id) {
+    pushUndo();
+    S.C.pins = S.C.pins.filter(function (q) { return q.id !== id; });
+    var m = S.markers[id]; if (m) { S.layer.removeLayer(m); delete S.markers[id]; }
+    closePopup(); renderFilter(); changed();
+  }
+  function typesChanged() { closePopup(); renderPins(); renderTools(); renderFilter(); changed(); }
+  function addType() {
+    pushUndo();
+    var used = {}; S.C.types.forEach(function (t) { used[t.color] = 1; });
+    var col = PALETTE.filter(function (c) { return !used[c]; })[0] || PALETTE[S.C.types.length % PALETTE.length];
+    var t = { id: uid('t'), name: 'Nouveau type', color: col, sym: '' };
+    S.C.types.push(t); typesChanged(); return t;
+  }
+  function delType(id) {
+    pushUndo();
+    S.C.types = S.C.types.filter(function (t) { return t.id !== id; });
+    S.C.pins.forEach(function (p) { if (p.t === id) p.t = ''; });
+    if (S.tool === id) setTool('');
+    delete S.hidden[id]; saveHidden(); typesChanged();
+  }
+  function setTypeProp(t, k, v) { pushUndo(); t[k] = v; typesChanged(); }
+  function seedTypes() { if (S.C.rev === 0 && !S.C.types.length && !S.C.pins.length) S.C.types = DEFAULT_TYPES.map(function (t) { return { id: t.id, name: t.name, color: t.color, sym: t.sym }; }); }
+
+  // ---------- Enregistrement automatique ----------
+  function schedule(ms) { clearTimeout(SV.timer); SV.timer = setTimeout(function () { doSave(); }, ms); }
+  function changed() {
+    SV.ver++; SV.dirty = true;
+    if (!SV.fatal && !SV.conflict) { setStatus('pending'); schedule(700); }
+  }
+  function setStatus(kind, msg) {
+    SV.kind = kind; SV.msg = msg;
+    var s = S.ui.status; if (!s) return;
+    s.className = 'sk-status sk-st-' + kind; s.textContent = '';
+    if (kind === 'saved') s.textContent = 'Enregistré ✓';
+    else if (kind === 'pending' || kind === 'saving') s.textContent = 'Enregistrement…';
+    else if (kind === 'conflict') s.textContent = '⚠ La carte a été modifiée ailleurs (autre onglet ou appareil). Recharge la page (F5) : tes derniers changements ne sont pas enregistrés.';
+    else if (kind === 'fatal') s.textContent = '⚠ ' + msg;
+    else {
+      s.appendChild(document.createTextNode('⚠ Pas enregistré' + (msg ? ' : ' + msg : '') + ' '));
+      var r = btn('Réessayer', 'sk-btn sk-small'); r.onclick = function () { SV.retry = 0; doSave(); }; s.appendChild(r);
+    }
+  }
+  function doSave(cb) {
+    clearTimeout(SV.timer);
+    var br = bridge();
+    if (SV.busy || !br || SV.fatal || SV.conflict) { if (cb) cb(false); return; }
+    var v = SV.ver; SV.busy = true; setStatus('saving');
+    br.call({ action: 'carte_save', baseRev: S.C.rev, carte: { types: S.C.types, pins: S.C.pins, routes: S.C.routes, regions: S.C.regions } }).then(function (r) {
+      SV.busy = false;
+      if (r && r.ok) {
+        S.C.rev = r.rev; SV.retry = 0;
+        if (SV.ver === v) { SV.dirty = false; setStatus('saved'); } else { setStatus('saving'); schedule(100); }
+        if (cb) cb(true); return;
+      }
+      var msg = (r && r.error) || 'erreur';
+      if (r && r.conflict) { SV.conflict = true; setStatus('conflict'); }
+      else if (/Mot de passe|Réservé|administrateur/i.test(msg)) { SV.fatal = true; setStatus('fatal', 'Session expirée : verrouille puis rouvre le journal. Tes derniers changements ne sont pas enregistrés.'); }
+      else if (/^Connexion impossible/.test(msg)) { SV.retry++; setStatus('error', 'connexion impossible (nouvel essai automatique)'); schedule(Math.min(30000, 2000 * Math.pow(2, SV.retry - 1))); }
+      else setStatus('error', msg.replace(/^Error: /, ''));
+      if (cb) cb(false);
+    });
+  }
+  function flushNow() {
+    clearTimeout(SV.timer);
+    return new Promise(function (resolve) {
+      (function step() {
+        if (SV.conflict || SV.fatal) return resolve(false);
+        if (!SV.dirty && !SV.busy) return resolve(true);
+        if (SV.busy) return setTimeout(step, 120);
+        doSave(function (ok) { if (!ok) return resolve(false); step(); });
+      })();
+    });
+  }
+  window.addEventListener('beforeunload', function (e) { if (SV.dirty || SV.busy) { e.preventDefault(); e.returnValue = ''; return ''; } });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && SV.dirty && !SV.busy) doSave(); });
+
+  // ---------- Barre d'outils (administrateur) ----------
+  function setTool(id) {
+    S.tool = id;
+    if (S.box) S.box.classList.toggle('sk-placing', !!id);
+    if (S.map) { if (id) S.map.doubleClickZoom.disable(); else S.map.doubleClickZoom.enable(); }
+    renderTools();
+  }
+  function buildTools() {
+    if (S.ui.tools) S.ui.tools.remove();
+    var t = prot(el('div', 'sk-tools')); S.box.appendChild(t); S.ui.tools = t;
+    S.ui.hint = el('div', 'sk-thint'); t.appendChild(S.ui.hint);
+    var row = el('div', 'sk-trow'); t.appendChild(row);
+    S.ui.types = el('div', 'sk-ttypes'); row.appendChild(S.ui.types);
+    var acts = el('div', 'sk-tacts'); row.appendChild(acts);
+    var bt = btn('Types…', 'sk-btn', 'Gérer les types d’épingles (noms, couleurs, dessins)'); bt.onclick = openTypes; acts.appendChild(bt);
+    S.ui.undoBtn = btn('↶ Annuler', 'sk-btn', 'Annuler la dernière action (Ctrl+Z)'); S.ui.undoBtn.onclick = undo; acts.appendChild(S.ui.undoBtn);
+    S.ui.status = el('span', 'sk-status'); acts.appendChild(S.ui.status);
+    var done = btn('Terminer', 'sk-btn on', 'Enregistrer et quitter la modification'); done.onclick = endEdit; acts.appendChild(done);
+    renderTools(); updateUndoBtn(); setStatus(SV.kind, SV.msg);
+  }
+  function renderTools() {
+    if (!S.ui.types) return;
+    var box = S.ui.types; box.innerHTML = '';
+    S.C.types.forEach(function (t) {
+      var b = btn('', 'sk-tool' + (S.tool === t.id ? ' on' : ''), 'Déposer une épingle « ' + (t.name || 'Sans nom') + ' »');
+      b.appendChild(swatch(t)); b.appendChild(el('span', 'sk-tname', t.name || 'Sans nom'));
+      b.onclick = function () { setTool(S.tool === t.id ? '' : t.id); };
+      box.appendChild(b);
+    });
+    if (!S.C.types.length) box.appendChild(el('span', 'sk-tnone', 'Aucun type : clique sur « Types… » pour en créer un.'));
+    S.ui.hint.textContent = S.tool ? 'Clique sur la carte pour déposer : « ' + (typeOf(S.tool).name || 'Sans nom') + ' ».  (Échap pour arrêter)' : 'Choisis un type d’épingle, puis clique sur la carte. Clique sur une épingle pour la modifier, glisse-la pour la déplacer.';
+  }
+
+  // ---------- Gestion des types (fenêtre) ----------
+  function closeTypes() { if (S.ui.modal) { S.ui.modal.remove(); S.ui.modal = null; } }
+  function openTypes() {
+    closePopup(); closeTypes();
+    var ov = prot(el('div', 'sk-modal')), card = el('div', 'sk-modal-card'); ov.appendChild(card); S.box.appendChild(ov); S.ui.modal = ov;
+    ov.addEventListener('click', function (e) { if (e.target === ov) closeTypes(); });
+    function draw() {
+      card.innerHTML = '';
+      card.appendChild(el('h3', '', 'Types d’épingles'));
+      card.appendChild(el('p', 'sk-modal-help', 'Chaque type a sa couleur et, si tu veux, un petit dessin. Les changements s’appliquent tout de suite.'));
+      var list = el('div', 'sk-tlist');
+      S.C.types.forEach(function (t) { list.appendChild(typeRow(t, draw)); });
+      if (!S.C.types.length) list.appendChild(el('p', 'sk-modal-help', 'Aucun type pour l’instant.'));
+      card.appendChild(list);
+      var foot = el('div', 'sk-modal-foot'), add = btn('＋ Ajouter un type', 'sk-btn'), close = btn('Fermer', 'sk-btn on');
+      add.onclick = function () { var t = addType(); S.ui.openRow = t.id; draw(); var i = card.querySelector('[data-tid="' + t.id + '"]'); if (i) { i.focus(); i.select(); } };
+      close.onclick = closeTypes;
+      foot.appendChild(add); foot.appendChild(close); card.appendChild(foot);
+    }
+    draw();
+  }
+  function typeRow(t, redraw) {
+    var open = S.ui.openRow === t.id, row = el('div', 'sk-typerow' + (open ? ' open' : '')), head = el('div', 'sk-thead');
+    var sw = btn('', 'sk-swbtn', 'Changer la couleur et le dessin'); sw.appendChild(swatch(t));
+    sw.onclick = function () { S.ui.openRow = open ? '' : t.id; redraw(); };
+    var nm = el('input', 'sk-tname-in'); nm.type = 'text'; nm.maxLength = 40; nm.value = t.name; nm.placeholder = 'Nom du type'; nm.setAttribute('data-tid', t.id);
+    nm.addEventListener('input', function () { pushUndo('type:' + t.id); t.name = nm.value; renderTools(); renderFilter(); changed(); });
+    var n = countOf(t.id), cnt = el('span', 'sk-tcount', n + (n > 1 ? ' épingles' : ' épingle')), del = btn('Supprimer', 'sk-btn sk-danger sk-small');
+    del.onclick = function () {
+      if (!del.dataset.armed) { del.dataset.armed = '1'; del.textContent = n ? 'Confirmer ? (' + n + ' sans type)' : 'Confirmer ?'; setTimeout(function () { if (del.isConnected) { delete del.dataset.armed; del.textContent = 'Supprimer'; } }, 4000); return; }
+      delType(t.id); redraw();
+    };
+    head.appendChild(sw); head.appendChild(nm); head.appendChild(cnt); head.appendChild(del); row.appendChild(head);
+    if (open) {
+      var det = el('div', 'sk-tdet');
+      det.appendChild(el('div', 'sk-lab', 'Couleur'));
+      var pal = el('div', 'sk-pal');
+      PALETTE.forEach(function (c) {
+        var b = btn('', 'sk-col' + (t.color === c ? ' on' : ''), c); b.style.background = c; b.setAttribute('aria-label', 'Couleur ' + c);
+        b.onclick = function () { setTypeProp(t, 'color', c); redraw(); };
+        pal.appendChild(b);
+      });
+      var cu = el('input', 'sk-colin'); cu.type = 'color'; cu.value = safeColor(t.color); cu.title = 'Autre couleur…';
+      cu.addEventListener('change', function () { setTypeProp(t, 'color', safeColor(cu.value)); redraw(); });
+      pal.appendChild(cu); det.appendChild(pal);
+      det.appendChild(el('div', 'sk-lab', 'Dessin (facultatif)'));
+      var sy = el('div', 'sk-syms');
+      SYM_ORDER.forEach(function (k) {
+        var b = btn('', 'sk-symb' + ((t.sym || 'dot') === k ? ' on' : ''), SYM[k].n);
+        b.innerHTML = '<svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true">' + SYM[k].d + '</svg>';
+        b.onclick = function () { setTypeProp(t, 'sym', k === 'dot' ? '' : k); redraw(); };
+        sy.appendChild(b);
+      });
+      det.appendChild(sy); row.appendChild(det);
+    }
+    return row;
+  }
+
+  // ---------- Entrer / sortir du mode « Modifier la carte » ----------
+  function updateEditUI() {
+    if (S.ui.editBtn) {
+      S.ui.editBtn.textContent = S.editing ? '✓ Terminer' : '✎ Modifier la carte';
+      S.ui.editBtn.classList.toggle('on', S.editing);
+      S.ui.editBtn.disabled = !S.loaded;
+    }
+    if (S.ui.pubnote) S.ui.pubnote.style.display = S.editing ? '' : 'none';
+    if (S.ui.pencil) { S.ui.pencil.classList.toggle('sk-on', S.editing); S.ui.pencil.style.opacity = S.loaded ? '' : '.45'; }
+  }
+  function startEdit() {
+    if (!S.canEdit || !S.loaded || S.editing) return;
+    seedTypes();
+    S.editing = true; S.undo = []; S.undoKey = '';
+    S.box.classList.add('sk-editing');
+    closePopup(); buildTools(); setTool(''); setDraggable(true); renderFilter(); updateEditUI();
+  }
+  function endEdit() {
+    flushNow().then(function (ok) {
+      if (!ok) return;
+      S.editing = false; setTool(''); closePopup(); closeTypes();
+      S.box.classList.remove('sk-editing');
+      if (S.ui.tools) { S.ui.tools.remove(); S.ui.tools = null; S.ui.types = null; S.ui.status = null; S.ui.undoBtn = null; }
+      setDraggable(false); renderFilter(); updateEditUI();
+    });
+  }
+  function toggleEdit() { if (S.editing) endEdit(); else startEdit(); }
+  function addEditControls() {
+    if (!S.canEdit) return;
+    var bar = S.box.parentNode && S.box.parentNode.querySelector('.sk-bar');
+    if (bar) {
+      var b = btn('✎ Modifier la carte', 'sk-btn sk-editbtn', 'Ajouter, déplacer ou modifier des épingles'); b.onclick = toggleEdit; bar.appendChild(b); S.ui.editBtn = b;
+      var pn = el('span', 'sk-pubnote', 'Les lecteurs ne verront ces changements qu’après « Mettre à jour » (Administration → Éditions).'); pn.style.display = 'none'; bar.appendChild(pn); S.ui.pubnote = pn;
+    }
+    var Ctl = S.L.Control.extend({
+      options: { position: 'topleft' },
+      onAdd: function () {
+        var d = S.L.DomUtil.create('div', 'leaflet-bar leaflet-control'), a = S.L.DomUtil.create('a', 'sk-ctl', d);
+        a.href = '#'; a.title = 'Modifier la carte'; a.setAttribute('role', 'button'); a.setAttribute('aria-label', 'Modifier la carte');
+        a.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20h4L19.3 8.7a1.9 1.9 0 0 0 0-2.7l-1.3-1.3a1.9 1.9 0 0 0-2.7 0L4 16z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg>';
+        S.L.DomEvent.disableClickPropagation(d);
+        S.L.DomEvent.on(a, 'click', function (e) { S.L.DomEvent.preventDefault(e); toggleEdit(); });
+        S.ui.pencil = a; return d;
+      }
+    });
+    new Ctl().addTo(S.map);
+  }
+
+  // ---------- Message d'erreur sur la carte ----------
+  function banner(html, retry) {
+    var b = S.ui.banner;
+    if (!html) { if (b) { b.remove(); S.ui.banner = null; } return; }
+    if (!b) { b = prot(el('div', 'sk-banner')); S.box.appendChild(b); S.ui.banner = b; }
+    b.innerHTML = '<span>' + html + '</span>';
+    if (retry) { var r = btn('Réessayer', 'sk-btn sk-small'); r.onclick = retry; b.appendChild(r); }
+  }
+
+  // ---------- Chargement de la carte (administrateur : Drive ; lecteur : copie de l'édition) ----------
+  function loadCarte() {
+    var br = bridge();
+    S.canEdit = !!(br && br.mode() === 'live' && br.isAdmin());
+    if (S.canEdit) {
+      return br.call({ action: 'carte_get' }).then(function (r) {
+        if (!r || !r.ok || !r.carte) throw new Error((r && r.error) || 'erreur');
+        S.C = normCarte(r.carte); S.loaded = true;
+      });
+    }
+    var ed = br && br.edition();
+    S.C = normCarte(ed && ed.carte); S.loaded = true;
+    return Promise.resolve();
+  }
+  function init() {
+    banner('');
+    S.C = normCarte(null); S.loaded = false;
+    loadCarte().then(function () { renderPins(); renderFilter(); updateEditUI(); }).catch(function (e) {
+      S.C = normCarte(null); S.loaded = false; updateEditUI();
+      banner('Les épingles n’ont pas pu être chargées (' + esc(String(e && e.message || e).replace(/^Error: /, '')) + ').', init);
+    });
+  }
+
+  SM.onBuilt = function (L, map, box) {
+    S.L = L; S.map = map; S.box = box;
+    S.layer = L.layerGroup().addTo(map);
+    S.C = normCarte(null);
+    loadHidden();
+    var br = bridge(); S.canEdit = !!(br && br.mode() === 'live' && br.isAdmin());
+    buildFilter(); addEditControls();
+    map.on('zoom zoomend', applyZoom); applyZoom();
+    map.on('click', function (e) {
+      var t = e.originalEvent && e.originalEvent.target;
+      if (!t || !box.contains(t) || (t.closest && t.closest('.sk-tools, .sk-modal, .sk-filter, .sk-banner, .leaflet-control, .leaflet-popup'))) return;   // clic venu d'un bouton, d'une fenêtre ou d'un élément retiré entre-temps
+      if (S.editing && S.tool) placePin(e.latlng);
+    });
+    map.on('popupopen', function (e) { S.pop = e.popup; box.classList.add('sk-popup-open'); placePopup(e.popup); });
+    map.on('zoomend resize', function () { if (S.pop && S.pop._map) placePopup(S.pop); });
+    map.on('popupclose', function (e) {
+      S.popupFor = ''; if (S.pop === e.popup) S.pop = null; box.classList.remove('sk-popup-open');
+      try { var c = e && e.popup && e.popup._container; if (c) c.style.pointerEvents = 'none'; } catch (x) {}   // la fenêtre qui se referme (fondu de 0,2 s) ne doit pas avaler le clic suivant
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!visible()) return;
+      var inField = /^(input|textarea|select)$/i.test((e.target && e.target.tagName) || '');
+      if (e.key === 'Escape') {
+        if (S.ui.modal) closeTypes(); else if (S.tool) setTool(''); else closePopup();
+      } else if (S.editing && (e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z') && !inField) { e.preventDefault(); undo(); }
+    });
+    init();
+  };
+  SM._pins = { S: S, SV: SV, SYM: SYM };
 })();
   </script>
 
@@ -1591,6 +2271,13 @@ body.sk-map-on #sk-strip { display: none; }
         return r;
       } catch (e) { return { ok: false, error: 'Connexion impossible : ' + e.message }; }
     }
+    // ----- Pont pour la carte (son module vit hors de cette fonction) : seul l'administrateur peut s'en servir pour écrire -----
+    window.SkyBridge = {
+      mode: () => window.__mode || '',
+      isAdmin: () => { try { return !!sessionStorage.getItem('marche_de_bo_pw'); } catch (e) { return false; } },
+      edition: () => window.__edition || null,
+      call: body => { let ok = false; try { ok = !!sessionStorage.getItem('marche_de_bo_pw'); } catch (e) {} return ok ? admCall(body) : Promise.resolve({ ok: false, error: 'Réservé à l’administrateur' }); }
+    };
     function admStatus(msg, bad) { const el = document.getElementById('adm-status'); el.textContent = msg || ''; el.style.color = bad ? '#9b1c1c' : ''; }
     async function admLoad() {
       if (adm.tab === '__ed') return edLoad();
@@ -1864,6 +2551,13 @@ body.sk-map-on #sk-strip { display: none; }
       document.getElementById('adm-table-wrap').classList.toggle('hidden', isEd);
       document.getElementById('adm-ed').classList.toggle('hidden', !isEd);
     }
+    function edMapCell(e) {
+      if (!e.map) return 'Non';
+      if (!e.mapN) return 'Oui<br><span style="font-size:.75rem;color:#9b1c1c">vide : à mettre à jour</span>';
+      const pl = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+      const t = (e.mapN.p > 1 ? e.mapN.p + ' lieux' : e.mapN.p + ' lieu') + (e.mapN.r ? ' · ' + pl(e.mapN.r, 'route') : '') + (e.mapN.g ? ' · ' + pl(e.mapN.g, 'région') : '');
+      return 'Oui<br><span style="font-size:.75rem;color:#5c4938">' + t + '</span><br>' + (e.mapSt === 'ok' ? '<span style="font-size:.75rem;color:#2e6b2e">à jour</span>' : '<span style="font-size:.75rem;color:#9b1c1c">à mettre à jour</span>');
+    }
     function edFmt(d) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? (+m[3] + ' ' + ADM_MOIS[+m[2] - 1] + ' ' + m[1]) : (d || ''); }
     async function edLoad() {
       admStatus('Chargement des éditions…');
@@ -1873,7 +2567,7 @@ body.sk-map-on #sk-strip { display: none; }
       edList = r.editions; admStatus(''); edDraw();
     }
     function edDraw() {
-      document.getElementById('ed-tbody').innerHTML = edList.map(e => '<tr><td class="px-2 py-2 whitespace-nowrap"><button type="button" data-ed="upd" data-id="' + admEsc(e.id) + '" class="px-2 py-1 rounded border text-xs tab-inactive" title="Remplace les données par celles du Sheet actuel (la date ne change pas)">Mettre à jour</button> <button type="button" data-ed="edit" data-id="' + admEsc(e.id) + '" class="px-2 py-1 rounded border text-xs tab-inactive">Modifier</button> <button type="button" data-ed="del" data-id="' + admEsc(e.id) + '" class="px-2 py-1 rounded border text-xs tab-inactive">Supprimer</button></td><td class="px-2 py-2 font-semibold">' + admEsc(e.title) + '</td><td class="px-2 py-2 whitespace-nowrap">' + admEsc(e.date) + '</td><td class="px-2 py-2">' + admEsc(e.pw) + '</td><td class="px-2 py-2">' + (e.map ? 'Oui' : 'Non') + '</td><td class="px-2 py-2 whitespace-nowrap">' + admEsc(edFmt(e.updated)) + '</td></tr>').join('') || '<tr><td class="px-2 py-4 text-[#5c4938]" colspan="6">Aucune édition publiée.</td></tr>';
+      document.getElementById('ed-tbody').innerHTML = edList.map(e => '<tr><td class="px-2 py-2 whitespace-nowrap"><button type="button" data-ed="upd" data-id="' + admEsc(e.id) + '" class="px-2 py-1 rounded border text-xs tab-inactive" title="Remplace les données par celles du Sheet actuel et copie la carte actuelle (la date ne change pas)">Mettre à jour</button> <button type="button" data-ed="edit" data-id="' + admEsc(e.id) + '" class="px-2 py-1 rounded border text-xs tab-inactive">Modifier</button> <button type="button" data-ed="del" data-id="' + admEsc(e.id) + '" class="px-2 py-1 rounded border text-xs tab-inactive">Supprimer</button></td><td class="px-2 py-2 font-semibold">' + admEsc(e.title) + '</td><td class="px-2 py-2 whitespace-nowrap">' + admEsc(e.date) + '</td><td class="px-2 py-2">' + admEsc(e.pw) + '</td><td class="px-2 py-2">' + edMapCell(e) + '</td><td class="px-2 py-2 whitespace-nowrap">' + admEsc(edFmt(e.updated)) + '</td></tr>').join('') || '<tr><td class="px-2 py-4 text-[#5c4938]" colspan="6">Aucune édition publiée.</td></tr>';
     }
     function edForm(cur) {
       const ov = document.createElement('div');
@@ -1907,7 +2601,7 @@ body.sk-map-on #sk-strip { display: none; }
       b.disabled = true; admStatus(act === 'upd' ? 'Mise à jour de l’édition…' : 'Suppression…');
       const r = await admCall({ action: act === 'upd' ? 'ed_update' : 'ed_delete', id });
       if (!r.ok) { admStatus(r.error || 'Erreur', true); b.disabled = false; return; }
-      edList = r.editions; edDraw(); admStatus(act === 'upd' ? 'Édition mise à jour avec les données actuelles du Sheet.' : 'Édition supprimée.');
+      edList = r.editions; edDraw(); admStatus(act === 'upd' ? 'Édition mise à jour avec les données actuelles du Sheet et de la carte.' : 'Édition supprimée.');
     });
 
     // Initialisation
