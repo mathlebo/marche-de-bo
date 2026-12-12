@@ -140,7 +140,7 @@ body.sk-map-on #sk-strip { display: none; }
 @media (max-width: 640px) { .sk-bar .sk-sub, .sk-bar .sk-hint { display: none; } .sk-bar { padding-bottom: .45rem; } }
 </style>
 <style id="sk-pins-css">
-/* ===== Carte de Skyrim — étape 2 : épingles, barre d'outils, filtre ===== */
+/* ===== Carte de Skyrim — étape 2 : épingles, routes, barre d'outils, filtre ===== */
 .sk-btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: .35rem .7rem; border-radius: .375rem; border: 1px solid #8c6d3f; background: #2f241a; color: #f4e7ce; font: 500 .82rem/1.2 Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s; }
 .sk-btn:hover { background: #4b392a; border-color: #d4a634; }
 .sk-btn:disabled { opacity: .45; cursor: default; }
@@ -149,7 +149,7 @@ body.sk-map-on #sk-strip { display: none; }
 .sk-btn.sk-danger { border-color: #b3443b; color: #ffd9d4; }
 .sk-btn.sk-danger:hover { background: #6e2020; border-color: #e0685e; }
 .sk-btn.sk-small { padding: .2rem .5rem; font-size: .75rem; }
-.sk-btn:focus-visible, .sk-pinwrap:focus-visible { outline: 2px solid #f3d27a; outline-offset: 2px; }
+.sk-btn:focus-visible, .sk-rtool:focus-visible, .sk-pinwrap:focus-visible { outline: 2px solid #f3d27a; outline-offset: 2px; }
 .sk-editbtn { margin-left: .25rem; }
 .sk-pubnote { flex-basis: 100%; font-size: .74rem; color: #e6c97a; }
 
@@ -164,19 +164,46 @@ body.sk-map-on #sk-strip { display: none; }
 .sk-placing, .sk-placing .leaflet-grab, .sk-placing .leaflet-dragging .leaflet-grab { cursor: crosshair; }
 .sk-map-box.sk-editing { border-color: #f3d27a; box-shadow: 0 0 0 3px rgba(243, 210, 122, .35), 0 8px 24px rgba(0, 0, 0, .45); }
 
+/* Routes */
+.sk-placing path.leaflet-interactive { cursor: crosshair; }
+.leaflet-sk-rhit-pane path:focus, .leaflet-sk-rhit-pane path:focus-visible { outline: none; }   /* pas de cadre noir autour d'une route cliquée */
+.sk-routing .sk-pinwrap:hover .sk-pin, .sk-routing .sk-pinwrap:focus .sk-pin { filter: drop-shadow(0 0 5px #f3d27a) drop-shadow(0 1px 1.5px rgba(0, 0, 0, .7)); }   /* en traçant : l'épingle qui va accrocher la route s'allume */
+.leaflet-marker-icon.sk-vtx { box-sizing: border-box; background: #fff; border: 2px solid #1c1409; border-radius: 50%; box-shadow: 0 1px 3px rgba(0, 0, 0, .65); cursor: grab; }
+.leaflet-marker-icon.sk-vtx.sk-end { background: #f3d27a; }
+.leaflet-marker-icon.sk-vtx:hover { background: #fff4c2; border-color: #8b6508; }
+.leaflet-marker-icon.sk-mid { box-sizing: border-box; background: rgba(255, 255, 255, .8); border: 1.5px solid rgba(28, 20, 9, .85); border-radius: 50%; opacity: .85; cursor: grab; }
+.leaflet-marker-icon.sk-mid:hover { opacity: 1; background: #fff; }
+.leaflet-tooltip.sk-rtip { background: rgba(255, 250, 236, .96); color: #241911; border: 1px solid rgba(70, 48, 12, .55); border-radius: .35rem; box-shadow: 0 2px 6px rgba(0, 0, 0, .4); font: 600 12px/1.25 Inter, system-ui, sans-serif; padding: 2px 7px; white-space: nowrap; }
+.leaflet-tooltip.sk-rtip::before { display: none; }
+.sk-placing .leaflet-tooltip.sk-rtip { display: none; }
+.sk-pop-link { margin-top: .3rem; font-size: .8rem; color: #5c4938; overflow-wrap: anywhere; }
+.sk-rchip svg { display: block; flex: none; }
+
+/* Panneau d'une route (modification) : fixe, en haut à gauche de la carte (ne suit pas la carte : on la fait glisser pour dégager les poignées qu'il cacherait) */
+.sk-rpanel { position: absolute; z-index: 905; left: 64px; top: 10px; width: 300px; max-width: calc(100% - 84px); max-height: calc(100% - 160px); display: flex; flex-direction: column; box-sizing: border-box; padding: .7rem .85rem; background: #f6efe0; color: #241911; border: 2px solid #b8860b; border-radius: .5rem; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); font: 400 .88rem/1.4 Inter, system-ui, sans-serif; }
+.sk-rclose { position: absolute; top: 2px; right: 4px; width: 1.7rem; height: 1.7rem; padding: 0; border: 0; background: none; color: #5c4938; font: 400 1.35rem/1 Inter, system-ui, sans-serif; cursor: pointer; }
+.sk-rclose:hover { color: #241911; }
+.sk-rform { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.sk-rfields { overflow-y: auto; min-height: 0; padding-right: .2rem; }
+.sk-rform .sk-pop-btns { flex: none; margin-top: .6rem; }
+
 /* Petit dessin rond (barre d'outils, filtre, types) */
 .sk-sw { display: inline-flex; flex: none; line-height: 0; }
 .sk-sw svg { display: block; }
 
 /* Barre d'outils (administrateur) */
-.sk-tools { position: absolute; z-index: 900; left: 50%; bottom: 30px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 16px); background: rgba(26, 20, 16, .94); border: 1px solid #8c6d3f; border-radius: .6rem; box-shadow: 0 6px 20px rgba(0, 0, 0, .55); padding: .45rem .55rem; color: #f4e7ce; font-family: Inter, system-ui, sans-serif; }
+.sk-tools { position: absolute; z-index: 900; left: 50%; bottom: max(30px, calc(var(--sk-attr-h, 0px) + 6px)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 16px); background: rgba(26, 20, 16, .94); border: 1px solid #8c6d3f; border-radius: .6rem; box-shadow: 0 6px 20px rgba(0, 0, 0, .55); padding: .45rem .55rem; color: #f4e7ce; font-family: Inter, system-ui, sans-serif; }
 .sk-thint { font-size: .74rem; color: #e6d3ab; padding: 0 .1rem .35rem; max-width: 56rem; }
 .sk-trow { display: flex; align-items: center; gap: .5rem .9rem; flex-wrap: wrap; }
 .sk-ttypes { display: flex; gap: .35rem; flex-wrap: wrap; min-width: 0; }
 .sk-tnone { font-size: .8rem; color: #e6d3ab; }
-.sk-tool { display: inline-flex; align-items: center; gap: .4rem; padding: .22rem .6rem .22rem .3rem; border-radius: 999px; border: 1px solid #5c4938; background: #2f241a; color: #f4e7ce; font: 500 .82rem/1.2 Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
-.sk-tool:hover { border-color: #d4a634; background: #3d2f22; }
-.sk-tool.on { border-color: #f3d27a; background: #6b4f12; box-shadow: 0 0 0 2px rgba(243, 210, 122, .45); }
+.sk-tool, .sk-rtool { display: inline-flex; align-items: center; gap: .4rem; padding: .22rem .6rem .22rem .3rem; border-radius: 999px; border: 1px solid #5c4938; background: #2f241a; color: #f4e7ce; font: 500 .82rem/1.2 Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+.sk-tool:hover, .sk-rtool:hover { border-color: #d4a634; background: #3d2f22; }
+.sk-tool.on, .sk-rtool.on { border-color: #f3d27a; background: #6b4f12; box-shadow: 0 0 0 2px rgba(243, 210, 122, .45); }
+.sk-tsep { align-self: stretch; width: 1px; margin: 0 .2rem; background: #5c4938; flex: none; }
+.sk-tdraw { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; padding: 0 .1rem .4rem; }
+.sk-tdn { font-size: .76rem; color: #e6d3ab; }
+.sk-thint.sk-warn { color: #ffd2a8; font-weight: 600; }
 .sk-tacts { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin-left: auto; }
 .sk-status { font-size: .76rem; color: #cdbb94; max-width: 24rem; }
 .sk-st-saved { color: #9fd9a0; }
@@ -253,11 +280,16 @@ body.sk-map-on #sk-strip { display: none; }
 /* Message sur la carte */
 .sk-banner { position: absolute; z-index: 950; top: 10px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 120px); display: flex; align-items: center; gap: .6rem; padding: .45rem .7rem; border-radius: .5rem; border: 1px solid #b3443b; background: rgba(60, 20, 16, .94); color: #ffe3de; font: 500 .82rem/1.3 Inter, system-ui, sans-serif; box-shadow: 0 4px 14px rgba(0, 0, 0, .5); }
 
-@media (max-width: 640px), (max-height: 560px) { .sk-map-box.sk-popup-open .sk-tools { display: none; } }   /* petit écran : la barre d'outils s'efface pendant que la fenêtre d'une épingle est ouverte */
+@media (max-width: 640px), (max-height: 560px) { .sk-map-box.sk-popup-open .sk-tools { display: none; } .sk-rpanel { max-height: calc(100% - 20px); } }   /* petit écran : la barre d'outils s'efface pendant que la fenêtre d'une épingle est ouverte */
 @media (max-width: 640px) {
-  .sk-tools { bottom: 26px; padding: .4rem; }
+  .sk-tools { bottom: max(26px, calc(var(--sk-attr-h, 0px) + 6px)); padding: .4rem; }
   .sk-thint { display: none; }
   .sk-ttypes { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: .15rem; }
+  .sk-rtool { flex: none; }
+  .sk-rpanel { z-index: 1001; left: 8px; right: 8px; top: auto; bottom: max(8px, calc(var(--sk-attr-h, 0px) + 6px)); width: auto; max-width: none; max-height: 64%; }   /* feuille du bas : au-dessus des boutons de la carte et du bandeau des crédits */
+  .sk-tdraw { padding-bottom: .35rem; }
+  .sk-tools.sk-drawing .sk-trow { display: none; }   /* pendant un tracé : pas de types ni de « Terminer », la carte reste visible */
+  .sk-tdraw .sk-btn { padding: .3rem .55rem; }
   .sk-tacts { margin-left: 0; width: 100%; }
   .sk-status { max-width: 100%; }
   .sk-pubnote { font-size: .72rem; }
@@ -718,11 +750,12 @@ body.sk-map-on #sk-strip { display: none; }
   </script>
 
   <script id="sk-pins-module">
-/* ===== Carte de Skyrim — étape 2 : épingles, types, couleurs, filtre =====
+/* ===== Carte de Skyrim — étape 2 : épingles, types, couleurs, filtre, routes =====
    Se greffe sur la carte de l'étape 1 (SkyMap.onBuilt).
    · Lecteurs : voient la copie de la carte enregistrée dans leur édition ; aucune modification possible.
    · Administrateur : bouton « Modifier la carte » ; tout s'enregistre tout seul dans Drive (carte.json).
-     Les lecteurs ne voient les changements qu'après « Mettre à jour » (Administration → Éditions). */
+     Les lecteurs ne voient les changements qu'après « Mettre à jour » (Administration → Éditions).
+   · Routes : tracées clic par clic (outil « Route »), accrochées aux épingles et aux autres routes, couleur / épaisseur / style modifiables. */
 (function () {
   'use strict';
   var SM = window.SkyMap;
@@ -756,8 +789,17 @@ body.sk-map-on #sk-strip { display: none; }
   ];
   var NOTYPE = { id: '', name: 'Sans type', color: '#8a8a8a', sym: '' };
 
-  var S = { L: null, map: null, box: null, C: null, loaded: false, canEdit: false, editing: false, tool: '', layer: null, markers: {}, hidden: {}, undo: [], undoKey: '', undoAt: 0, ui: {} };
+  var S = { L: null, map: null, box: null, C: null, loaded: false, canEdit: false, editing: false, tool: '', layer: null, markers: {}, hidden: {}, undo: [], undoKey: '', undoAt: 0, ui: {}, rl: {}, sel: '', halo: null, last: null, hitClick: false };
   var SV = { dirty: false, busy: false, timer: 0, ver: 0, retry: 0, fatal: false, conflict: false, kind: 'saved' };
+
+  // Routes : réglages
+  var TOOL_ROUTE = '@route', HID_ROUTES = '@routes';        // « outil » et case de filtre des routes (pas des types : un id de type ne peut pas contenir @)
+  var ROUTE_MAX = 600, PTS_MAX = 4000;                      // mêmes limites que le serveur
+  var SNAP_PIN = 14, SNAP_VTX = 10, JOIN_PX = 8;            // distances d'accrochage en pixels
+  var STYLE_KEY = 'marche_de_bo_map_route_style';           // dernier style de route utilisé (couleur, épaisseur, trait)
+  var ROUTE_W = [{ w: 2, n: 'Fine' }, { w: 4, n: 'Moyenne' }, { w: 6, n: 'Épaisse' }];
+  var ROUTE_K = [{ k: '', n: 'Plein' }, { k: 'dash', n: 'Tirets' }, { k: 'dot', n: 'Pointillé' }];
+  var D = { pts: [], ids: [], cur: null, raf: 0, lock: 0, cs: null, line: null, rubber: null, ring: null, dots: null };   // route en cours de tracé
 
   // ---------- Petits outils ----------
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
@@ -777,14 +819,25 @@ body.sk-map-on #sk-strip { display: none; }
 
   function normCarte(c) {
     c = c || {};
-    var o = { rev: Math.max(0, Math.floor(Number(c.rev) || 0)), types: [], pins: [], routes: Array.isArray(c.routes) ? c.routes : [], regions: Array.isArray(c.regions) ? c.regions : [] };
+    var o = { rev: Math.max(0, Math.floor(Number(c.rev) || 0)), types: [], pins: [], routes: [], regions: Array.isArray(c.regions) ? c.regions : [] }, pid = {};
     (Array.isArray(c.types) ? c.types : []).forEach(function (t) {
       if (t && t.id) o.types.push({ id: String(t.id), name: String(t.name == null ? '' : t.name), color: safeColor(t.color), sym: SYM[t.sym] ? String(t.sym) : '' });
     });
     (Array.isArray(c.pins) ? c.pins : []).forEach(function (p) {
-      if (p && p.id && typeof p.lat === 'number' && typeof p.lng === 'number') o.pins.push({ id: String(p.id), t: String(p.t || ''), name: String(p.name == null ? '' : p.name), note: String(p.note == null ? '' : p.note), lat: p.lat, lng: p.lng });
+      if (p && p.id && typeof p.lat === 'number' && typeof p.lng === 'number') { o.pins.push({ id: String(p.id), t: String(p.t || ''), name: String(p.name == null ? '' : p.name), note: String(p.note == null ? '' : p.note), lat: p.lat, lng: p.lng }); pid[String(p.id)] = 1; }
+    });
+    (Array.isArray(c.routes) ? c.routes : []).forEach(function (r) {
+      var n = normRoute(r);
+      if (n) { if (!pid[n.a]) n.a = ''; if (!pid[n.b]) n.b = ''; o.routes.push(n); }
     });
     return o;
+  }
+  function normRoute(r) {
+    if (!r || !r.id || !Array.isArray(r.pts)) return null;
+    var pts = [];
+    r.pts.forEach(function (q) { if (Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && isFinite(q[0]) && isFinite(q[1])) pts.push([q[0], q[1]]); });
+    if (pts.length < 2) return null;
+    return { id: String(r.id), name: String(r.name == null ? '' : r.name), color: safeColor(r.color), w: clamp(Math.round(Number(r.w) || 4), 1, 12), kind: r.kind === 'dash' || r.kind === 'dot' ? r.kind : '', note: String(r.note == null ? '' : r.note), a: String(r.a || ''), b: String(r.b || ''), pts: pts };
   }
   function typeOf(id) { for (var i = 0; i < S.C.types.length; i++) { if (S.C.types[i].id === id) return S.C.types[i]; } return NOTYPE; }
   function pinById(id) { for (var i = 0; i < S.C.pins.length; i++) { if (S.C.pins[i].id === id) return S.C.pins[i]; } return null; }
@@ -798,7 +851,7 @@ body.sk-map-on #sk-strip { display: none; }
   }
   function pinIcon(p) {
     var t = typeOf(p.t), c = safeColor(t.color), sy = SYM[t.sym] || SYM.dot;
-    var html = '<div class="sk-pin"><svg class="sk-pinsvg" viewBox="0 0 28 38" width="28" height="38" aria-hidden="true" focusable="false"><path d="M14 1C7 1 1.5 6.5 1.5 13.3c0 9.2 12.5 23.7 12.5 23.7s12.5-14.5 12.5-23.7C26.5 6.5 21 1 14 1z" fill="' + c + '" stroke="#fff" stroke-width="2"/><g transform="translate(6 5.3)" fill="' + ink(c) + '">' + sy.d + '</g></svg>' +
+    var html = '<div class="sk-pin" data-pid="' + esc(p.id) + '"><svg class="sk-pinsvg" viewBox="0 0 28 38" width="28" height="38" aria-hidden="true" focusable="false"><path d="M14 1C7 1 1.5 6.5 1.5 13.3c0 9.2 12.5 23.7 12.5 23.7s12.5-14.5 12.5-23.7C26.5 6.5 21 1 14 1z" fill="' + c + '" stroke="#fff" stroke-width="2"/><g transform="translate(6 5.3)" fill="' + ink(c) + '">' + sy.d + '</g></svg>' +
       (p.name ? '<span class="sk-lbl">' + esc(p.name) + '</span>' : '') + '</div>';
     return S.L.divIcon({ className: 'sk-pinwrap', html: html, iconSize: [28, 38], iconAnchor: [14, 37], popupAnchor: [0, -30] });
   }
@@ -806,13 +859,14 @@ body.sk-map-on #sk-strip { display: none; }
   function addMarker(p) {
     if (isHidden(p) || S.markers[p.id]) return;
     var m = S.L.marker([p.lat, p.lng], { icon: pinIcon(p), title: p.name || '', keyboard: true, riseOnHover: true, draggable: S.editing });
-    m.on('click', function () { openPin(p.id); });
+    m.on('click', function () { if (S.editing && S.tool === TOOL_ROUTE) drawAtPin(p.id); else openPin(p.id); });   // outil Route : un clic sur une épingle y accroche la route
     m.on('dragstart', closePopup);
     m.on('dragend', function () { var ll = m.getLatLng(); movePin(p.id, ll.lat, ll.lng); });
     m.addTo(S.layer);
     S.markers[p.id] = m;
   }
   function renderPins() { S.layer.clearLayers(); S.markers = {}; S.C.pins.forEach(addMarker); }
+  function renderAll() { renderPins(); renderRoutes(); }
   function refreshMarker(p) { var m = S.markers[p.id]; if (!m) return; m.options.title = p.name || ''; m.setIcon(pinIcon(p)); }
   function setDraggable(on) { Object.keys(S.markers).forEach(function (k) { var d = S.markers[k].dragging; if (d) { if (on) d.enable(); else d.disable(); } }); }
   function applyZoom() {
@@ -842,10 +896,10 @@ body.sk-map-on #sk-strip { display: none; }
   }
   function renderFilter() {
     var d = S.ui.filter; if (!d) return;
-    var g = groups();
+    var g = groups(), nR = S.C.routes.length;
     d.innerHTML = '';
-    d.style.display = g.length ? '' : 'none';
-    if (!g.length) return;
+    d.style.display = g.length || nR ? '' : 'none';
+    if (!g.length && !nR) return;
     var hd = btn('', 'sk-fhead', 'Choisir ce qu’on voit sur la carte');
     hd.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 5h18l-7 8.2V20l-4-2v-4.8z" fill="currentColor"/></svg><span>Filtrer</span><span class="sk-fcar">' + (S.ui.filterOpen ? '▾' : '▸') + '</span>';
     hd.onclick = function () { S.ui.filterOpen = !S.ui.filterOpen; renderFilter(); };
@@ -858,17 +912,31 @@ body.sk-map-on #sk-strip { display: none; }
       row.appendChild(cb); row.appendChild(swatch(x.t)); row.appendChild(el('span', 'sk-fname', x.t.name || 'Sans nom')); row.appendChild(el('span', 'sk-fn', String(x.n)));
       body.appendChild(row);
     });
+    if (nR) {   // les routes : une seule case pour toutes
+      var rr = el('label', 'sk-frow sk-frow-routes'), rc = el('input'); rc.type = 'checkbox'; rc.checked = !S.hidden[HID_ROUTES];
+      rc.onchange = function () { if (rc.checked) delete S.hidden[HID_ROUTES]; else S.hidden[HID_ROUTES] = true; saveHidden(); closePopup(); renderRoutes(); };
+      var rs = el('span', 'sk-sw'); rs.innerHTML = routeIcon(22);
+      rr.appendChild(rc); rr.appendChild(rs); rr.appendChild(el('span', 'sk-fname', 'Routes')); rr.appendChild(el('span', 'sk-fn', String(nR)));
+      body.appendChild(rr);
+    }
     var all = el('div', 'sk-fall');
     var a1 = btn('Tout', 'sk-link'), a2 = btn('Aucun', 'sk-link');
-    a1.onclick = function () { g.forEach(function (x) { delete S.hidden[x.t.id]; }); saveHidden(); closePopup(); renderPins(); renderFilter(); };
-    a2.onclick = function () { g.forEach(function (x) { S.hidden[x.t.id] = true; }); saveHidden(); closePopup(); renderPins(); renderFilter(); };
+    a1.onclick = function () { g.forEach(function (x) { delete S.hidden[x.t.id]; }); delete S.hidden[HID_ROUTES]; saveHidden(); closePopup(); renderAll(); renderFilter(); };
+    a2.onclick = function () { g.forEach(function (x) { S.hidden[x.t.id] = true; }); if (nR) S.hidden[HID_ROUTES] = true; saveHidden(); closePopup(); renderAll(); renderFilter(); };
     all.appendChild(a1); all.appendChild(document.createTextNode(' · ')); all.appendChild(a2);
     body.appendChild(all);
     d.appendChild(body);
   }
 
+  // Petit écran : le bandeau des crédits passe sur 2 ou 3 lignes. On en retient la hauteur (variable CSS --sk-attr-h) pour que la barre d'outils
+  // et la fiche d'une route se posent AU-DESSUS du bandeau (les crédits restent toujours lisibles).
+  function fitAttr() {
+    if (!S.box) return;
+    var a = S.box.querySelector('.leaflet-control-attribution');
+    S.box.style.setProperty('--sk-attr-h', (a && a.offsetParent !== null ? a.offsetHeight : 0) + 'px');
+  }
   // ---------- Fenêtre d'une épingle (lecture pour tous, modification pour l'administrateur) ----------
-  function closePopup() { S.popupFor = ''; if (S.map) S.map.closePopup(); }
+  function closePopup() { S.popupFor = ''; if (S.map) S.map.closePopup(); if (S.ui.rpanel) { closeRoutePanel(); deselectRoute(); } }   // ferme aussi le panneau d'une route
   function pinScale() { return clamp(0.5 + (S.map.getZoom() - 2) * 0.125, 0.5, 1); }
   function narrowUI() { try { return window.matchMedia('(max-width: 640px), (max-height: 560px)').matches; } catch (e) { return false; } }
   function inBox(sel) {   // rectangle (en pixels de la carte) d'un élément visible posé sur la carte, ou null
@@ -881,7 +949,7 @@ body.sk-map-on #sk-strip { display: none; }
   function placePopup(pop) {
     var c = pop && pop._container; if (!c || !S.map) return;
     var sz = S.map.getSize(), pt = S.map.latLngToContainerPoint(pop.getLatLng());
-    var w = c.offsetWidth, h = c.offsetHeight, TIP = 20, up = Math.round(36 * pinScale());
+    var w = c.offsetWidth, h = c.offsetHeight, TIP = 20, up = pop._skUp != null ? pop._skUp : Math.round(36 * pinScale());   // dégagement au-dessus du point : la tête de l'épingle, ou presque rien pour une route
     var tb = inBox('.sk-tools'), fl = inBox('.sk-filter'), obs = [tb, fl].filter(Boolean);
     var minT = 10, minL = 56, maxR = sz.x - 10, maxB = sz.y - 10;
     function fits(L, T) {
@@ -908,6 +976,7 @@ body.sk-map-on #sk-strip { display: none; }
   }
   function openPin(id, focus) {
     var p = pinById(id), m = S.markers[id]; if (!p || !m) return;
+    if (S.sel) closePopup();   // le panneau d'une route se ferme
     var node = prot(S.editing ? editNode(p) : readNode(p));
     S.popupFor = id;
     var mh = Math.max(150, S.map.getSize().y - 60 - (S.editing && !narrowUI() ? 130 : 0));
@@ -958,6 +1027,330 @@ body.sk-map-on #sk-strip { display: none; }
     return n;
   }
 
+  // ---------- Routes : dessin ----------
+  function routeById(id) { for (var i = 0; i < S.C.routes.length; i++) { if (S.C.routes[i].id === id) return S.C.routes[i]; } return null; }
+  function routeIcon(sz) {   // petit dessin d'une route (bouton de la barre d'outils, filtre)
+    var d = 'M3.5 18.5C8.5 18.5 6 6.5 12 7.5s3.8 9.2 8.5-.6';
+    return '<svg viewBox="0 0 24 24" width="' + sz + '" height="' + sz + '" aria-hidden="true" focusable="false"><path d="' + d + '" fill="none" stroke="#1c1409" stroke-opacity=".7" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><path d="' + d + '" fill="none" stroke="#f3d27a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+  // Le dernier style choisi sert pour la route suivante (on trace souvent plusieurs routes du même genre)
+  function lastStyle() {
+    if (!S.last) {
+      var o = null; try { o = JSON.parse(lsGet(STYLE_KEY) || 'null'); } catch (e) {}
+      S.last = { color: o && /^#[0-9a-f]{6}$/i.test(o.color) ? o.color.toLowerCase() : PALETTE[0], w: o && o.w >= 1 && o.w <= 12 ? Math.round(o.w) : 4, kind: o && (o.kind === 'dash' || o.kind === 'dot') ? o.kind : '' };
+    }
+    return S.last;
+  }
+  function rememberStyle(r) { S.last = { color: r.color, w: r.w, kind: r.kind }; lsSet(STYLE_KEY, JSON.stringify(S.last)); }
+  function dashFor(w, kind) { return kind === 'dash' ? (w * 3 + 4) + ' ' + (w * 2 + 4) : kind === 'dot' ? '0.1 ' + (w * 2 + 3) : null; }
+  function capFor(kind) { return kind === 'dash' ? 'butt' : 'round'; }
+  function styleLine(r) { return { color: safeColor(r.color), weight: r.w, opacity: 1, dashArray: dashFor(r.w, r.kind), lineCap: capFor(r.kind), lineJoin: 'round' }; }
+  function styleCase(r) { return { color: '#1c1409', weight: r.w + 2.6, opacity: 0.62, dashArray: dashFor(r.w, r.kind), lineCap: capFor(r.kind), lineJoin: 'round' }; }
+  function hitW(r) { var coarse = false; try { coarse = window.matchMedia('(pointer: coarse)').matches; } catch (e) {} return Math.max(r.w + 10, coarse ? 26 : 16); }
+  var TIP_OPTS = { sticky: true, direction: 'top', opacity: 1, className: 'sk-rtip', offset: [0, -6] };
+  function tipRoute(r) {   // étiquette qui suit la souris : le nom de la route
+    var o = S.rl[r.id]; if (!o) return;
+    o.ht.unbindTooltip();
+    if (r.name && o.ht.options.interactive) { var s = document.createElement('span'); s.textContent = r.name; o.ht.bindTooltip(s, TIP_OPTS); }
+  }
+  function addRoute(r) {
+    var L = S.L, inter = S.editing || !!(r.name || r.note);   // un lecteur ne peut cliquer que sur une route qui a quelque chose à lire
+    var o = {
+      cs: L.polyline(r.pts, L.extend({ pane: 'sk-rcase', interactive: false, noClip: true }, styleCase(r))),
+      ln: L.polyline(r.pts, L.extend({ pane: 'sk-rline', interactive: false, noClip: true }, styleLine(r))),
+      ht: L.polyline(r.pts, { pane: 'sk-rhit', color: '#000', weight: hitW(r), opacity: 0, lineCap: 'round', lineJoin: 'round', interactive: inter, bubblingMouseEvents: true, noClip: true })
+    };
+    o.cs.addTo(S.rlayer); o.ln.addTo(S.rlayer); o.ht.addTo(S.rlayer);
+    S.rl[r.id] = o;
+    if (inter) o.ht.on('click', function (e) { if (!S.tool) { S.hitClick = true; openRoute(r.id, e.latlng); } });   // hitClick : le clic qui suit, sur la carte, ne doit pas refermer ce qu'on vient d'ouvrir
+    tipRoute(r);
+  }
+  function renderRoutes() {
+    if (S.sel) closePopup();
+    deselectRoute(); S.rlayer.clearLayers(); S.rl = {}; S.halo = null;
+    if (S.hidden[HID_ROUTES]) return;
+    S.C.routes.forEach(addRoute);
+  }
+  function restyleRoute(r) {
+    var o = S.rl[r.id]; if (!o) return;
+    o.cs.setStyle(styleCase(r)); o.ln.setStyle(styleLine(r)); o.ht.setStyle({ weight: hitW(r) });
+    if (S.halo && S.sel === r.id) S.halo.setStyle({ weight: r.w + 8 });
+  }
+  function reshapeRoute(r) {
+    var o = S.rl[r.id]; if (!o) return;
+    o.cs.setLatLngs(r.pts); o.ln.setLatLngs(r.pts); o.ht.setLatLngs(r.pts);
+    if (S.halo && S.sel === r.id) S.halo.setLatLngs(r.pts);
+  }
+
+  // ---------- Routes : sélection, fenêtre ----------
+  function clearHalo() { if (S.halo) { try { S.rlayer.removeLayer(S.halo); } catch (e) {} S.halo = null; } }
+  function clearHandles() { if (S.hlayer) S.hlayer.clearLayers(); }
+  function deselectRoute() { S.sel = ''; S.hDrag = false; clearHalo(); clearHandles(); updateDrawUI(); }
+  function showSel(r) {   // halo clair autour de la route choisie (+ poignées si on peut la modifier)
+    clearHalo();
+    S.halo = S.L.polyline(r.pts, { pane: 'sk-rhalo', color: '#fff4c2', weight: r.w + 8, opacity: 0.9, lineCap: 'round', lineJoin: 'round', interactive: false, noClip: true }).addTo(S.rlayer);
+    buildHandles();
+  }
+  // Lecture (lecteurs, ou administrateur hors modification) : une petite bulle près du clic.
+  // Modification : un panneau fixe en haut à gauche de la carte (il ne bouge pas avec la carte : on peut faire glisser la carte pour dégager les poignées qu'il cacherait).
+  function openRoute(id, at, focus) {
+    var r = routeById(id); if (!r || !S.rl[id]) return;
+    closePopup();
+    if (S.editing) openRoutePanel(r, focus); else openRoutePopup(r, at);
+    S.sel = id;
+    S.rl[id].ht.closeTooltip();
+    showSel(r); updateDrawUI();
+  }
+  function openRoutePopup(r, at) {
+    var node = prot(readRouteNode(r));
+    var mh = Math.max(150, S.map.getSize().y - 60);
+    var pop = S.L.popup({ className: 'sk-popup', minWidth: 230, maxWidth: 300, maxHeight: mh, autoPan: false, offset: [0, -10] });
+    pop._skUp = 10; pop._skRoute = r.id;
+    pop.setLatLng(at || r.pts[0]).setContent(node).openOn(S.map);
+    S.popupFor = r.id;
+  }
+  function openRoutePanel(r, focus) {
+    var pn = prot(el('div', 'sk-rpanel')), x = btn('×', 'sk-rclose', 'Fermer (Échap)');
+    pn.setAttribute('role', 'dialog'); pn.setAttribute('aria-label', 'Route');
+    x.setAttribute('aria-label', 'Fermer'); x.onclick = function () { closePopup(); };
+    var form = editRouteNode(r);
+    pn.appendChild(x); pn.appendChild(form);
+    fitAttr(); S.box.appendChild(pn); S.ui.rpanel = pn; S.box.classList.add('sk-popup-open');
+    if (focus) { var i = form.querySelector('input[type=text]'); if (i) setTimeout(function () { try { i.focus(); i.select(); } catch (e) {} }, 60); }
+  }
+  function closeRoutePanel() { if (S.ui.rpanel) { S.ui.rpanel.remove(); S.ui.rpanel = null; if (S.box) S.box.classList.remove('sk-popup-open'); } }
+  function routeLink(r) {   // « Ville A ↔ Fort B » quand les bouts de la route sont accrochés à des épingles
+    var pa = r.a && pinById(r.a), pb = r.b && pinById(r.b);
+    if (!pa && !pb) return '';
+    function nm(p) { return p ? (p.name || '(sans nom)') : 'point libre'; }
+    return nm(pa) + ' ↔ ' + nm(pb);
+  }
+  function readRouteNode(r) {
+    var n = el('div', 'sk-pop'), chip = el('span', 'sk-chip', 'Route');
+    chip.style.background = safeColor(r.color); chip.style.color = ink(r.color);
+    n.appendChild(chip);
+    n.appendChild(el('div', 'sk-pop-name', r.name || '(sans nom)'));
+    var lk = routeLink(r); if (lk) n.appendChild(el('div', 'sk-pop-link', lk));
+    if (r.note) n.appendChild(el('div', 'sk-pop-note', r.note));
+    return n;
+  }
+  function setRoute(r, k, v) {
+    pushUndo('route:' + r.id + ':' + k); r[k] = v;
+    if (k === 'color' || k === 'w' || k === 'kind') { restyleRoute(r); rememberStyle(r); }
+    changed();
+  }
+  function lineSample(w, kind) {   // petit trait pour les boutons « Épaisseur » et « Trait »
+    var da = kind === 'dash' ? ' stroke-dasharray="7 4"' : kind === 'dot' ? ' stroke-dasharray="0.1 5.5"' : '';
+    return '<svg viewBox="0 0 30 12" width="30" height="12" aria-hidden="true" focusable="false"><path d="M2 6H28" stroke="#3b1c12" stroke-width="' + w + '" stroke-linecap="' + capFor(kind) + '"' + da + '/></svg>';
+  }
+  function editRouteNode(r) {
+    var n = el('form', 'sk-pop sk-pop-edit sk-rform'), f = el('div', 'sk-rfields');
+    n.appendChild(f);
+    n.onsubmit = function (e) { e.preventDefault(); closePopup(); };
+    var l1 = el('label', 'sk-lab', 'Nom'), inp = el('input'); inp.type = 'text'; inp.maxLength = 80; inp.value = r.name; inp.placeholder = 'Nom de la route';
+    inp.addEventListener('input', function () { pushUndo('route:' + r.id + ':name'); r.name = inp.value; tipRoute(r); changed(); });
+    l1.appendChild(inp); f.appendChild(l1);
+    var lk = routeLink(r); if (lk) { var ln = el('div', 'sk-pop-link'); ln.textContent = 'Relie : ' + lk; f.appendChild(ln); }
+    f.appendChild(el('div', 'sk-lab', 'Couleur'));
+    var pal = el('div', 'sk-pal'); f.appendChild(pal);
+    function drawPal() {
+      pal.innerHTML = '';
+      PALETTE.forEach(function (c) {
+        var b = btn('', 'sk-col' + (r.color === c ? ' on' : ''), c); b.style.background = c; b.setAttribute('aria-label', 'Couleur ' + c);
+        b.onclick = function () { setRoute(r, 'color', c); drawPal(); };
+        pal.appendChild(b);
+      });
+      var cu = el('input', 'sk-colin'); cu.type = 'color'; cu.value = safeColor(r.color); cu.title = 'Autre couleur…';
+      cu.addEventListener('input', function () { setRoute(r, 'color', safeColor(cu.value)); });
+      cu.addEventListener('change', drawPal);
+      pal.appendChild(cu);
+    }
+    drawPal();
+    f.appendChild(el('div', 'sk-lab', 'Épaisseur'));
+    var wr = el('div', 'sk-chips'); f.appendChild(wr);
+    f.appendChild(el('div', 'sk-lab', 'Trait'));
+    var kr = el('div', 'sk-chips'); f.appendChild(kr);
+    function drawWK() {
+      wr.innerHTML = ''; kr.innerHTML = '';
+      ROUTE_W.forEach(function (x) {
+        var b = btn('', 'sk-chipbtn sk-rchip' + (r.w === x.w ? ' on' : ''), x.n); b.innerHTML = lineSample(x.w, r.kind); b.appendChild(el('span', '', x.n));
+        b.onclick = function () { if (r.w !== x.w) { setRoute(r, 'w', x.w); drawWK(); } };
+        wr.appendChild(b);
+      });
+      ROUTE_K.forEach(function (x) {
+        var b = btn('', 'sk-chipbtn sk-rchip' + (r.kind === x.k ? ' on' : ''), x.n); b.innerHTML = lineSample(3, x.k); b.appendChild(el('span', '', x.n));
+        b.onclick = function () { if (r.kind !== x.k) { setRoute(r, 'kind', x.k); drawWK(); } };
+        kr.appendChild(b);
+      });
+    }
+    drawWK();
+    var l3 = el('label', 'sk-lab', 'Note'), ta = el('textarea'); ta.rows = 2; ta.maxLength = 400; ta.value = r.note; ta.placeholder = 'Facultatif';
+    ta.addEventListener('input', function () { pushUndo('route:' + r.id + ':note'); r.note = ta.value; changed(); });
+    l3.appendChild(ta); f.appendChild(l3);
+    var row = el('div', 'sk-pop-btns'), del = btn('Supprimer', 'sk-btn sk-danger'), ok = btn('OK', 'sk-btn on'); ok.type = 'submit';
+    del.onclick = function () {
+      if (!del.dataset.armed) { del.dataset.armed = '1'; del.textContent = 'Confirmer ?'; setTimeout(function () { if (del.isConnected) { delete del.dataset.armed; del.textContent = 'Supprimer'; } }, 4000); return; }
+      deleteRoute(r.id);
+    };
+    row.appendChild(del); row.appendChild(ok); n.appendChild(row);
+    return n;
+  }
+  function deleteRoute(id) {
+    pushUndo();
+    S.C.routes = S.C.routes.filter(function (q) { return q.id !== id; });
+    closePopup(); renderRoutes(); renderFilter(); changed();
+  }
+
+  // ---------- Routes : poignées (déformer une route choisie) ----------
+  function vtxIcon(end) { return S.L.divIcon({ className: 'sk-vtx' + (end ? ' sk-end' : ''), iconSize: end ? [18, 18] : [14, 14] }); }
+  function midIcon() { return S.L.divIcon({ className: 'sk-mid', iconSize: [10, 10] }); }
+  function handlesOn() { return S.editing && !S.tool && !!S.sel; }
+  function noClickThrough(m) { if (m._icon) S.L.DomEvent.on(m._icon, 'click', S.L.DomEvent.stopPropagation); }   // un clic sur une poignée ne ferme pas la fenêtre
+  function buildHandles() {
+    clearHandles();
+    var r = handlesOn() && routeById(S.sel); if (!r) return;
+    var M = S.map, n = r.pts.length, big = n > 300, bb = big ? M.getBounds().pad(0.3) : null, cnt = 0;
+    for (var i = 0; i < n && cnt < 700; i++) {
+      var p = r.pts[i];
+      if (!big || bb.contains(p)) { addVtx(r, i); cnt++; }
+      if (i < n - 1) {
+        var q = r.pts[i + 1], mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+        if ((!big || bb.contains(mid)) && M.latLngToContainerPoint(p).distanceTo(M.latLngToContainerPoint(q)) >= 26) { addMid(r, i, mid); cnt++; }
+      }
+    }
+  }
+  function addVtx(r, i) {
+    var end = i === 0 || i === r.pts.length - 1;
+    var m = S.L.marker(r.pts[i], { icon: vtxIcon(end), draggable: true, keyboard: false, zIndexOffset: 2000, title: end ? 'Bout de la route : glisse-le pour le déplacer (une épingle l’accroche)' : 'Glisse pour déformer · double-clic : enlever ce point' });
+    m.on('dragstart', function () { S.hDrag = true; pushUndo(); });
+    m.on('drag', function () { var ll = m.getLatLng(); r.pts[i] = [ll.lat, ll.lng]; reshapeRoute(r); });
+    m.on('dragend', function () { dropVertex(r, i, m); });
+    m.on('dblclick contextmenu', function () { removeVertex(r, i); });
+    m.addTo(S.hlayer); noClickThrough(m);
+  }
+  function addMid(r, i, at) {   // on commence à glisser : le point est ajouté dans la route
+    var idx = i + 1, m = S.L.marker(at, { icon: midIcon(), draggable: true, keyboard: false, zIndexOffset: 1500, title: 'Glisse pour ajouter un point à la route' });
+    m.on('dragstart', function () { S.hDrag = true; pushUndo(); var ll = m.getLatLng(); r.pts.splice(idx, 0, [ll.lat, ll.lng]); });
+    m.on('drag', function () { var ll = m.getLatLng(); r.pts[idx] = [ll.lat, ll.lng]; reshapeRoute(r); });
+    m.on('dragend', function () { dropVertex(r, idx, m); });
+    m.addTo(S.hlayer); noClickThrough(m);
+  }
+  function dropVertex(r, i, m) {   // le point est lâché : accrochage à une épingle ou à un point d'une autre route
+    S.hDrag = false;
+    var s = snapAt(S.map.latLngToContainerPoint(m.getLatLng()), false, r.id, null);
+    r.pts[i] = [r4(clamp(s.ll.lat, -SM._geo.TOTAL_H, 0)), r4(clamp(s.ll.lng, 0, SM._geo.SKY_W))];
+    if (i === 0) r.a = s.pin;
+    if (i === r.pts.length - 1) r.b = s.pin;
+    reshapeRoute(r); changed();
+    setTimeout(function () { if (S.sel === r.id) buildHandles(); }, 0);
+  }
+  function removeVertex(r, i) {
+    if (r.pts.length <= 2) return;
+    pushUndo(); r.pts.splice(i, 1);
+    if (i === 0) r.a = '';
+    if (i === r.pts.length) r.b = '';
+    reshapeRoute(r); changed();
+    setTimeout(function () { if (S.sel === r.id) buildHandles(); }, 0);
+  }
+
+  // ---------- Routes : accrochage et tracé ----------
+  function pinFromEl(t) { var n = t && t.closest ? t.closest('.sk-pin') : null; return n ? n.getAttribute('data-pid') || '' : ''; }
+  // Où tombe un clic (cp = point de la carte en pixels) : sur une épingle (14 px), sinon sur un point d'une autre route (10 px), sinon tel quel. « off » : pas d'accrochage (touche Maj).
+  function snapAt(cp, off, skipId, target) {
+    var M = S.map, res = { ll: M.containerPointToLatLng(cp), pin: '', kind: '' };
+    if (off) return res;
+    var pid = pinFromEl(target), best = SNAP_PIN + 0.001, d, pt, m;
+    if (pid && S.markers[pid]) return { ll: S.markers[pid].getLatLng(), pin: pid, kind: 'pin' };
+    Object.keys(S.markers).forEach(function (id) {
+      m = S.markers[id]; pt = M.latLngToContainerPoint(m.getLatLng()); d = cp.distanceTo(pt);
+      if (d < best) { best = d; res = { ll: m.getLatLng(), pin: id, kind: 'pin' }; }
+    });
+    if (res.pin) return res;
+    best = SNAP_VTX + 0.001;
+    S.C.routes.forEach(function (r) {
+      if (r.id === skipId || !S.rl[r.id]) return;
+      for (var i = 0; i < r.pts.length; i++) {
+        pt = M.latLngToContainerPoint(r.pts[i]); d = cp.distanceTo(pt);
+        if (d < best) { best = d; res = { ll: S.L.latLng(r.pts[i][0], r.pts[i][1]), pin: '', kind: 'vtx' }; }
+      }
+    });
+    return res;
+  }
+  function drawEnsure() {
+    if (D.line) return;
+    var st = lastStyle(), L = S.L, r = { w: st.w, kind: st.kind, color: st.color };
+    D.cs = L.polyline([], L.extend({ pane: 'sk-rcase', interactive: false, noClip: true }, styleCase(r))).addTo(S.dlayer);
+    D.line = L.polyline([], L.extend({ pane: 'sk-rline', interactive: false, noClip: true }, styleLine(r))).addTo(S.dlayer);
+    D.rubber = L.polyline([], { pane: 'sk-rtop', color: safeColor(st.color), weight: 3, opacity: 0.85, dashArray: '2 7', lineCap: 'round', interactive: false, noClip: true }).addTo(S.dlayer);
+    D.ring = L.circleMarker([0, 0], { pane: 'sk-rtop', radius: 10, color: '#fff', weight: 2.5, fillColor: '#f3d27a', fillOpacity: 0.35, interactive: false });
+    D.dots = L.layerGroup().addTo(S.dlayer);
+  }
+  function drawRefresh() {
+    drawEnsure();
+    D.cs.setLatLngs(D.pts); D.line.setLatLngs(D.pts); D.dots.clearLayers();
+    D.pts.forEach(function (p, i) {
+      var e = i === 0 || i === D.pts.length - 1;
+      S.L.circleMarker(p, { pane: 'sk-rtop', radius: e ? 5.5 : 4, color: '#1c1409', weight: 1.5, fillColor: D.ids[i] ? '#f3d27a' : '#fff', fillOpacity: 1, interactive: false }).addTo(D.dots);
+    });
+    D.rubber.setLatLngs(D.pts.length ? [D.pts[D.pts.length - 1]] : []);
+  }
+  function drawReset() {
+    clearTimeout(D.raf); D.pts = []; D.ids = []; D.cur = null; D.raf = 0;
+    if (S.dlayer) S.dlayer.clearLayers();
+    D.cs = D.line = D.rubber = D.ring = D.dots = null;
+    updateDrawUI();
+  }
+  function drawBack() { if (!D.pts.length) return; D.pts.pop(); D.ids.pop(); drawRefresh(); updateDrawUI(); }
+  function drawLeave() { D.cur = null; if (D.rubber && D.pts.length) D.rubber.setLatLngs([D.pts[D.pts.length - 1]]); if (D.ring && S.dlayer.hasLayer(D.ring)) S.dlayer.removeLayer(D.ring); }
+  function drawMove(e) {   // le fil élastique suit la souris, un anneau montre ce qui va l'accrocher
+    if (!(S.editing && S.tool === TOOL_ROUTE)) return;
+    var oe = e.originalEvent;
+    D.cur = { cp: e.containerPoint, off: !!(oe && oe.shiftKey), tg: oe && oe.target };
+    if (!D.raf) D.raf = requestAnimationFrame(drawPreview);
+  }
+  function drawPreview() {
+    D.raf = 0;
+    if (!D.cur || !(S.editing && S.tool === TOOL_ROUTE)) return;
+    drawEnsure();
+    var s = snapAt(D.cur.cp, D.cur.off, '', D.cur.tg), n = D.pts.length;
+    D.rubber.setLatLngs(n ? [D.pts[n - 1], s.ll] : []);
+    if (s.kind) { D.ring.setLatLng(s.ll); if (!S.dlayer.hasLayer(D.ring)) D.ring.addTo(S.dlayer); }
+    else if (S.dlayer.hasLayer(D.ring)) S.dlayer.removeLayer(D.ring);
+  }
+  function addDrawPoint(ll, pinId) {
+    if (Date.now() < D.lock) return;   // le 2e clic d'un double-clic qui vient de terminer la route ne doit pas en commencer une autre
+    var q = [r4(clamp(ll.lat, -SM._geo.TOTAL_H, 0)), r4(clamp(ll.lng, 0, SM._geo.SKY_W))], n = D.pts.length;
+    if (n && S.map.latLngToContainerPoint(D.pts[n - 1]).distanceTo(S.map.latLngToContainerPoint(q)) < JOIN_PX) { if (n >= 2) { D.lock = Date.now() + 450; finishDraw(true); } return; }   // clic (ou double-clic) sur le dernier point : on termine
+    if (n >= PTS_MAX) { finishDraw(true); return; }
+    D.pts.push(q); D.ids.push(pinId || '');
+    drawRefresh(); updateDrawUI();
+  }
+  function drawClick(e) { var oe = e.originalEvent, s = snapAt(e.containerPoint, !!(oe && oe.shiftKey), '', oe && oe.target); addDrawPoint(s.ll, s.pin); }
+  function drawAtPin(id) { var p = pinById(id); if (p) addDrawPoint(S.L.latLng(p.lat, p.lng), id); }
+  function finishDraw(card) {
+    var n = D.pts.length; if (n < 2) { drawReset(); return; }
+    if (S.C.routes.length >= ROUTE_MAX) { drawReset(); flash('Il y a déjà ' + ROUTE_MAX + ' routes (le maximum) : supprime-en une avant d’en tracer une autre.'); return; }
+    var st = lastStyle(), r = { id: uid('r'), name: '', color: st.color, w: st.w, kind: st.kind, note: '', a: D.ids[0] || '', b: D.ids[n - 1] || '', pts: D.pts.map(function (p) { return [p[0], p[1]]; }) };
+    var at = S.L.latLng(r.pts[n - 1][0], r.pts[n - 1][1]);
+    drawReset(); pushUndo();
+    S.C.routes.push(r);
+    if (S.hidden[HID_ROUTES]) { delete S.hidden[HID_ROUTES]; saveHidden(); }
+    renderRoutes(); renderFilter(); changed();
+    if (card) openRoute(r.id, at, true);
+  }
+  function flash(msg) {   // message qui remplace un instant le texte d'aide
+    if (!S.ui.hint) return;
+    S.ui.hint.textContent = msg; S.ui.hint.classList.add('sk-warn');
+    clearTimeout(S.flashT);
+    S.flashT = setTimeout(function () { if (S.ui.hint) { S.ui.hint.classList.remove('sk-warn'); S.ui.hint.textContent = hintText(); } }, 5000);
+  }
+  function updateDrawUI() {
+    var n = D.pts.length, on = S.editing && S.tool === TOOL_ROUTE;
+    if (S.ui.draw) { S.ui.draw.style.display = on && n ? '' : 'none'; S.ui.drawN.textContent = n + (n > 1 ? ' points' : ' point'); S.ui.drawOk.disabled = n < 2; }
+    if (S.ui.tools) S.ui.tools.classList.toggle('sk-drawing', !!(on && n));   // petit écran : pendant un tracé, seuls les boutons du tracé restent (la carte reste visible)
+    if (S.ui.hint && !S.ui.hint.classList.contains('sk-warn')) S.ui.hint.textContent = hintText();
+  }
+
   // ---------- Modifications (avec « Annuler ») ----------
   function snap() { return JSON.stringify({ types: S.C.types, pins: S.C.pins, routes: S.C.routes, regions: S.C.regions }); }
   function pushUndo(key) {
@@ -972,8 +1365,8 @@ body.sk-map-on #sk-strip { display: none; }
     var o = JSON.parse(s);
     S.C.types = o.types; S.C.pins = o.pins; S.C.routes = o.routes; S.C.regions = o.regions;
     S.undoKey = '';
-    if (S.tool && typeOf(S.tool) === NOTYPE) S.tool = '';
-    closePopup(); renderPins(); renderTools(); renderFilter(); updateUndoBtn(); changed();
+    if (S.tool && S.tool !== TOOL_ROUTE && typeOf(S.tool) === NOTYPE) S.tool = '';
+    closePopup(); renderAll(); renderTools(); renderFilter(); updateUndoBtn(); changed();
   }
   function placePin(ll) {
     var p = { id: uid('p'), t: S.tool, name: '', note: '', lat: r4(clamp(ll.lat, -SM._geo.TOTAL_H, 0)), lng: r4(clamp(ll.lng, 0, SM._geo.SKY_W)) };
@@ -987,11 +1380,18 @@ body.sk-map-on #sk-strip { display: none; }
     var nl = r4(clamp(lat, -SM._geo.TOTAL_H, 0)), ng = r4(clamp(lng, 0, SM._geo.SKY_W));
     pushUndo(); p.lat = nl; p.lng = ng;
     var m = S.markers[id]; if (m) m.setLatLng([nl, ng]);
+    S.C.routes.forEach(function (r) {   // les routes accrochées à cette épingle la suivent
+      var moved = false;
+      if (r.a === id) { r.pts[0] = [nl, ng]; moved = true; }
+      if (r.b === id) { r.pts[r.pts.length - 1] = [nl, ng]; moved = true; }
+      if (moved) reshapeRoute(r);
+    });
     changed();
   }
   function deletePin(id) {
     pushUndo();
     S.C.pins = S.C.pins.filter(function (q) { return q.id !== id; });
+    S.C.routes.forEach(function (r) { if (r.a === id) r.a = ''; if (r.b === id) r.b = ''; });   // les routes restent, simplement plus accrochées
     var m = S.markers[id]; if (m) { S.layer.removeLayer(m); delete S.markers[id]; }
     closePopup(); renderFilter(); changed();
   }
@@ -1068,15 +1468,31 @@ body.sk-map-on #sk-strip { display: none; }
 
   // ---------- Barre d'outils (administrateur) ----------
   function setTool(id) {
+    if (S.tool === TOOL_ROUTE && id !== TOOL_ROUTE) { if (D.pts.length >= 2) finishDraw(false); else drawReset(); }   // on change d'outil en plein tracé : la route déjà posée est gardée
     S.tool = id;
-    if (S.box) S.box.classList.toggle('sk-placing', !!id);
+    if (S.box) { S.box.classList.toggle('sk-placing', !!id); S.box.classList.toggle('sk-routing', id === TOOL_ROUTE); }
     if (S.map) { if (id) S.map.doubleClickZoom.disable(); else S.map.doubleClickZoom.enable(); }
-    renderTools();
+    if (id && S.sel) closePopup();
+    if (id === TOOL_ROUTE && S.hidden[HID_ROUTES]) { delete S.hidden[HID_ROUTES]; saveHidden(); renderRoutes(); renderFilter(); }   // on ne trace pas « dans le noir »
+    if (S.sel) buildHandles();
+    renderTools(); updateDrawUI();
+  }
+  function hintText() {
+    if (!S.tool && S.sel && S.editing) return 'Route choisie : glisse un point blanc pour la déformer, un petit point du milieu d’un tronçon pour en ajouter un. Double-clic sur un point : l’enlever. Le gros point doré du bout se colle aux épingles.';
+    if (!S.tool) return 'Choisis un type d’épingle (ou « Route »), puis clique sur la carte. Clique sur une épingle ou une route pour la modifier, glisse une épingle pour la déplacer.';
+    if (S.tool === TOOL_ROUTE) return D.pts.length ? 'Clique pour ajouter un point. Pour finir : double-clic sur le dernier point, Entrée, ou « Finir la route ». Retour arrière : enlever un point. Échap : tout jeter.' : 'Route : clique sur la carte pour poser le premier point (clique sur une épingle pour t’y accrocher).  (Échap pour arrêter)';
+    return 'Clique sur la carte pour déposer : « ' + (typeOf(S.tool).name || 'Sans nom') + ' ».  (Échap pour arrêter)';
   }
   function buildTools() {
     if (S.ui.tools) S.ui.tools.remove();
     var t = prot(el('div', 'sk-tools')); S.box.appendChild(t); S.ui.tools = t;
     S.ui.hint = el('div', 'sk-thint'); t.appendChild(S.ui.hint);
+    var dr = el('div', 'sk-tdraw'); dr.style.display = 'none'; t.appendChild(dr); S.ui.draw = dr;   // boutons du tracé en cours (utiles au toucher, où il n'y a pas de clavier)
+    S.ui.drawOk = btn('✓ Finir la route', 'sk-btn on', 'Finir le tracé (Entrée)'); S.ui.drawOk.onclick = function () { finishDraw(true); };
+    var bk = btn('↶ Retirer un point', 'sk-btn', 'Enlever le dernier point (Retour arrière)'); bk.onclick = drawBack;
+    var cn = btn('✕ Abandonner', 'sk-btn sk-danger', 'Jeter cette route (Échap)'); cn.onclick = function () { drawReset(); };
+    S.ui.drawN = el('span', 'sk-tdn');
+    dr.appendChild(S.ui.drawOk); dr.appendChild(bk); dr.appendChild(cn); dr.appendChild(S.ui.drawN);
     var row = el('div', 'sk-trow'); t.appendChild(row);
     S.ui.types = el('div', 'sk-ttypes'); row.appendChild(S.ui.types);
     var acts = el('div', 'sk-tacts'); row.appendChild(acts);
@@ -1089,6 +1505,10 @@ body.sk-map-on #sk-strip { display: none; }
   function renderTools() {
     if (!S.ui.types) return;
     var box = S.ui.types; box.innerHTML = '';
+    var rb = btn('', 'sk-rtool' + (S.tool === TOOL_ROUTE ? ' on' : ''), 'Tracer une route : un clic par point, double-clic pour finir'), ri = el('span', 'sk-sw');
+    ri.innerHTML = routeIcon(22); rb.appendChild(ri); rb.appendChild(el('span', 'sk-tname', 'Route'));
+    rb.onclick = function () { setTool(S.tool === TOOL_ROUTE ? '' : TOOL_ROUTE); };
+    box.appendChild(rb); box.appendChild(el('span', 'sk-tsep'));
     S.C.types.forEach(function (t) {
       var b = btn('', 'sk-tool' + (S.tool === t.id ? ' on' : ''), 'Déposer une épingle « ' + (t.name || 'Sans nom') + ' »');
       b.appendChild(swatch(t)); b.appendChild(el('span', 'sk-tname', t.name || 'Sans nom'));
@@ -1096,7 +1516,7 @@ body.sk-map-on #sk-strip { display: none; }
       box.appendChild(b);
     });
     if (!S.C.types.length) box.appendChild(el('span', 'sk-tnone', 'Aucun type : clique sur « Types… » pour en créer un.'));
-    S.ui.hint.textContent = S.tool ? 'Clique sur la carte pour déposer : « ' + (typeOf(S.tool).name || 'Sans nom') + ' ».  (Échap pour arrêter)' : 'Choisis un type d’épingle, puis clique sur la carte. Clique sur une épingle pour la modifier, glisse-la pour la déplacer.';
+    S.ui.hint.classList.remove('sk-warn'); S.ui.hint.textContent = hintText();
   }
 
   // ---------- Gestion des types (fenêtre) ----------
@@ -1172,15 +1592,16 @@ body.sk-map-on #sk-strip { display: none; }
     seedTypes();
     S.editing = true; S.undo = []; S.undoKey = '';
     S.box.classList.add('sk-editing');
-    closePopup(); buildTools(); setTool(''); setDraggable(true); renderFilter(); updateEditUI();
+    fitAttr(); closePopup(); buildTools(); setTool(''); setDraggable(true); renderRoutes(); renderFilter(); updateEditUI();
   }
   function endEdit() {
+    if (S.tool === TOOL_ROUTE) { if (D.pts.length >= 2) finishDraw(false); else drawReset(); }   // un tracé en cours est gardé (à partir de 2 points)
     flushNow().then(function (ok) {
       if (!ok) return;
       S.editing = false; setTool(''); closePopup(); closeTypes();
       S.box.classList.remove('sk-editing');
-      if (S.ui.tools) { S.ui.tools.remove(); S.ui.tools = null; S.ui.types = null; S.ui.status = null; S.ui.undoBtn = null; }
-      setDraggable(false); renderFilter(); updateEditUI();
+      if (S.ui.tools) { S.ui.tools.remove(); S.ui.tools = null; S.ui.types = null; S.ui.status = null; S.ui.undoBtn = null; S.ui.draw = null; S.ui.hint = null; }
+      setDraggable(false); renderRoutes(); renderFilter(); updateEditUI();
     });
   }
   function toggleEdit() { if (S.editing) endEdit(); else startEdit(); }
@@ -1231,7 +1652,7 @@ body.sk-map-on #sk-strip { display: none; }
   function init() {
     banner('');
     S.C = normCarte(null); S.loaded = false;
-    loadCarte().then(function () { renderPins(); renderFilter(); updateEditUI(); }).catch(function (e) {
+    loadCarte().then(function () { renderAll(); renderFilter(); updateEditUI(); }).catch(function (e) {
       S.C = normCarte(null); S.loaded = false; updateEditUI();
       banner('Les épingles n’ont pas pu être chargées (' + esc(String(e && e.message || e).replace(/^Error: /, '')) + ').', init);
     });
@@ -1240,32 +1661,48 @@ body.sk-map-on #sk-strip { display: none; }
   SM.onBuilt = function (L, map, box) {
     S.L = L; S.map = map; S.box = box;
     S.layer = L.layerGroup().addTo(map);
+    // Routes : quatre « couches » superposées (halo < contour sombre < trait coloré < zone cliquable), toutes sous les épingles
+    [['sk-rhalo', 401], ['sk-rcase', 402], ['sk-rline', 403], ['sk-rhit', 404], ['sk-rtop', 405]].forEach(function (p) { map.createPane(p[0]).style.zIndex = p[1]; });
+    S.rlayer = L.layerGroup().addTo(map); S.hlayer = L.layerGroup().addTo(map); S.dlayer = L.layerGroup().addTo(map);
+    S.rl = {}; S.sel = ''; S.halo = null; S.hDrag = false;
+    D.pts = []; D.ids = []; D.cur = null; D.raf = 0; D.cs = D.line = D.rubber = D.ring = D.dots = null;
     S.C = normCarte(null);
     loadHidden();
     var br = bridge(); S.canEdit = !!(br && br.mode() === 'live' && br.isAdmin());
     buildFilter(); addEditControls();
     map.on('zoom zoomend', applyZoom); applyZoom();
     map.on('click', function (e) {
+      var viaRoute = S.hitClick; S.hitClick = false;
       var t = e.originalEvent && e.originalEvent.target;
       if (!t || !box.contains(t) || (t.closest && t.closest('.sk-tools, .sk-modal, .sk-filter, .sk-banner, .leaflet-control, .leaflet-popup'))) return;   // clic venu d'un bouton, d'une fenêtre ou d'un élément retiré entre-temps
-      if (S.editing && S.tool) placePin(e.latlng);
+      if (S.sel && S.editing && !viaRoute) closePopup();   // un clic dans le vide ferme le panneau de la route (et ses poignées)
+      if (S.editing && S.tool === TOOL_ROUTE) drawClick(e);
+      else if (S.editing && S.tool) placePin(e.latlng);
     });
+    map.on('mousemove', drawMove); map.on('mouseout', drawLeave);
     map.on('popupopen', function (e) { S.pop = e.popup; box.classList.add('sk-popup-open'); placePopup(e.popup); });
     map.on('zoomend resize', function () { if (S.pop && S.pop._map) placePopup(S.pop); });
+    map.on('resize', fitAttr); fitAttr();
+    map.on('zoomend', function () { if (S.sel && handlesOn() && !S.hDrag) buildHandles(); });   // les petits points du milieu dépendent du zoom
+    map.on('moveend', function () { var r = S.sel && handlesOn() && !S.hDrag && routeById(S.sel); if (r && r.pts.length > 300) buildHandles(); });   // longue route : poignées seulement dans la vue
     map.on('popupclose', function (e) {
       S.popupFor = ''; if (S.pop === e.popup) S.pop = null; box.classList.remove('sk-popup-open');
+      if (e.popup && e.popup._skRoute && e.popup._skRoute === S.sel) deselectRoute();   // fenêtre d'une route fermée : la route n'est plus « choisie »
       try { var c = e && e.popup && e.popup._container; if (c) c.style.pointerEvents = 'none'; } catch (x) {}   // la fenêtre qui se referme (fondu de 0,2 s) ne doit pas avaler le clic suivant
     });
     document.addEventListener('keydown', function (e) {
       if (!visible()) return;
-      var inField = /^(input|textarea|select)$/i.test((e.target && e.target.tagName) || '');
+      var tg = (e.target && e.target.tagName) || '', inField = /^(input|textarea|select)$/i.test(tg);
+      var zkey = (e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z'), routing = S.editing && S.tool === TOOL_ROUTE && D.pts.length > 0;
       if (e.key === 'Escape') {
-        if (S.ui.modal) closeTypes(); else if (S.tool) setTool(''); else closePopup();
-      } else if (S.editing && (e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z') && !inField) { e.preventDefault(); undo(); }
+        if (S.ui.modal) closeTypes(); else if (routing) drawReset(); else if (S.tool) setTool(''); else closePopup();
+      } else if (routing && !inField && !/^button$/i.test(tg) && e.key === 'Enter') { e.preventDefault(); finishDraw(true); }
+      else if (routing && !inField && (e.key === 'Backspace' || zkey)) { e.preventDefault(); drawBack(); }
+      else if (S.editing && zkey && !inField) { e.preventDefault(); undo(); }
     });
     init();
   };
-  SM._pins = { S: S, SV: SV, SYM: SYM };
+  SM._pins = { S: S, SV: SV, SYM: SYM, D: D, snapAt: snapAt, routeById: routeById };
 })();
   </script>
 
