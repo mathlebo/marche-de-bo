@@ -149,7 +149,7 @@ body.sk-map-on #sk-strip { display: none; }
 .sk-btn.sk-danger { border-color: #b3443b; color: #ffd9d4; }
 .sk-btn.sk-danger:hover { background: #6e2020; border-color: #e0685e; }
 .sk-btn.sk-small { padding: .2rem .5rem; font-size: .75rem; }
-.sk-btn:focus-visible, .sk-rtool:focus-visible, .sk-pinwrap:focus-visible { outline: 2px solid #f3d27a; outline-offset: 2px; }
+.sk-btn:focus-visible, .sk-rtool:focus-visible, .sk-gtool:focus-visible, .sk-pinwrap:focus-visible { outline: 2px solid #f3d27a; outline-offset: 2px; }
 .sk-editbtn { margin-left: .25rem; }
 .sk-pubnote { flex-basis: 100%; font-size: .74rem; color: #e6c97a; }
 
@@ -179,6 +179,13 @@ body.sk-map-on #sk-strip { display: none; }
 .sk-pop-link { margin-top: .3rem; font-size: .8rem; color: #5c4938; overflow-wrap: anywhere; }
 .sk-rchip svg { display: block; flex: none; }
 
+/* Territoires : fond coloré transparent, nom écrit au milieu (on peut cliquer à travers le nom) */
+.leaflet-sk-gfill-pane path:focus, .leaflet-sk-gfill-pane path:focus-visible { outline: none; }
+.sk-glabwrap { background: none; border: 0; pointer-events: none; }
+.sk-follow { display: flex; align-items: center; gap: .4rem; margin-top: .55rem; font-size: .78rem; color: #3a2a1c; cursor: pointer; }
+.sk-follow input { width: 1rem; height: 1rem; accent-color: #b8860b; flex: none; }
+.sk-glab { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); white-space: nowrap; pointer-events: none; font: 700 var(--sk-gfs, 12px)/1.15 'Cinzel', Georgia, serif; letter-spacing: .09em; text-transform: uppercase; color: #2a1b0e; text-shadow: 0 0 2px #fff4d6, 0 0 3px #fff4d6, 0 0 5px #fff4d6, 0 0 8px rgba(255, 244, 214, .95); }
+
 /* Panneau d'une route (modification) : fixe, en haut à gauche de la carte (ne suit pas la carte : on la fait glisser pour dégager les poignées qu'il cacherait) */
 .sk-rpanel { position: absolute; z-index: 905; left: 64px; top: 10px; width: 300px; max-width: calc(100% - 84px); max-height: calc(100% - 160px); display: flex; flex-direction: column; box-sizing: border-box; padding: .7rem .85rem; background: #f6efe0; color: #241911; border: 2px solid #b8860b; border-radius: .5rem; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); font: 400 .88rem/1.4 Inter, system-ui, sans-serif; }
 .sk-rclose { position: absolute; top: 2px; right: 4px; width: 1.7rem; height: 1.7rem; padding: 0; border: 0; background: none; color: #5c4938; font: 400 1.35rem/1 Inter, system-ui, sans-serif; cursor: pointer; }
@@ -197,9 +204,9 @@ body.sk-map-on #sk-strip { display: none; }
 .sk-trow { display: flex; align-items: center; gap: .5rem .9rem; flex-wrap: wrap; }
 .sk-ttypes { display: flex; gap: .35rem; flex-wrap: wrap; min-width: 0; }
 .sk-tnone { font-size: .8rem; color: #e6d3ab; }
-.sk-tool, .sk-rtool { display: inline-flex; align-items: center; gap: .4rem; padding: .22rem .6rem .22rem .3rem; border-radius: 999px; border: 1px solid #5c4938; background: #2f241a; color: #f4e7ce; font: 500 .82rem/1.2 Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
-.sk-tool:hover, .sk-rtool:hover { border-color: #d4a634; background: #3d2f22; }
-.sk-tool.on, .sk-rtool.on { border-color: #f3d27a; background: #6b4f12; box-shadow: 0 0 0 2px rgba(243, 210, 122, .45); }
+.sk-tool, .sk-rtool, .sk-gtool { display: inline-flex; align-items: center; gap: .4rem; padding: .22rem .6rem .22rem .3rem; border-radius: 999px; border: 1px solid #5c4938; background: #2f241a; color: #f4e7ce; font: 500 .82rem/1.2 Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+.sk-tool:hover, .sk-rtool:hover, .sk-gtool:hover { border-color: #d4a634; background: #3d2f22; }
+.sk-tool.on, .sk-rtool.on, .sk-gtool.on { border-color: #f3d27a; background: #6b4f12; box-shadow: 0 0 0 2px rgba(243, 210, 122, .45); }
 .sk-tsep { align-self: stretch; width: 1px; margin: 0 .2rem; background: #5c4938; flex: none; }
 .sk-tdraw { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; padding: 0 .1rem .4rem; }
 .sk-tdn { font-size: .76rem; color: #e6d3ab; }
@@ -285,7 +292,7 @@ body.sk-map-on #sk-strip { display: none; }
   .sk-tools { bottom: max(26px, calc(var(--sk-attr-h, 0px) + 6px)); padding: .4rem; }
   .sk-thint { display: none; }
   .sk-ttypes { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: .15rem; }
-  .sk-rtool { flex: none; }
+  .sk-rtool, .sk-gtool { flex: none; }
   .sk-rpanel { z-index: 1001; left: 8px; right: 8px; top: auto; bottom: max(8px, calc(var(--sk-attr-h, 0px) + 6px)); width: auto; max-width: none; max-height: 64%; }   /* feuille du bas : au-dessus des boutons de la carte et du bandeau des crédits */
   .sk-tdraw { padding-bottom: .35rem; }
   .sk-tools.sk-drawing .sk-trow { display: none; }   /* pendant un tracé : pas de types ni de « Terminer », la carte reste visible */
@@ -296,6 +303,95 @@ body.sk-map-on #sk-strip { display: none; }
   .sk-filter { max-width: 11rem; }
   .sk-banner { max-width: calc(100% - 100px); top: 56px; }
   .sk-tdet { padding-left: .1rem; }
+}
+
+/* ===== Carte de Skyrim — étape 3 : itinéraires ===== */
+.sk-tripbtn, .sk-netbtn { margin-left: .25rem; }
+.sk-map-box .leaflet-bar a.sk-tripctl.sk-tripon { background: linear-gradient(180deg, #b8860b 0%, #8b6508 100%); color: #fff; }
+
+/* Le panneau « Itinéraire » : fixe, en haut à gauche de la carte (sur téléphone : une feuille en bas) */
+.sk-tripanel { position: absolute; z-index: 905; left: 64px; top: 10px; width: 300px; max-width: calc(100% - 84px); max-height: calc(100% - 20px); display: flex; flex-direction: column; box-sizing: border-box; padding: .45rem .75rem .7rem; background: #f6efe0; color: #241911; border: 2px solid #b8860b; border-radius: .5rem; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); font: 400 .88rem/1.4 Inter, system-ui, sans-serif; }
+.sk-tphead { display: flex; align-items: center; gap: .35rem; flex: none; padding-bottom: .35rem; }
+.sk-tpttl { font: 700 1rem/1.2 'Cinzel', Georgia, serif; letter-spacing: .02em; color: #3b1c12; }
+.sk-tpsum { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; font-weight: 600; color: #5c4938; }
+.sk-tpsum-m { font-size: .72rem; font-weight: 500; color: #7a6650; }
+.sk-tpx { flex: none; width: 1.7rem; height: 1.7rem; margin-left: auto; padding: 0; border: 0; border-radius: .3rem; background: none; color: #5c4938; font: 400 1.25rem/1 Inter, system-ui, sans-serif; cursor: pointer; }
+.sk-tpsum + .sk-tpx { margin-left: 0; }
+.sk-tpx:hover { color: #241911; background: rgba(0, 0, 0, .07); }
+.sk-tpbody { min-height: 0; overflow-y: auto; padding-right: .15rem; -webkit-overflow-scrolling: touch; }
+.sk-map-box.sk-editing .sk-tripanel { max-height: calc(100% - 160px); }   /* en modification : la barre d'outils occupe le bas de la carte */
+.sk-tripanel.sk-min .sk-tpbody { display: none; }
+.sk-tripanel.sk-min { max-height: none; padding-bottom: .2rem; }
+.sk-tripanel.sk-min .sk-tphead { padding-bottom: 0; cursor: pointer; }
+.sk-tprow { display: flex; align-items: center; gap: .4rem; margin-bottom: .4rem; }
+.sk-tpbd { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .3); color: #fff; font: 700 .72rem/1 Inter, system-ui, sans-serif; }
+.sk-tb-a { background: #2e7d32; }
+.sk-tb-z { background: #c62828; }
+.sk-tb-m { background: #b8860b; }
+.sk-tpsel { flex: 1; min-width: 0; padding: .35rem .4rem; border: 1px solid #c9b48c; border-radius: .375rem; background: #fff; color: #241911; font: 400 .88rem/1.3 Inter, system-ui, sans-serif; }
+.sk-tprm { flex: none; width: 1.6rem; height: 1.6rem; padding: 0; border-radius: .3rem; border: 1px solid #c9b48c; background: #fffaf0; color: #8b1d14; font: 400 1.1rem/1 Inter, system-ui, sans-serif; cursor: pointer; }
+.sk-tprm:hover { background: #fbe1dd; border-color: #b3443b; }
+.sk-tpadd { display: flex; flex-wrap: wrap; gap: .4rem; margin: .1rem 0 .55rem; }
+.sk-tripanel .sk-btn { background: #fffaf0; color: #3b1c12; border-color: #b8a47c; }
+.sk-tripanel .sk-btn:hover { background: #f3e2ae; border-color: #b8860b; }
+.sk-tripanel .sk-btn:disabled:hover { background: #fffaf0; border-color: #b8a47c; }
+.sk-tripanel .sk-btn.on { background: linear-gradient(180deg, #b8860b 0%, #8b6508 100%); border-color: #8b6508; color: #fff; }
+.sk-tripanel .sk-btn.sk-danger { color: #8b1d14; border-color: #c4756c; }
+.sk-tripanel .sk-btn.sk-danger:hover { background: #fbe1dd; border-color: #b3443b; }
+.sk-tpmodes { display: flex; margin-bottom: .6rem; border: 1px solid #b8a47c; border-radius: .4rem; overflow: hidden; }
+.sk-tpmode { flex: 1; padding: .42rem .5rem; border: 0; background: #fffaf0; color: #3b1c12; font: 600 .84rem/1.2 Inter, system-ui, sans-serif; cursor: pointer; }
+.sk-tpmode + .sk-tpmode { border-left: 1px solid #b8a47c; }
+.sk-tpmode:hover { background: #f3e2ae; }
+.sk-tpmode.on { background: linear-gradient(180deg, #b8860b 0%, #8b6508 100%); color: #fff; }
+.sk-tpres { border-top: 1px solid #d8c7a3; padding-top: .55rem; }
+.sk-tptime { font: 700 1.7rem/1.1 'Cinzel', Georgia, serif; color: #3b1c12; }
+.sk-tpmsg { margin-top: .15rem; font-size: .78rem; color: #5c4938; }
+.sk-tppath { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .3rem; margin-top: .5rem; }
+.sk-tpstep { font-weight: 600; overflow-wrap: anywhere; }
+.sk-tparrow { color: #8c6d3f; }
+.sk-tplegs { margin-top: .45rem; font-size: .78rem; color: #5c4938; }
+.sk-tpnote { font-size: .8rem; color: #5c4938; }
+.sk-tpsmall { margin-top: .4rem; font-size: .72rem; }
+.sk-tperr { padding: .45rem .55rem; border-radius: .375rem; background: #fbe1dd; border: 1px solid #c4756c; color: #7a1a12; font-weight: 600; }
+.sk-tpwarn { margin-bottom: .45rem; padding: .35rem .5rem; border-radius: .375rem; background: #fff1c9; border: 1px solid #d9b24a; color: #5d4306; font-size: .8rem; }
+.sk-tpacts { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
+.sk-tpsave { display: flex; align-items: center; gap: .35rem; margin-top: .5rem; }
+.sk-tpname { flex: 1; min-width: 0; padding: .3rem .45rem; border: 1px solid #c9b48c; border-radius: .375rem; background: #fff; color: #241911; font: 400 .85rem/1.3 Inter, system-ui, sans-serif; }
+.sk-tpmanual { display: block; width: 100%; margin-top: .45rem; padding: .35rem .45rem; border: 1px solid #c9b48c; border-radius: .375rem; background: #fff; color: #241911; font: 400 .82rem/1.35 Inter, system-ui, sans-serif; resize: none; }
+.sk-tpsaved { margin-top: .7rem; padding-top: .3rem; border-top: 1px solid #d8c7a3; }
+.sk-tphd { display: flex; width: 100%; align-items: center; justify-content: space-between; padding: .3rem 0; background: none; border: 0; color: #3b1c12; font: 700 .85rem/1.2 Inter, system-ui, sans-serif; cursor: pointer; }
+.sk-tpcar { color: #8c6d3f; }
+.sk-tplist { display: flex; flex-direction: column; gap: .4rem; margin-top: .25rem; }
+.sk-tpitem { padding: .4rem .5rem; border: 1px solid #d8c7a3; border-radius: .4rem; background: #fffaf0; }
+.sk-tpiname { display: block; width: 100%; padding: 0; background: none; border: 0; text-align: left; color: #3b1c12; font: 700 .88rem/1.25 Inter, system-ui, sans-serif; overflow-wrap: anywhere; cursor: pointer; }
+.sk-tpiname:hover { text-decoration: underline; }
+.sk-tpmeta { margin-top: .1rem; font-size: .74rem; color: #5c4938; overflow-wrap: anywhere; }
+.sk-tpibtn { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .35rem; }
+.sk-tripanel button:focus-visible, .sk-tripanel select:focus-visible, .sk-tripanel input:focus-visible { outline: 2px solid #b8860b; outline-offset: 1px; }
+
+/* Les lettres A, B, C posées sur les lieux de l'itinéraire (au-dessus des épingles, sans bloquer les clics) */
+.sk-tbadgewrap { background: none; border: 0; }
+.sk-tbadge { position: absolute; left: calc(var(--sk-ps, 1) * 12px - 10px); top: calc(var(--sk-ps, 1) * -30px - 10px); width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .7); color: #fff; font: 700 11px/16px Inter, system-ui, sans-serif; text-align: center; pointer-events: none; }
+
+/* « Partir d'ici » / « Aller ici » dans la fenêtre d'un lieu */
+.sk-pop-trip { justify-content: flex-start; flex-wrap: wrap; margin-top: .55rem; }
+
+/* « Vérifier le réseau » (barre d'outils de l'administrateur) */
+.sk-tnet { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; padding: .1rem .1rem .4rem; font-size: .78rem; }
+.sk-tnet-t { color: #e6d3ab; }
+.sk-tnet-warn { color: #ffd2a8; font-weight: 600; }
+.sk-tnet-ok { color: #9fd9a0; font-weight: 600; }
+.sk-tnet-nav { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.sk-tnet-cur { color: #f4e7ce; }
+
+/* La fiche d'une route ou d'un territoire prend la place du panneau (même endroit) */
+.sk-map-box.sk-rpanel-on .sk-tripanel { display: none; }
+@media (max-width: 640px), (max-height: 560px) { .sk-map-box.sk-trip-on .sk-tools { display: none; } .sk-tripanel { max-height: calc(100% - 20px); } }
+@media (max-width: 640px) {
+  .sk-map-box.sk-trip-on .sk-filter { display: none; }   /* téléphone : le bouton « Filtrer » s'efface pendant que la feuille est ouverte (il cacherait le lieu d'arrivée) */
+  .sk-tripanel { z-index: 1001; left: 8px; right: 8px; top: auto; bottom: max(8px, calc(var(--sk-attr-h, 0px) + 6px)); width: auto; max-width: none; max-height: 56%; }   /* feuille du bas : au-dessus des boutons de la carte et du bandeau des crédits */
+  .sk-tpsel, .sk-tpname { font-size: 16px; }
+  .sk-tnet { padding-bottom: .3rem; }
 }
 </style>
 </head>
@@ -750,12 +846,14 @@ body.sk-map-on #sk-strip { display: none; }
   </script>
 
   <script id="sk-pins-module">
-/* ===== Carte de Skyrim — étape 2 : épingles, types, couleurs, filtre, routes =====
+/* ===== Carte de Skyrim — étape 2 : épingles, types, couleurs, filtre, routes, territoires =====
    Se greffe sur la carte de l'étape 1 (SkyMap.onBuilt).
    · Lecteurs : voient la copie de la carte enregistrée dans leur édition ; aucune modification possible.
    · Administrateur : bouton « Modifier la carte » ; tout s'enregistre tout seul dans Drive (carte.json).
      Les lecteurs ne voient les changements qu'après « Mettre à jour » (Administration → Éditions).
-   · Routes : tracées clic par clic (outil « Route »), accrochées aux épingles et aux autres routes, couleur / épaisseur / style modifiables. */
+   · Routes : tracées clic par clic (outil « Route »), accrochées aux épingles et aux autres routes, couleur / épaisseur / style modifiables.
+   · Territoires (« régions » dans le fichier) : zones tracées coin par coin (outil « Territoire »), nom + couleur + note ; les coins s'accrochent aux
+     coins et aux bords des territoires voisins (frontières communes), et les coins communs bougent ensemble. */
 (function () {
   'use strict';
   var SM = window.SkyMap;
@@ -789,7 +887,7 @@ body.sk-map-on #sk-strip { display: none; }
   ];
   var NOTYPE = { id: '', name: 'Sans type', color: '#8a8a8a', sym: '' };
 
-  var S = { L: null, map: null, box: null, C: null, loaded: false, canEdit: false, editing: false, tool: '', layer: null, markers: {}, hidden: {}, undo: [], undoKey: '', undoAt: 0, ui: {}, rl: {}, sel: '', halo: null, last: null, hitClick: false };
+  var S = { L: null, map: null, box: null, C: null, loaded: false, canEdit: false, editing: false, tool: '', layer: null, markers: {}, hidden: {}, undo: [], undoKey: '', undoAt: 0, ui: {}, rl: {}, sel: '', halo: null, last: null, hitClick: false, gl: {}, gsel: '', ghalo: null, follow: true };
   var SV = { dirty: false, busy: false, timer: 0, ver: 0, retry: 0, fatal: false, conflict: false, kind: 'saved' };
 
   // Routes : réglages
@@ -800,6 +898,13 @@ body.sk-map-on #sk-strip { display: none; }
   var ROUTE_W = [{ w: 2, n: 'Fine' }, { w: 4, n: 'Moyenne' }, { w: 6, n: 'Épaisse' }];
   var ROUTE_K = [{ k: '', n: 'Plein' }, { k: 'dash', n: 'Tirets' }, { k: 'dot', n: 'Pointillé' }];
   var D = { pts: [], ids: [], cur: null, raf: 0, lock: 0, cs: null, line: null, rubber: null, ring: null, dots: null };   // route en cours de tracé
+
+  // Territoires : réglages
+  var TOOL_REGION = '@region', HID_REGIONS = '@regions';    // « outil » et case de filtre des territoires
+  var REGION_MAX = 150;                                     // même limite que le serveur
+  var SNAP_EDGE = 8, SAME = 2e-4;                           // accrochage sur le bord d'un voisin (pixels) ; deux coins à moins de SAME unités sont « le même coin »
+  var FILL_A = 0.2, FILL_HOT = 0.34;                        // transparence du fond d'un territoire (normal / survolé ou choisi)
+  var DG = { pts: [], sn: [], cur: null, raf: 0, lock: 0, fill: null, line: null, rubber: null, ring: null, dots: null, color: '' };   // territoire en cours de tracé (sn : comment chaque coin a été posé)
 
   // ---------- Petits outils ----------
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
@@ -819,7 +924,7 @@ body.sk-map-on #sk-strip { display: none; }
 
   function normCarte(c) {
     c = c || {};
-    var o = { rev: Math.max(0, Math.floor(Number(c.rev) || 0)), types: [], pins: [], routes: [], regions: Array.isArray(c.regions) ? c.regions : [] }, pid = {};
+    var o = { rev: Math.max(0, Math.floor(Number(c.rev) || 0)), types: [], pins: [], routes: [], regions: [] }, pid = {};
     (Array.isArray(c.types) ? c.types : []).forEach(function (t) {
       if (t && t.id) o.types.push({ id: String(t.id), name: String(t.name == null ? '' : t.name), color: safeColor(t.color), sym: SYM[t.sym] ? String(t.sym) : '' });
     });
@@ -830,7 +935,15 @@ body.sk-map-on #sk-strip { display: none; }
       var n = normRoute(r);
       if (n) { if (!pid[n.a]) n.a = ''; if (!pid[n.b]) n.b = ''; o.routes.push(n); }
     });
+    (Array.isArray(c.regions) ? c.regions : []).forEach(function (g) { var n = normRegion(g); if (n) o.regions.push(n); });
     return o;
+  }
+  function normRegion(g) {
+    if (!g || !g.id || !Array.isArray(g.pts)) return null;
+    var pts = [];
+    g.pts.forEach(function (q) { if (Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' && isFinite(q[0]) && isFinite(q[1])) pts.push([q[0], q[1]]); });
+    if (pts.length < 3) return null;
+    return { id: String(g.id), name: String(g.name == null ? '' : g.name), color: safeColor(g.color), note: String(g.note == null ? '' : g.note), pts: pts };
   }
   function normRoute(r) {
     if (!r || !r.id || !Array.isArray(r.pts)) return null;
@@ -866,13 +979,14 @@ body.sk-map-on #sk-strip { display: none; }
     S.markers[p.id] = m;
   }
   function renderPins() { S.layer.clearLayers(); S.markers = {}; S.C.pins.forEach(addMarker); }
-  function renderAll() { renderPins(); renderRoutes(); }
+  function renderAll() { renderPins(); renderRoutes(); renderRegions(); }
   function refreshMarker(p) { var m = S.markers[p.id]; if (!m) return; m.options.title = p.name || ''; m.setIcon(pinIcon(p)); }
   function setDraggable(on) { Object.keys(S.markers).forEach(function (k) { var d = S.markers[k].dragging; if (d) { if (on) d.enable(); else d.disable(); } }); }
   function applyZoom() {
     if (!S.map) return;
     var z = S.map.getZoom();
     S.box.style.setProperty('--sk-ps', pinScale().toFixed(3));
+    S.box.style.setProperty('--sk-gfs', clamp(10 + (z - 2) * 1.75, 10, 18).toFixed(1) + 'px');   // taille des noms de territoires
     S.box.classList.toggle('sk-lbl-on', z >= 5);
   }
 
@@ -896,10 +1010,10 @@ body.sk-map-on #sk-strip { display: none; }
   }
   function renderFilter() {
     var d = S.ui.filter; if (!d) return;
-    var g = groups(), nR = S.C.routes.length;
+    var g = groups(), nR = S.C.routes.length, nG = S.C.regions.length;
     d.innerHTML = '';
-    d.style.display = g.length || nR ? '' : 'none';
-    if (!g.length && !nR) return;
+    d.style.display = g.length || nR || nG ? '' : 'none';
+    if (!g.length && !nR && !nG) return;
     var hd = btn('', 'sk-fhead', 'Choisir ce qu’on voit sur la carte');
     hd.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 5h18l-7 8.2V20l-4-2v-4.8z" fill="currentColor"/></svg><span>Filtrer</span><span class="sk-fcar">' + (S.ui.filterOpen ? '▾' : '▸') + '</span>';
     hd.onclick = function () { S.ui.filterOpen = !S.ui.filterOpen; renderFilter(); };
@@ -919,10 +1033,17 @@ body.sk-map-on #sk-strip { display: none; }
       rr.appendChild(rc); rr.appendChild(rs); rr.appendChild(el('span', 'sk-fname', 'Routes')); rr.appendChild(el('span', 'sk-fn', String(nR)));
       body.appendChild(rr);
     }
+    if (nG) {   // les territoires : une seule case pour tous
+      var gr = el('label', 'sk-frow sk-frow-regions'), gc = el('input'); gc.type = 'checkbox'; gc.checked = !S.hidden[HID_REGIONS];
+      gc.onchange = function () { if (gc.checked) delete S.hidden[HID_REGIONS]; else S.hidden[HID_REGIONS] = true; saveHidden(); closePopup(); renderRegions(); };
+      var gs = el('span', 'sk-sw'); gs.innerHTML = regionIcon(22);
+      gr.appendChild(gc); gr.appendChild(gs); gr.appendChild(el('span', 'sk-fname', 'Territoires')); gr.appendChild(el('span', 'sk-fn', String(nG)));
+      body.appendChild(gr);
+    }
     var all = el('div', 'sk-fall');
     var a1 = btn('Tout', 'sk-link'), a2 = btn('Aucun', 'sk-link');
-    a1.onclick = function () { g.forEach(function (x) { delete S.hidden[x.t.id]; }); delete S.hidden[HID_ROUTES]; saveHidden(); closePopup(); renderAll(); renderFilter(); };
-    a2.onclick = function () { g.forEach(function (x) { S.hidden[x.t.id] = true; }); if (nR) S.hidden[HID_ROUTES] = true; saveHidden(); closePopup(); renderAll(); renderFilter(); };
+    a1.onclick = function () { g.forEach(function (x) { delete S.hidden[x.t.id]; }); delete S.hidden[HID_ROUTES]; delete S.hidden[HID_REGIONS]; saveHidden(); closePopup(); renderAll(); renderFilter(); };
+    a2.onclick = function () { g.forEach(function (x) { S.hidden[x.t.id] = true; }); if (nR) S.hidden[HID_ROUTES] = true; if (nG) S.hidden[HID_REGIONS] = true; saveHidden(); closePopup(); renderAll(); renderFilter(); };
     all.appendChild(a1); all.appendChild(document.createTextNode(' · ')); all.appendChild(a2);
     body.appendChild(all);
     d.appendChild(body);
@@ -936,7 +1057,7 @@ body.sk-map-on #sk-strip { display: none; }
     S.box.style.setProperty('--sk-attr-h', (a && a.offsetParent !== null ? a.offsetHeight : 0) + 'px');
   }
   // ---------- Fenêtre d'une épingle (lecture pour tous, modification pour l'administrateur) ----------
-  function closePopup() { S.popupFor = ''; if (S.map) S.map.closePopup(); if (S.ui.rpanel) { closeRoutePanel(); deselectRoute(); } }   // ferme aussi le panneau d'une route
+  function closePopup() { S.popupFor = ''; if (S.map) S.map.closePopup(); if (S.ui.rpanel) { closeRoutePanel(); deselectRoute(); deselectRegion(); } }   // ferme aussi le panneau d'une route ou d'un territoire
   function pinScale() { return clamp(0.5 + (S.map.getZoom() - 2) * 0.125, 0.5, 1); }
   function narrowUI() { try { return window.matchMedia('(max-width: 640px), (max-height: 560px)').matches; } catch (e) { return false; } }
   function inBox(sel) {   // rectangle (en pixels de la carte) d'un élément visible posé sur la carte, ou null
@@ -950,7 +1071,7 @@ body.sk-map-on #sk-strip { display: none; }
     var c = pop && pop._container; if (!c || !S.map) return;
     var sz = S.map.getSize(), pt = S.map.latLngToContainerPoint(pop.getLatLng());
     var w = c.offsetWidth, h = c.offsetHeight, TIP = 20, up = pop._skUp != null ? pop._skUp : Math.round(36 * pinScale());   // dégagement au-dessus du point : la tête de l'épingle, ou presque rien pour une route
-    var tb = inBox('.sk-tools'), fl = inBox('.sk-filter'), obs = [tb, fl].filter(Boolean);
+    var tb = inBox('.sk-tools'), fl = inBox('.sk-filter'), tp = inBox('.sk-tripanel'), obs = [tb, fl, tp].filter(Boolean);
     var minT = 10, minL = 56, maxR = sz.x - 10, maxB = sz.y - 10;
     function fits(L, T) {
       if (L < minL - 0.5 || T < minT - 0.5 || L + w > maxR + 0.5 || T + h > maxB + 0.5) return false;
@@ -976,7 +1097,7 @@ body.sk-map-on #sk-strip { display: none; }
   }
   function openPin(id, focus) {
     var p = pinById(id), m = S.markers[id]; if (!p || !m) return;
-    if (S.sel) closePopup();   // le panneau d'une route se ferme
+    if (S.sel || S.gsel) closePopup();   // le panneau d'une route ou d'un territoire se ferme
     var node = prot(S.editing ? editNode(p) : readNode(p));
     S.popupFor = id;
     var mh = Math.max(150, S.map.getSize().y - 60 - (S.editing && !narrowUI() ? 130 : 0));
@@ -991,6 +1112,7 @@ body.sk-map-on #sk-strip { display: none; }
     n.appendChild(chip);
     n.appendChild(el('div', 'sk-pop-name', p.name || '(sans nom)'));
     if (p.note) n.appendChild(el('div', 'sk-pop-note', p.note));
+    n.appendChild(tripPopButtons(p));   // « Partir d'ici » / « Aller ici » (itinéraire)
     return n;
   }
   function editNode(p) {
@@ -1115,10 +1237,10 @@ body.sk-map-on #sk-strip { display: none; }
     x.setAttribute('aria-label', 'Fermer'); x.onclick = function () { closePopup(); };
     var form = editRouteNode(r);
     pn.appendChild(x); pn.appendChild(form);
-    fitAttr(); S.box.appendChild(pn); S.ui.rpanel = pn; S.box.classList.add('sk-popup-open');
+    fitAttr(); S.box.appendChild(pn); S.ui.rpanel = pn; S.box.classList.add('sk-popup-open', 'sk-rpanel-on');
     if (focus) { var i = form.querySelector('input[type=text]'); if (i) setTimeout(function () { try { i.focus(); i.select(); } catch (e) {} }, 60); }
   }
-  function closeRoutePanel() { if (S.ui.rpanel) { S.ui.rpanel.remove(); S.ui.rpanel = null; if (S.box) S.box.classList.remove('sk-popup-open'); } }
+  function closeRoutePanel() { if (S.ui.rpanel) { S.ui.rpanel.remove(); S.ui.rpanel = null; if (S.box) S.box.classList.remove('sk-popup-open', 'sk-rpanel-on'); } }
   function routeLink(r) {   // « Ville A ↔ Fort B » quand les bouts de la route sont accrochés à des épingles
     var pa = r.a && pinById(r.a), pb = r.b && pinById(r.b);
     if (!pa && !pb) return '';
@@ -1345,10 +1467,371 @@ body.sk-map-on #sk-strip { display: none; }
     S.flashT = setTimeout(function () { if (S.ui.hint) { S.ui.hint.classList.remove('sk-warn'); S.ui.hint.textContent = hintText(); } }, 5000);
   }
   function updateDrawUI() {
-    var n = D.pts.length, on = S.editing && S.tool === TOOL_ROUTE;
-    if (S.ui.draw) { S.ui.draw.style.display = on && n ? '' : 'none'; S.ui.drawN.textContent = n + (n > 1 ? ' points' : ' point'); S.ui.drawOk.disabled = n < 2; }
+    var isR = S.editing && S.tool === TOOL_ROUTE, isG = S.editing && S.tool === TOOL_REGION, on = isR || isG, n = isG ? DG.pts.length : D.pts.length;
+    if (S.ui.draw) {
+      S.ui.draw.style.display = on && n ? '' : 'none';
+      S.ui.drawN.textContent = n + (isG ? (n > 1 ? ' coins' : ' coin') : (n > 1 ? ' points' : ' point'));
+      S.ui.drawOk.disabled = n < (isG ? 3 : 2);
+      S.ui.drawOk.textContent = isG ? '✓ Finir le territoire' : '✓ Finir la route';
+    }
     if (S.ui.tools) S.ui.tools.classList.toggle('sk-drawing', !!(on && n));   // petit écran : pendant un tracé, seuls les boutons du tracé restent (la carte reste visible)
     if (S.ui.hint && !S.ui.hint.classList.contains('sk-warn')) S.ui.hint.textContent = hintText();
+  }
+  // Les boutons et les touches du tracé servent aux deux outils (route, territoire)
+  function drawFinishAny(card) { if (S.tool === TOOL_REGION) gFinish(card); else finishDraw(card); }
+  function drawBackAny() { if (S.tool === TOOL_REGION) gBack(); else drawBack(); }
+  function drawResetAny() { if (S.tool === TOOL_REGION) gReset(); else drawReset(); }
+
+  // ---------- Territoires : affichage ----------
+  function regionById(id) { for (var i = 0; i < S.C.regions.length; i++) { if (S.C.regions[i].id === id) return S.C.regions[i]; } return null; }
+  function regionIcon(sz) {   // petit dessin d'un territoire (barre d'outils, filtre)
+    var d = 'M4.2 8.4 9.8 4.2l9 2.6 2.2 7.8-6.4 5.2-9.2-2.2z';
+    return '<svg viewBox="0 0 24 24" width="' + sz + '" height="' + sz + '" aria-hidden="true" focusable="false"><path d="' + d + '" fill="#f3d27a" fill-opacity=".3" stroke="#1c1409" stroke-opacity=".7" stroke-width="4.6" stroke-linejoin="round"/><path d="' + d + '" fill="none" stroke="#f3d27a" stroke-width="2.4" stroke-linejoin="round"/></svg>';
+  }
+  function nextRegionColor() {   // chaque territoire reçoit d'abord une couleur que les autres n'ont pas
+    var used = {}; S.C.regions.forEach(function (g) { used[g.color] = 1; });
+    return PALETTE.filter(function (c) { return !used[c] && c !== '#eceff1'; })[0] || PALETTE[S.C.regions.length % (PALETTE.length - 1)];
+  }
+  function styleRegion(g, hot) {
+    var c = safeColor(g.color), h = !!hot || S.gsel === g.id;
+    return { color: c, weight: h ? 3.5 : 2.5, opacity: 0.95, fillColor: c, fillOpacity: h ? FILL_HOT : FILL_A, lineJoin: 'round', lineCap: 'round' };
+  }
+  // Géométrie : le point d'étiquette est le point le plus « à l'intérieur » du territoire (le centre d'une zone en croissant peut tomber dehors)
+  function inPoly(a, b, pts) {
+    var c = false, n = pts.length;
+    for (var i = 0, j = n - 1; i < n; j = i++) {
+      var ai = pts[i][0], bi = pts[i][1], aj = pts[j][0], bj = pts[j][1];
+      if (((ai > a) !== (aj > a)) && (b < (bj - bi) * (a - ai) / (aj - ai) + bi)) c = !c;
+    }
+    return c;
+  }
+  function boundaryDist2(a, b, pts) {
+    var m = Infinity, n = pts.length;
+    for (var i = 0, j = n - 1; i < n; j = i++) {
+      var pa = pts[j][0], pb = pts[j][1], qa = pts[i][0] - pa, qb = pts[i][1] - pb, l2 = qa * qa + qb * qb, t = l2 ? ((a - pa) * qa + (b - pb) * qb) / l2 : 0;
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      var da = a - (pa + t * qa), db = b - (pb + t * qb), d2 = da * da + db * db;
+      if (d2 < m) m = d2;
+    }
+    return m;
+  }
+  function labelPoint(pts) {
+    var mnA = Infinity, mxA = -Infinity, mnB = Infinity, mxB = -Infinity;
+    pts.forEach(function (p) { if (p[0] < mnA) mnA = p[0]; if (p[0] > mxA) mxA = p[0]; if (p[1] < mnB) mnB = p[1]; if (p[1] > mxB) mxB = p[1]; });
+    var best = { a: (mnA + mxA) / 2, b: (mnB + mxB) / 2, d: -Infinity };
+    function tryAt(a, b) { var d = Math.sqrt(boundaryDist2(a, b, pts)); if (!inPoly(a, b, pts)) d = -d; if (d > best.d) best = { a: a, b: b, d: d }; }
+    var step = Math.max(mxA - mnA, mxB - mnB) / 14 || 1, a, b, i, j;
+    for (a = mnA + step / 2; a < mxA; a += step) for (b = mnB + step / 2; b < mxB; b += step) tryAt(a, b);
+    for (var k = 0; k < 4; k++) { step /= 2; var ca = best.a, cb = best.b; for (i = -2; i <= 2; i++) for (j = -2; j <= 2; j++) tryAt(ca + i * step, cb + j * step); }
+    return [r4(best.a), r4(best.b)];
+  }
+  function placeLabel(g, recalc) {   // le nom du territoire, écrit au milieu (sans rien bloquer : on peut cliquer à travers)
+    var o = S.gl[g.id]; if (!o) return;
+    if (o.lab) { S.glayer.removeLayer(o.lab); o.lab = null; }
+    if (!g.name) { if (recalc) o.lp = null; return; }
+    if (recalc || !o.lp) o.lp = labelPoint(g.pts);
+    var ic = S.L.divIcon({ className: 'sk-glabwrap', html: '<span class="sk-glab">' + esc(g.name) + '</span>', iconSize: [0, 0] });
+    o.lab = S.L.marker(o.lp, { pane: 'sk-glab', icon: ic, interactive: false, keyboard: false }).addTo(S.glayer);
+    fitLabels(g.id);
+  }
+  function fitLabels(only) {   // un territoire trop petit à l'écran n'affiche pas son nom (il s'afficherait par-dessus les voisins)
+    if (!S.map) return;
+    var M = S.map;
+    Object.keys(S.gl).forEach(function (id) {
+      if (only && id !== only) return;
+      var o = S.gl[id], e = o.lab && o.lab.getElement(); if (!e) return;
+      var b = o.poly.getBounds(), a = M.latLngToContainerPoint(b.getSouthWest()), c = M.latLngToContainerPoint(b.getNorthEast());
+      e.style.display = Math.max(Math.abs(c.x - a.x), Math.abs(c.y - a.y)) >= 36 ? '' : 'none';
+    });
+  }
+  function addRegion(g) {
+    var L = S.L, inter = S.editing || !!(g.name || g.note);   // un lecteur ne peut cliquer que sur un territoire qui a quelque chose à lire
+    var poly = L.polygon(g.pts, L.extend({ pane: 'sk-gfill', className: 'sk-gpoly', interactive: inter, bubblingMouseEvents: true, smoothFactor: 0 }, styleRegion(g, false))).addTo(S.glayer);
+    S.gl[g.id] = { poly: poly, lab: null, lp: null };
+    if (inter) {
+      poly.on('click', function (e) { if (!S.tool && Date.now() >= DG.lock) { S.hitClick = true; openRegion(g.id, e.latlng); } });   // hitClick : le clic qui suit, sur la carte, ne doit pas refermer ce qu'on vient d'ouvrir
+      poly.on('mouseover', function () { if (!S.tool) poly.setStyle(styleRegion(g, true)); });
+      poly.on('mouseout', function () { poly.setStyle(styleRegion(g, false)); });
+    }
+    placeLabel(g, false);
+  }
+  function renderRegions() {
+    if (S.gsel) closePopup();
+    deselectRegion(); S.glayer.clearLayers(); S.gl = {}; S.ghalo = null;
+    if (S.hidden[HID_REGIONS]) return;
+    S.C.regions.forEach(addRegion);
+  }
+  function restyleRegion(g) { var o = S.gl[g.id]; if (o) o.poly.setStyle(styleRegion(g, false)); }
+  function reshapeRegion(g) {
+    var o = S.gl[g.id]; if (!o) return;
+    o.poly.setLatLngs(g.pts);
+    if (S.ghalo && S.gsel === g.id) S.ghalo.setLatLngs(g.pts);
+  }
+
+  // ---------- Territoires : sélection, fiche ----------
+  function clearGHalo() { if (S.ghalo) { try { S.glayer.removeLayer(S.ghalo); } catch (e) {} S.ghalo = null; } }
+  function deselectRegion() {
+    var id = S.gsel; if (!id) return;
+    S.gsel = ''; S.hDrag = false; S.gLinks = null; clearGHalo(); clearHandles();
+    var g = regionById(id), o = S.gl[id]; if (g && o) o.poly.setStyle(styleRegion(g, false));
+    updateDrawUI();
+  }
+  function showGSel(g) {   // halo clair autour du territoire choisi (+ poignées si on peut le modifier)
+    clearGHalo();
+    S.ghalo = S.L.polygon(g.pts, { pane: 'sk-ghalo', color: '#fff4c2', weight: 9, opacity: 0.95, fill: false, lineJoin: 'round', interactive: false, smoothFactor: 0 }).addTo(S.glayer);
+    var o = S.gl[g.id]; if (o) o.poly.setStyle(styleRegion(g, true));
+    buildGHandles();
+  }
+  // Lecture (lecteurs, ou administrateur hors modification) : une petite bulle près du clic. Modification : le panneau fixe (comme pour une route).
+  function openRegion(id, at, focus) {
+    var g = regionById(id); if (!g || !S.gl[id]) return;
+    closePopup();
+    if (S.editing) openRegionPanel(g, focus); else openRegionPopup(g, at);
+    S.gsel = id;
+    showGSel(g); updateDrawUI();
+  }
+  function openRegionPopup(g, at) {
+    var node = prot(readRegionNode(g)), o = S.gl[g.id];
+    var pop = S.L.popup({ className: 'sk-popup', minWidth: 230, maxWidth: 300, maxHeight: Math.max(150, S.map.getSize().y - 60), autoPan: false, offset: [0, -10] });
+    pop._skUp = 10; pop._skRegion = g.id;
+    pop.setLatLng(at || (o && o.lp) || labelPoint(g.pts)).setContent(node).openOn(S.map);
+    S.popupFor = g.id;
+  }
+  function readRegionNode(g) {
+    var n = el('div', 'sk-pop'), chip = el('span', 'sk-chip', 'Territoire');
+    chip.style.background = safeColor(g.color); chip.style.color = ink(g.color);
+    n.appendChild(chip);
+    n.appendChild(el('div', 'sk-pop-name', g.name || '(sans nom)'));
+    if (g.note) n.appendChild(el('div', 'sk-pop-note', g.note));
+    return n;
+  }
+  function openRegionPanel(g, focus) {
+    var pn = prot(el('div', 'sk-rpanel')), x = btn('×', 'sk-rclose', 'Fermer (Échap)');
+    pn.setAttribute('role', 'dialog'); pn.setAttribute('aria-label', 'Territoire');
+    x.setAttribute('aria-label', 'Fermer'); x.onclick = function () { closePopup(); };
+    var form = editRegionNode(g);
+    pn.appendChild(x); pn.appendChild(form);
+    fitAttr(); S.box.appendChild(pn); S.ui.rpanel = pn; S.box.classList.add('sk-popup-open', 'sk-rpanel-on');
+    if (focus) { var i = form.querySelector('input[type=text]'); if (i) setTimeout(function () { try { i.focus(); i.select(); } catch (e) {} }, 60); }
+  }
+  function setRegion(g, k, v) {
+    pushUndo('region:' + g.id + ':' + k); g[k] = v;
+    if (k === 'color') restyleRegion(g);
+    changed();
+  }
+  function editRegionNode(g) {
+    var n = el('form', 'sk-pop sk-pop-edit sk-rform'), f = el('div', 'sk-rfields');
+    n.appendChild(f);
+    n.onsubmit = function (e) { e.preventDefault(); closePopup(); };
+    var l1 = el('label', 'sk-lab', 'Nom'), inp = el('input'); inp.type = 'text'; inp.maxLength = 80; inp.value = g.name; inp.placeholder = 'Nom du territoire';
+    inp.addEventListener('input', function () { pushUndo('region:' + g.id + ':name'); g.name = inp.value; placeLabel(g, false); changed(); });
+    l1.appendChild(inp); f.appendChild(l1);
+    f.appendChild(el('div', 'sk-lab', 'Couleur'));
+    var pal = el('div', 'sk-pal'); f.appendChild(pal);
+    function drawPal() {
+      pal.innerHTML = '';
+      PALETTE.forEach(function (c) {
+        var b = btn('', 'sk-col' + (g.color === c ? ' on' : ''), c); b.style.background = c; b.setAttribute('aria-label', 'Couleur ' + c);
+        b.onclick = function () { setRegion(g, 'color', c); drawPal(); };
+        pal.appendChild(b);
+      });
+      var cu = el('input', 'sk-colin'); cu.type = 'color'; cu.value = safeColor(g.color); cu.title = 'Autre couleur…';
+      cu.addEventListener('input', function () { setRegion(g, 'color', safeColor(cu.value)); });
+      cu.addEventListener('change', drawPal);
+      pal.appendChild(cu);
+    }
+    drawPal();
+    var l3 = el('label', 'sk-lab', 'Note'), ta = el('textarea'); ta.rows = 2; ta.maxLength = 400; ta.value = g.note; ta.placeholder = 'Facultatif';
+    ta.addEventListener('input', function () { pushUndo('region:' + g.id + ':note'); g.note = ta.value; changed(); });
+    l3.appendChild(ta); f.appendChild(l3);
+    var fl = el('label', 'sk-follow'), fc = el('input'); fc.type = 'checkbox'; fc.checked = S.follow;
+    fc.onchange = function () { S.follow = fc.checked; };
+    fl.title = 'Un coin doré est commun avec un territoire voisin. Coché : le voisin suit quand tu déplaces ce coin (la frontière reste nette). Décoché : le coin bouge seul.';
+    fl.appendChild(fc); fl.appendChild(document.createTextNode('Les coins communs suivent')); f.appendChild(fl);
+    var row = el('div', 'sk-pop-btns'), del = btn('Supprimer', 'sk-btn sk-danger'), ok = btn('OK', 'sk-btn on'); ok.type = 'submit';
+    del.onclick = function () {
+      if (!del.dataset.armed) { del.dataset.armed = '1'; del.textContent = 'Confirmer ?'; setTimeout(function () { if (del.isConnected) { delete del.dataset.armed; del.textContent = 'Supprimer'; } }, 4000); return; }
+      deleteRegion(g.id);
+    };
+    row.appendChild(del); row.appendChild(ok); n.appendChild(row);
+    return n;
+  }
+  function deleteRegion(id) {
+    pushUndo();
+    S.C.regions = S.C.regions.filter(function (q) { return q.id !== id; });
+    closePopup(); renderRegions(); renderFilter(); changed();
+  }
+
+  // ---------- Territoires : accrochage (frontières communes) ----------
+  // Où tombe un clic (cp = point de la carte en pixels) : sur un coin d'un autre territoire (10 px), sinon sur un de ses côtés (8 px), sinon tel quel.
+  // « off » : pas d'accrochage (touche Maj). « skip » : territoires à ignorer (celui qu'on déforme et ses voisins qui le suivent). « at » : position exacte (si on la connaît).
+  // Le calcul se fait en unités de la carte (la carte est un repère plat : 1 unité = 2^zoom pixels), pas en pixels arrondis : un coin posé sur un côté est exactement sur ce côté.
+  function snapRegionAt(cp, off, skip, at) {
+    var M = S.map, ll = at || M.containerPointToLatLng(cp), res = { ll: ll, kind: '' };
+    if (off) return res;
+    var sc = M.options.crs.scale(M.getZoom()), qa = ll.lat, qb = ll.lng, pad = (Math.max(SNAP_VTX, SNAP_EDGE) + 2) / sc;
+    var bestV = Math.pow((SNAP_VTX + 0.001) / sc, 2), bestE = Math.pow((SNAP_EDGE + 0.001) / sc, 2), ev = null;
+    S.C.regions.forEach(function (h) {
+      var o = S.gl[h.id]; if (!o || (skip && skip[h.id])) return;
+      var bb = o.poly.getBounds();
+      if (qa < bb.getSouth() - pad || qa > bb.getNorth() + pad || qb < bb.getWest() - pad || qb > bb.getEast() + pad) return;   // trop loin de ce territoire
+      for (var n = h.pts.length, i = 0, j = n - 1; i < n; j = i++) {
+        var pa = h.pts[i], pj = h.pts[j], da = pa[0] - qa, db = pa[1] - qb, d2 = da * da + db * db;
+        if (d2 < bestV) { bestV = d2; res = { ll: S.L.latLng(pa[0], pa[1]), kind: 'vtx' }; }
+        var ea = pa[0] - pj[0], eb = pa[1] - pj[1], l2 = ea * ea + eb * eb;   // le côté [j, i] (le dernier referme le territoire)
+        if (l2 > 1e-12) {
+          var t = ((qa - pj[0]) * ea + (qb - pj[1]) * eb) / l2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+          var xa = pj[0] + t * ea, xb = pj[1] + t * eb, fa = qa - xa, fb = qb - xb, e2 = fa * fa + fb * fb;
+          if (e2 < bestE) { bestE = e2; ev = { ll: S.L.latLng(xa, xb), kind: 'edge' }; }
+        }
+      }
+    });
+    return res.kind ? res : (ev || res);
+  }
+  // Un coin posé sur le côté d'un voisin devient aussi un coin de ce voisin (la forme du voisin ne change pas) : la frontière est alors vraiment commune.
+  function insertVertexInto(h, pos) {
+    var n = h.pts.length, best = -1, bd = Infinity, i, a, b;
+    for (i = 0; i < n; i++) { a = h.pts[i]; if (Math.abs(a[0] - pos[0]) < SAME && Math.abs(a[1] - pos[1]) < SAME) return false; }
+    for (i = 0; i < n; i++) {
+      a = h.pts[i]; b = h.pts[(i + 1) % n];
+      var dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy, t = l2 ? ((pos[0] - a[0]) * dx + (pos[1] - a[1]) * dy) / l2 : 0;
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      var ex = pos[0] - (a[0] + t * dx), ey = pos[1] - (a[1] + t * dy), d = ex * ex + ey * ey;
+      if (d < bd) { bd = d; best = i; }
+    }
+    if (best < 0 || bd > SAME * SAME) return false;
+    h.pts.splice(best + 1, 0, [pos[0], pos[1]]);
+    return true;
+  }
+  function findLinks(g, i) {   // les coins des autres territoires qui sont exactement au même endroit que le coin i de g
+    var P = g.pts[i], out = [];
+    S.C.regions.forEach(function (h) {
+      if (h.id === g.id || !S.gl[h.id]) return;
+      for (var j = 0; j < h.pts.length; j++) if (Math.abs(h.pts[j][0] - P[0]) < SAME && Math.abs(h.pts[j][1] - P[1]) < SAME) out.push({ g: h, j: j });
+    });
+    return out;
+  }
+
+  // ---------- Territoires : poignées (déformer un territoire choisi) ----------
+  function gHandlesOn() { return S.editing && !S.tool && !!S.gsel; }
+  function buildGHandles() {
+    clearHandles();
+    var g = gHandlesOn() && regionById(S.gsel); if (!g) return;
+    var M = S.map, n = g.pts.length, big = n > 300, bb = big ? M.getBounds().pad(0.3) : null, cnt = 0, multi = S.C.regions.length > 1, shared = 0;
+    for (var i = 0; i < n && cnt < 700; i++) {
+      var p = g.pts[i];
+      if (!big || bb.contains(p)) { var sh = multi && findLinks(g, i).length > 0; if (sh) shared++; addGVtx(g, i, sh); cnt++; }
+      var q = g.pts[(i + 1) % n], mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+      if ((!big || bb.contains(mid)) && M.latLngToContainerPoint(p).distanceTo(M.latLngToContainerPoint(q)) >= 26) { addGMid(g, i, mid); cnt++; }
+    }
+    var fb = S.ui.rpanel && S.ui.rpanel.querySelector('.sk-follow'); if (fb) fb.style.display = shared ? '' : 'none';   // la case « coins communs » n'a de sens que si le territoire a un coin commun avec un voisin
+  }
+  function addGVtx(g, i, shared) {   // un coin doré est commun avec un voisin : il bouge avec lui
+    var m = S.L.marker(g.pts[i], { icon: vtxIcon(shared), draggable: true, keyboard: false, zIndexOffset: 2000, title: shared ? 'Coin commun avec un territoire voisin (il le suit quand tu le déplaces, sauf si tu décoches « Les coins communs suivent » dans la fiche) · double-clic : enlever ce coin' : 'Glisse pour déplacer ce coin · double-clic : enlever ce coin' });
+    m.on('dragstart', function () { S.hDrag = true; pushUndo(); S.gLinks = S.follow ? findLinks(g, i) : []; });
+    m.on('drag', function () {
+      var ll = m.getLatLng(); g.pts[i] = [ll.lat, ll.lng]; reshapeRegion(g);
+      (S.gLinks || []).forEach(function (k) { k.g.pts[k.j] = [ll.lat, ll.lng]; reshapeRegion(k.g); });
+    });
+    m.on('dragend', function () { dropGVertex(g, i, m); });
+    m.on('dblclick contextmenu', function () { removeGVertex(g, i); });
+    m.addTo(S.hlayer); noClickThrough(m);
+  }
+  function addGMid(g, i, at) {   // on commence à glisser : le coin est ajouté au territoire
+    var idx = i + 1, m = S.L.marker(at, { icon: midIcon(), draggable: true, keyboard: false, zIndexOffset: 1500, title: 'Glisse pour ajouter un coin' });
+    m.on('dragstart', function () { S.hDrag = true; S.gLinks = null; pushUndo(); var ll = m.getLatLng(); g.pts.splice(idx, 0, [ll.lat, ll.lng]); });
+    m.on('drag', function () { var ll = m.getLatLng(); g.pts[idx] = [ll.lat, ll.lng]; reshapeRegion(g); });
+    m.on('dragend', function () { dropGVertex(g, idx, m); });
+    m.addTo(S.hlayer); noClickThrough(m);
+  }
+  function dropGVertex(g, i, m) {   // le coin est lâché : accrochage à un coin ou à un côté d'un autre territoire
+    S.hDrag = false;
+    var links = S.gLinks || []; S.gLinks = null;
+    var skip = {}; skip[g.id] = 1; links.forEach(function (k) { skip[k.g.id] = 1; });
+    var s = snapRegionAt(null, false, skip, m.getLatLng());
+    var pos = [r4(clamp(s.ll.lat, -SM._geo.TOTAL_H, 0)), r4(clamp(s.ll.lng, 0, SM._geo.SKY_W))];
+    g.pts[i] = [pos[0], pos[1]]; links.forEach(function (k) { k.g.pts[k.j] = [pos[0], pos[1]]; });
+    if (s.kind === 'edge') S.C.regions.forEach(function (h) { if (!skip[h.id]) insertVertexInto(h, pos); });
+    reshapeRegion(g); placeLabel(g, true);
+    links.forEach(function (k) { reshapeRegion(k.g); placeLabel(k.g, true); });
+    S.C.regions.forEach(function (h) { if (!skip[h.id] && S.gl[h.id]) reshapeRegion(h); });   // un voisin a peut-être reçu un coin de plus
+    changed();
+    setTimeout(function () { if (S.gsel === g.id) buildGHandles(); }, 0);
+  }
+  function removeGVertex(g, i) {
+    if (g.pts.length <= 3) { flash('Un territoire a au moins 3 coins.'); return; }
+    pushUndo(); g.pts.splice(i, 1);
+    reshapeRegion(g); placeLabel(g, true); changed();
+    setTimeout(function () { if (S.gsel === g.id) buildGHandles(); }, 0);
+  }
+
+  // ---------- Territoires : tracé ----------
+  function gDrawEnsure() {
+    if (DG.fill) return;
+    var L = S.L, c = nextRegionColor(); DG.color = c;
+    DG.fill = L.polygon([], { pane: 'sk-gtop', color: c, weight: 2.5, opacity: 0.95, fillColor: c, fillOpacity: FILL_A, lineJoin: 'round', interactive: false, smoothFactor: 0 }).addTo(S.gdlayer);
+    DG.line = L.polyline([], { pane: 'sk-gtop', color: c, weight: 2.5, opacity: 0.95, lineJoin: 'round', lineCap: 'round', interactive: false, noClip: true }).addTo(S.gdlayer);
+    DG.rubber = L.polyline([], { pane: 'sk-gtop', color: c, weight: 2.5, opacity: 0.9, dashArray: '2 7', lineCap: 'round', interactive: false, noClip: true }).addTo(S.gdlayer);
+    DG.ring = L.circleMarker([0, 0], { pane: 'sk-gtop', radius: 10, color: '#fff', weight: 2.5, fillColor: '#f3d27a', fillOpacity: 0.35, interactive: false });
+    DG.dots = L.layerGroup().addTo(S.gdlayer);
+  }
+  function gDrawRefresh() {
+    gDrawEnsure();
+    var n = DG.pts.length;
+    DG.fill.setLatLngs(n >= 3 ? DG.pts : []); DG.line.setLatLngs(DG.pts); DG.dots.clearLayers();
+    DG.pts.forEach(function (p, i) {
+      var first = i === 0;
+      S.L.circleMarker(p, { pane: 'sk-gtop', radius: first ? 7 : 4.5, color: first ? '#8b6508' : '#1c1409', weight: first ? 2.5 : 1.5, fillColor: first || DG.sn[i] ? '#f3d27a' : '#fff', fillOpacity: 1, interactive: false }).addTo(DG.dots);
+    });
+    DG.rubber.setLatLngs(n ? [DG.pts[n - 1]] : []);
+  }
+  function gReset() {
+    if (DG.raf) cancelAnimationFrame(DG.raf);
+    DG.pts = []; DG.sn = []; DG.cur = null; DG.raf = 0;
+    if (S.gdlayer) S.gdlayer.clearLayers();
+    DG.fill = DG.line = DG.rubber = DG.ring = DG.dots = null;
+    updateDrawUI();
+  }
+  function gBack() { if (!DG.pts.length) return; DG.pts.pop(); DG.sn.pop(); gDrawRefresh(); updateDrawUI(); }
+  function gDrawLeave() { DG.cur = null; if (DG.rubber && DG.pts.length) DG.rubber.setLatLngs([DG.pts[DG.pts.length - 1]]); if (DG.ring && S.gdlayer.hasLayer(DG.ring)) S.gdlayer.removeLayer(DG.ring); }
+  function gDrawMove(e) {   // le fil élastique suit la souris, un anneau montre ce qui va accrocher le coin
+    if (!(S.editing && S.tool === TOOL_REGION)) return;
+    var oe = e.originalEvent;
+    DG.cur = { cp: e.containerPoint, off: !!(oe && oe.shiftKey) };
+    if (!DG.raf) DG.raf = requestAnimationFrame(gDrawPreview);
+  }
+  function nearFirst(cp) { return DG.pts.length >= 3 && cp.distanceTo(S.map.latLngToContainerPoint(DG.pts[0])) < JOIN_PX + 2; }
+  function gDrawPreview() {
+    DG.raf = 0;
+    if (!DG.cur || !(S.editing && S.tool === TOOL_REGION)) return;
+    gDrawEnsure();
+    var n = DG.pts.length, close = nearFirst(DG.cur.cp), s = close ? { ll: S.L.latLng(DG.pts[0][0], DG.pts[0][1]), kind: 'close' } : snapRegionAt(DG.cur.cp, DG.cur.off, null);
+    DG.rubber.setLatLngs(n ? (n >= 2 && !close ? [DG.pts[n - 1], s.ll, DG.pts[0]] : [DG.pts[n - 1], s.ll]) : []);
+    if (s.kind) { DG.ring.setLatLng(s.ll); if (!S.gdlayer.hasLayer(DG.ring)) DG.ring.addTo(S.gdlayer); }
+    else if (S.gdlayer.hasLayer(DG.ring)) S.gdlayer.removeLayer(DG.ring);
+  }
+  function gAddPoint(ll, kind) {
+    if (Date.now() < DG.lock) return;   // le 2e clic d'un double-clic qui vient de terminer le territoire ne doit pas en commencer un autre
+    var q = [r4(clamp(ll.lat, -SM._geo.TOTAL_H, 0)), r4(clamp(ll.lng, 0, SM._geo.SKY_W))], n = DG.pts.length, M = S.map, cp = M.latLngToContainerPoint(q);
+    if (n && cp.distanceTo(M.latLngToContainerPoint(DG.pts[0])) < JOIN_PX + 2) { if (n >= 3) { DG.lock = Date.now() + 450; gFinish(true); } return; }   // clic sur le premier coin : on referme
+    if (n >= 2 && cp.distanceTo(M.latLngToContainerPoint(DG.pts[n - 1])) < JOIN_PX) { if (n >= 3) { DG.lock = Date.now() + 450; gFinish(true); } return; }   // clic (ou double-clic) sur le dernier coin : on termine
+    if (n >= PTS_MAX) { gFinish(true); return; }
+    DG.pts.push(q); DG.sn.push(kind === 'vtx' || kind === 'edge' ? kind : '');
+    gDrawRefresh(); updateDrawUI();
+  }
+  function gDrawClick(e) { var oe = e.originalEvent, s = snapRegionAt(e.containerPoint, !!(oe && oe.shiftKey), null); gAddPoint(s.ll, s.kind); }
+  function gFinish(card) {
+    var n = DG.pts.length;
+    if (n < 3) { if (card && n) flash('Un territoire a besoin d’au moins 3 coins : continue à cliquer.'); else gReset(); return; }
+    if (S.C.regions.length >= REGION_MAX) { gReset(); flash('Il y a déjà ' + REGION_MAX + ' territoires (le maximum) : supprime-en un avant d’en tracer un autre.'); return; }
+    var pts = DG.pts.map(function (p) { return [p[0], p[1]]; }), sn = DG.sn.slice(), g = { id: uid('g'), name: '', color: nextRegionColor(), note: '', pts: pts };
+    var at = S.L.latLng(pts[n - 1][0], pts[n - 1][1]);
+    gReset(); pushUndo();
+    pts.forEach(function (p, i) { if (sn[i] === 'edge') S.C.regions.forEach(function (h) { insertVertexInto(h, p); }); });   // frontières communes : les voisins reçoivent le coin aussi
+    S.C.regions.push(g);
+    if (S.hidden[HID_REGIONS]) { delete S.hidden[HID_REGIONS]; saveHidden(); }
+    renderRegions(); renderFilter(); changed();
+    if (card) { setTool(''); openRegion(g.id, at, true); }   // le territoire est fini : on le nomme, on peut aussitôt déplacer ses coins
   }
 
   // ---------- Modifications (avec « Annuler ») ----------
@@ -1365,7 +1848,7 @@ body.sk-map-on #sk-strip { display: none; }
     var o = JSON.parse(s);
     S.C.types = o.types; S.C.pins = o.pins; S.C.routes = o.routes; S.C.regions = o.regions;
     S.undoKey = '';
-    if (S.tool && S.tool !== TOOL_ROUTE && typeOf(S.tool) === NOTYPE) S.tool = '';
+    if (S.tool && S.tool !== TOOL_ROUTE && S.tool !== TOOL_REGION && typeOf(S.tool) === NOTYPE) S.tool = '';
     closePopup(); renderAll(); renderTools(); renderFilter(); updateUndoBtn(); changed();
   }
   function placePin(ll) {
@@ -1418,6 +1901,7 @@ body.sk-map-on #sk-strip { display: none; }
   function changed() {
     SV.ver++; SV.dirty = true;
     if (!SV.fatal && !SV.conflict) { setStatus('pending'); schedule(700); }
+    tripChanged();   // l'itinéraire affiché (et la vérification du réseau) suivent les modifications
   }
   function setStatus(kind, msg) {
     SV.kind = kind; SV.msg = msg;
@@ -1469,18 +1953,27 @@ body.sk-map-on #sk-strip { display: none; }
   // ---------- Barre d'outils (administrateur) ----------
   function setTool(id) {
     if (S.tool === TOOL_ROUTE && id !== TOOL_ROUTE) { if (D.pts.length >= 2) finishDraw(false); else drawReset(); }   // on change d'outil en plein tracé : la route déjà posée est gardée
+    if (S.tool === TOOL_REGION && id !== TOOL_REGION) { if (DG.pts.length >= 3) gFinish(false); else gReset(); }   // idem pour un territoire (à partir de 3 coins)
     S.tool = id;
-    if (S.box) { S.box.classList.toggle('sk-placing', !!id); S.box.classList.toggle('sk-routing', id === TOOL_ROUTE); }
-    if (S.map) { if (id) S.map.doubleClickZoom.disable(); else S.map.doubleClickZoom.enable(); }
-    if (id && S.sel) closePopup();
+    if (S.box) { S.box.classList.toggle('sk-placing', !!id); S.box.classList.toggle('sk-routing', id === TOOL_ROUTE); S.box.classList.toggle('sk-zoning', id === TOOL_REGION); }
+    if (S.map) {
+      if (id) S.map.doubleClickZoom.disable();
+      else if (Date.now() < DG.lock) setTimeout(function () { if (!S.tool && S.map) S.map.doubleClickZoom.enable(); }, 500);   // le double-clic qui vient de fermer un territoire ne doit pas zoomer la carte
+      else S.map.doubleClickZoom.enable();
+    }
+    if (id && (S.sel || S.gsel)) closePopup();
     if (id === TOOL_ROUTE && S.hidden[HID_ROUTES]) { delete S.hidden[HID_ROUTES]; saveHidden(); renderRoutes(); renderFilter(); }   // on ne trace pas « dans le noir »
+    if (id === TOOL_REGION && S.hidden[HID_REGIONS]) { delete S.hidden[HID_REGIONS]; saveHidden(); renderRegions(); renderFilter(); }
     if (S.sel) buildHandles();
+    if (S.gsel) buildGHandles();
     renderTools(); updateDrawUI();
   }
   function hintText() {
     if (!S.tool && S.sel && S.editing) return 'Route choisie : glisse un point blanc pour la déformer, un petit point du milieu d’un tronçon pour en ajouter un. Double-clic sur un point : l’enlever. Le gros point doré du bout se colle aux épingles.';
-    if (!S.tool) return 'Choisis un type d’épingle (ou « Route »), puis clique sur la carte. Clique sur une épingle ou une route pour la modifier, glisse une épingle pour la déplacer.';
+    if (!S.tool && S.gsel && S.editing) return 'Territoire choisi : glisse un point blanc pour déplacer un coin, un petit point au milieu d’un côté pour en ajouter un. Un coin doré est commun avec un voisin et le suit (case « Les coins communs suivent » dans la fiche). Double-clic sur un coin : l’enlever.';
+    if (!S.tool) return 'Choisis un type d’épingle (ou « Route », « Territoire »), puis clique sur la carte. Clique sur une épingle, une route ou un territoire pour la modifier, glisse une épingle pour la déplacer.';
     if (S.tool === TOOL_ROUTE) return D.pts.length ? 'Clique pour ajouter un point. Pour finir : double-clic sur le dernier point, Entrée, ou « Finir la route ». Retour arrière : enlever un point. Échap : tout jeter.' : 'Route : clique sur la carte pour poser le premier point (clique sur une épingle pour t’y accrocher).  (Échap pour arrêter)';
+    if (S.tool === TOOL_REGION) return DG.pts.length ? 'Clique pour ajouter un coin. Pour finir : clique sur le premier coin, double-clic sur le dernier, Entrée, ou « Finir le territoire ». Retour arrière : enlever un coin. Échap : tout jeter.' : 'Territoire : clique sur la carte pour poser le premier coin. Les coins s’accrochent aux coins et aux côtés des territoires voisins (Maj : sans accrochage).  (Échap pour arrêter)';
     return 'Clique sur la carte pour déposer : « ' + (typeOf(S.tool).name || 'Sans nom') + ' ».  (Échap pour arrêter)';
   }
   function buildTools() {
@@ -1488,9 +1981,9 @@ body.sk-map-on #sk-strip { display: none; }
     var t = prot(el('div', 'sk-tools')); S.box.appendChild(t); S.ui.tools = t;
     S.ui.hint = el('div', 'sk-thint'); t.appendChild(S.ui.hint);
     var dr = el('div', 'sk-tdraw'); dr.style.display = 'none'; t.appendChild(dr); S.ui.draw = dr;   // boutons du tracé en cours (utiles au toucher, où il n'y a pas de clavier)
-    S.ui.drawOk = btn('✓ Finir la route', 'sk-btn on', 'Finir le tracé (Entrée)'); S.ui.drawOk.onclick = function () { finishDraw(true); };
-    var bk = btn('↶ Retirer un point', 'sk-btn', 'Enlever le dernier point (Retour arrière)'); bk.onclick = drawBack;
-    var cn = btn('✕ Abandonner', 'sk-btn sk-danger', 'Jeter cette route (Échap)'); cn.onclick = function () { drawReset(); };
+    S.ui.drawOk = btn('✓ Finir la route', 'sk-btn on', 'Finir le tracé (Entrée)'); S.ui.drawOk.onclick = function () { drawFinishAny(true); };
+    var bk = btn('↶ Retirer un point', 'sk-btn', 'Enlever le dernier point (Retour arrière)'); bk.onclick = drawBackAny;
+    var cn = btn('✕ Abandonner', 'sk-btn sk-danger', 'Jeter ce tracé (Échap)'); cn.onclick = function () { drawResetAny(); };
     S.ui.drawN = el('span', 'sk-tdn');
     dr.appendChild(S.ui.drawOk); dr.appendChild(bk); dr.appendChild(cn); dr.appendChild(S.ui.drawN);
     var row = el('div', 'sk-trow'); t.appendChild(row);
@@ -1498,6 +1991,7 @@ body.sk-map-on #sk-strip { display: none; }
     var acts = el('div', 'sk-tacts'); row.appendChild(acts);
     var bt = btn('Types…', 'sk-btn', 'Gérer les types d’épingles (noms, couleurs, dessins)'); bt.onclick = openTypes; acts.appendChild(bt);
     S.ui.undoBtn = btn('↶ Annuler', 'sk-btn', 'Annuler la dernière action (Ctrl+Z)'); S.ui.undoBtn.onclick = undo; acts.appendChild(S.ui.undoBtn);
+    tripToolsInit(t);   // la ligne de résultat de « Vérifier le réseau » (le bouton est dans la barre du haut, à côté de « Itinéraire »)
     S.ui.status = el('span', 'sk-status'); acts.appendChild(S.ui.status);
     var done = btn('Terminer', 'sk-btn on', 'Enregistrer et quitter la modification'); done.onclick = endEdit; acts.appendChild(done);
     renderTools(); updateUndoBtn(); setStatus(SV.kind, SV.msg);
@@ -1508,7 +2002,11 @@ body.sk-map-on #sk-strip { display: none; }
     var rb = btn('', 'sk-rtool' + (S.tool === TOOL_ROUTE ? ' on' : ''), 'Tracer une route : un clic par point, double-clic pour finir'), ri = el('span', 'sk-sw');
     ri.innerHTML = routeIcon(22); rb.appendChild(ri); rb.appendChild(el('span', 'sk-tname', 'Route'));
     rb.onclick = function () { setTool(S.tool === TOOL_ROUTE ? '' : TOOL_ROUTE); };
-    box.appendChild(rb); box.appendChild(el('span', 'sk-tsep'));
+    box.appendChild(rb);
+    var gb = btn('', 'sk-gtool' + (S.tool === TOOL_REGION ? ' on' : ''), 'Tracer un territoire : un clic par coin, on referme en cliquant sur le premier'), gi = el('span', 'sk-sw');
+    gi.innerHTML = regionIcon(22); gb.appendChild(gi); gb.appendChild(el('span', 'sk-tname', 'Territoire'));
+    gb.onclick = function () { setTool(S.tool === TOOL_REGION ? '' : TOOL_REGION); };
+    box.appendChild(gb); box.appendChild(el('span', 'sk-tsep'));
     S.C.types.forEach(function (t) {
       var b = btn('', 'sk-tool' + (S.tool === t.id ? ' on' : ''), 'Déposer une épingle « ' + (t.name || 'Sans nom') + ' »');
       b.appendChild(swatch(t)); b.appendChild(el('span', 'sk-tname', t.name || 'Sans nom'));
@@ -1592,16 +2090,17 @@ body.sk-map-on #sk-strip { display: none; }
     seedTypes();
     S.editing = true; S.undo = []; S.undoKey = '';
     S.box.classList.add('sk-editing');
-    fitAttr(); closePopup(); buildTools(); setTool(''); setDraggable(true); renderRoutes(); renderFilter(); updateEditUI();
+    fitAttr(); closePopup(); buildTools(); setTool(''); setDraggable(true); renderRoutes(); renderRegions(); renderFilter(); updateEditUI();
   }
   function endEdit() {
     if (S.tool === TOOL_ROUTE) { if (D.pts.length >= 2) finishDraw(false); else drawReset(); }   // un tracé en cours est gardé (à partir de 2 points)
+    if (S.tool === TOOL_REGION) { if (DG.pts.length >= 3) gFinish(false); else gReset(); }       // un territoire en cours aussi (à partir de 3 coins)
     flushNow().then(function (ok) {
       if (!ok) return;
-      S.editing = false; setTool(''); closePopup(); closeTypes();
+      S.editing = false; setTool(''); closePopup(); closeTypes(); tripNetOff(); tripNetBtn(false);
       S.box.classList.remove('sk-editing');
-      if (S.ui.tools) { S.ui.tools.remove(); S.ui.tools = null; S.ui.types = null; S.ui.status = null; S.ui.undoBtn = null; S.ui.draw = null; S.ui.hint = null; }
-      setDraggable(false); renderRoutes(); renderFilter(); updateEditUI();
+      if (S.ui.tools) { S.ui.tools.remove(); S.ui.tools = null; S.ui.types = null; S.ui.status = null; S.ui.undoBtn = null; S.ui.draw = null; S.ui.hint = null; S.ui.net = null; }
+      setDraggable(false); renderRoutes(); renderRegions(); renderFilter(); updateEditUI();
     });
   }
   function toggleEdit() { if (S.editing) endEdit(); else startEdit(); }
@@ -1609,7 +2108,7 @@ body.sk-map-on #sk-strip { display: none; }
     if (!S.canEdit) return;
     var bar = S.box.parentNode && S.box.parentNode.querySelector('.sk-bar');
     if (bar) {
-      var b = btn('✎ Modifier la carte', 'sk-btn sk-editbtn', 'Ajouter, déplacer ou modifier des épingles'); b.onclick = toggleEdit; bar.appendChild(b); S.ui.editBtn = b;
+      var b = btn('✎ Modifier la carte', 'sk-btn sk-editbtn', 'Ajouter, déplacer ou modifier des épingles, des routes et des territoires'); b.onclick = toggleEdit; bar.appendChild(b); S.ui.editBtn = b;
       var pn = el('span', 'sk-pubnote', 'Les lecteurs ne verront ces changements qu’après « Mettre à jour » (Administration → Éditions).'); pn.style.display = 'none'; bar.appendChild(pn); S.ui.pubnote = pn;
     }
     var Ctl = S.L.Control.extend({
@@ -1652,10 +2151,764 @@ body.sk-map-on #sk-strip { display: none; }
   function init() {
     banner('');
     S.C = normCarte(null); S.loaded = false;
-    loadCarte().then(function () { renderAll(); renderFilter(); updateEditUI(); }).catch(function (e) {
+    loadCarte().then(function () { renderAll(); renderFilter(); updateEditUI(); tripChanged(); }).catch(function (e) {
       S.C = normCarte(null); S.loaded = false; updateEditUI();
       banner('Les épingles n’ont pas pu être chargées (' + esc(String(e && e.message || e).replace(/^Error: /, '')) + ').', init);
     });
+  }
+
+  // ===================================================================================================
+  // ÉTAPE 3 — ITINÉRAIRES (ce bloc est inséré dans le module des épingles : il en partage les outils)
+  //  · Calculateur ouvert à tous : départ, arrivée, étapes ; chemin le plus court sur le réseau de routes ; « À pied » / « À cheval ».
+  //  · Deux routes ne sont reliées que si elles PARTAGENT vraiment un point (même sommet) ou le même lieu (épingle). JAMAIS par simple proximité.
+  //  · Un lieu hors réseau (fort, troupeau…) : on suit les routes jusqu'au point du réseau le plus proche, puis un petit trait droit pointillé
+  //    (compté dans le temps, à la même vitesse). Ce trait n'existe que pendant l'itinéraire.
+  //  · « Mes itinéraires » : personnels, gardés dans ce navigateur. « Vérifier le réseau » : administrateur, en mode modification.
+  // ===================================================================================================
+  var TRIP_KEY = 'marche_de_bo_trips', TRIPMODE_KEY = 'marche_de_bo_trip_mode';
+  var TRIP_SPEED = { foot: 10, horse: 15 };   // unités de la carte par minute de jeu : RÉGLAGE PROVISOIRE (une seule ligne à changer pour calibrer)
+  var TRIP_MODES = [{ k: 'foot', n: 'À pied', w: 'à pied' }, { k: 'horse', n: 'À cheval', w: 'à cheval' }];
+  var TRIP_MAXSTOPS = 8, TRIP_MAXSAVED = 60, TRIP_NAMEMAX = 60;
+  var TOUCH = 3e-4;                           // deux sommets à moins de TOUCH unités (moins d'un demi-pixel au zoom maximal) sont le même point
+  var TR = { open: false, min: false, ok: false, lim: null, stops: ['', ''], mode: 'foot', res: null, warn: '', manual: '', net: null, panel: null, rows: null, modes: null, resBox: null, savedBox: null, sum: null, minBtn: null,
+             lg: null, bg: null, timer: 0, saved: null, noStore: false, listOpen: false, saving: false, renaming: '', armed: '', ctl: null, barBtn: null,
+             chk: { on: false, idx: 0, pieces: [], lay: null, timer: 0 } };
+
+  // ---------- Itinéraires : le réseau de routes ----------
+  // Sommets = points de passage des routes. Deux sommets à moins de TOUCH l'un de l'autre n'en font qu'un. Un bout de route accroché à une épingle
+  // ne fait qu'un avec cette épingle. Les tronçons sont les segments entre deux sommets consécutifs d'une route (longueur = distance en unités de carte).
+  function tripNet() {
+    if (TR.net && TR.net.C === S.C && TR.net.ver === SV.ver) return TR.net;
+    var N = { C: S.C, ver: SV.ver, lat: [], lng: [], adj: [], eu: [], ev: [], ew: [], er: [], ecomp: [], comp: [], nc: 0, clen: [], cnodes: [], croutes: [], routeComp: {}, pinNode: {}, nodePins: {}, main: -1, hasEdges: false, cell: new Map() };
+    var K = 2000003;
+    function nodeAt(la, ln, make) {
+      var cx = Math.floor(la / 1e-3), cy = Math.floor(ln / 1e-3), best = -1, bd = TOUCH + 1e-12;
+      for (var i = -1; i <= 1; i++) for (var j = -1; j <= 1; j++) {
+        var l = N.cell.get((cx + i) * K + cy + j); if (!l) continue;
+        for (var k = 0; k < l.length; k++) { var n = l[k], dx = N.lat[n] - la, dy = N.lng[n] - ln, d = Math.sqrt(dx * dx + dy * dy); if (d < bd) { bd = d; best = n; } }
+      }
+      if (best >= 0 || !make) return best;
+      best = N.lat.length; N.lat.push(la); N.lng.push(ln); N.adj.push([]);
+      var key = cx * K + cy, l2 = N.cell.get(key); if (l2) l2.push(best); else N.cell.set(key, [best]);
+      return best;
+    }
+    function edge(u, v, rid) {
+      var dx = N.lat[u] - N.lat[v], dy = N.lng[u] - N.lng[v], e = N.eu.length;
+      N.eu.push(u); N.ev.push(v); N.ew.push(Math.sqrt(dx * dx + dy * dy)); N.er.push(rid);
+      N.adj[u].push(e); N.adj[v].push(e);
+    }
+    S.C.routes.forEach(function (r) {
+      var prev = -1;
+      for (var i = 0; i < r.pts.length; i++) {
+        var n = nodeAt(r.pts[i][0], r.pts[i][1], true);
+        if (prev >= 0 && prev !== n) edge(prev, n, r.id);
+        prev = n;
+      }
+    });
+    S.C.routes.forEach(function (r) {   // le bout d'une route accroché à une épingle est le même point que l'épingle (ils se superposent déjà, on s'en assure)
+      [[r.a, 0], [r.b, r.pts.length - 1]].forEach(function (x) {
+        var p = x[0] && pinById(x[0]); if (!p) return;
+        var en = nodeAt(r.pts[x[1]][0], r.pts[x[1]][1], false), pn = nodeAt(p.lat, p.lng, true);
+        if (en >= 0 && pn >= 0 && en !== pn) edge(en, pn, '');
+      });
+    });
+    S.C.pins.forEach(function (p) {
+      var n = nodeAt(p.lat, p.lng, false);
+      if (n >= 0) { N.pinNode[p.id] = n; (N.nodePins[n] || (N.nodePins[n] = [])).push(p.id); }
+    });
+    // morceaux de réseau (composantes connexes)
+    var nN = N.lat.length, comp = N.comp, c = 0, i, q;
+    for (i = 0; i < nN; i++) comp.push(-1);
+    for (i = 0; i < nN; i++) {
+      if (comp[i] >= 0) continue;
+      comp[i] = c; q = [i];
+      while (q.length) {
+        var u = q.pop(), a = N.adj[u];
+        for (var k = 0; k < a.length; k++) { var e = a[k], w = N.eu[e] === u ? N.ev[e] : N.eu[e]; if (comp[w] < 0) { comp[w] = c; q.push(w); } }
+      }
+      c++;
+    }
+    N.nc = c;
+    for (i = 0; i < c; i++) { N.clen.push(0); N.cnodes.push(0); N.croutes.push([]); }
+    for (i = 0; i < nN; i++) N.cnodes[comp[i]]++;
+    for (i = 0; i < N.eu.length; i++) { var cc = comp[N.eu[i]]; N.ecomp.push(cc); if (N.er[i]) N.clen[cc] += N.ew[i]; }
+    S.C.routes.forEach(function (r) { var n = nodeAt(r.pts[0][0], r.pts[0][1], false); if (n >= 0) { N.routeComp[r.id] = comp[n]; N.croutes[comp[n]].push(r.id); } });
+    for (i = 0; i < c; i++) {   // le « réseau principal » : le morceau qui compte le plus de route
+      if (!N.croutes[i].length) continue;
+      if (N.main < 0 || N.clen[i] > N.clen[N.main] + 1e-9 || (Math.abs(N.clen[i] - N.clen[N.main]) <= 1e-9 && N.cnodes[i] > N.cnodes[N.main])) N.main = i;
+    }
+    N.hasEdges = N.er.some(function (r) { return !!r; });
+    TR.net = N;
+    return N;
+  }
+  // Le point du réseau le plus proche d'un lieu (n'importe où sur un tronçon, pas seulement un sommet). comp ≥ 0 : seulement dans ce morceau.
+  function tripNearest(N, la, ln, comp) {
+    var best = null, bd = Infinity, E = N.eu.length;
+    for (var e = 0; e < E; e++) {
+      if (!N.er[e] || (comp >= 0 && N.ecomp[e] !== comp)) continue;
+      var u = N.eu[e], v = N.ev[e], ax = N.lat[u], ay = N.lng[u], dx = N.lat[v] - ax, dy = N.lng[v] - ay, L2 = dx * dx + dy * dy;
+      var t = L2 > 0 ? ((la - ax) * dx + (ln - ay) * dy) / L2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      var px = ax + t * dx, py = ay + t * dy, ex = la - px, ey = ln - py, d2 = ex * ex + ey * ey;
+      if (d2 < bd) { bd = d2; best = { e: e, lat: px, lng: py, d: 0 }; }
+    }
+    if (best) best.d = Math.sqrt(bd);
+    return best;
+  }
+  function tripNearestEach(N, la, ln) {   // idem, mais le meilleur point de CHAQUE morceau de réseau
+    var out = [], bd = [], E = N.eu.length, c;
+    for (c = 0; c < N.nc; c++) { out.push(null); bd.push(Infinity); }
+    for (var e = 0; e < E; e++) {
+      if (!N.er[e]) continue;
+      var u = N.eu[e], v = N.ev[e], ax = N.lat[u], ay = N.lng[u], dx = N.lat[v] - ax, dy = N.lng[v] - ay, L2 = dx * dx + dy * dy;
+      var t = L2 > 0 ? ((la - ax) * dx + (ln - ay) * dy) / L2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      var px = ax + t * dx, py = ay + t * dy, ex = la - px, ey = ln - py, d2 = ex * ex + ey * ey, cc = N.ecomp[e];
+      if (d2 < bd[cc]) { bd[cc] = d2; out[cc] = { e: e, lat: px, lng: py, d: 0 }; }
+    }
+    for (c = 0; c < N.nc; c++) if (out[c]) out[c].d = Math.sqrt(bd[c]);
+    return out;
+  }
+  // Un point trouvé sur un tronçon devient un « ancrage » : le sommet tout proche, ou un point à l'intérieur du tronçon.
+  function tripAttach(N, q) {
+    var u = N.eu[q.e], v = N.ev[q.e];
+    if (Math.hypot(q.lat - N.lat[u], q.lng - N.lng[u]) < TOUCH) return { node: u, lat: N.lat[u], lng: N.lng[u] };
+    if (Math.hypot(q.lat - N.lat[v], q.lng - N.lng[v]) < TOUCH) return { node: v, lat: N.lat[v], lng: N.lng[v] };
+    return { e: q.e, lat: q.lat, lng: q.lng };
+  }
+  // Plus court chemin (Dijkstra) entre deux ancrages. Un ancrage « à l'intérieur d'un tronçon » devient un sommet provisoire relié aux deux bouts du tronçon.
+  function tripPlan(N, A, B) {
+    var nb = N.lat.length, V = { lat: [], lng: [], adj: [], extra: new Map(), onEdge: {} };
+    function link(a, b, w) {
+      [[a, b], [b, a]].forEach(function (p) {
+        if (p[0] >= nb) V.adj[p[0] - nb].push([p[1], w]);
+        else { var x = V.extra.get(p[0]); if (x) x.push([p[1], w]); else V.extra.set(p[0], [[p[1], w]]); }
+      });
+    }
+    function idOf(att) {
+      if (att.node != null) return att.node;
+      var n = nb + V.lat.length, u = N.eu[att.e], v = N.ev[att.e], same = V.onEdge[att.e] || (V.onEdge[att.e] = []);
+      V.lat.push(att.lat); V.lng.push(att.lng); V.adj.push([]);
+      link(n, u, Math.hypot(att.lat - N.lat[u], att.lng - N.lng[u])); link(n, v, Math.hypot(att.lat - N.lat[v], att.lng - N.lng[v]));
+      same.forEach(function (m) { link(n, m, Math.hypot(att.lat - V.lat[m - nb], att.lng - V.lng[m - nb])); });
+      same.push(n);
+      return n;
+    }
+    var src = idOf(A), dst = idOf(B), total = nb + V.lat.length;
+    function pos(n) { return n < nb ? [N.lat[n], N.lng[n]] : [V.lat[n - nb], V.lng[n - nb]]; }
+    if (src === dst) return { len: 0, pts: [pos(src)], nodes: src < nb ? [src] : [] };
+    var dist = new Array(total), prev = new Array(total), done = new Array(total), i;
+    for (i = 0; i < total; i++) { dist[i] = Infinity; prev[i] = -1; done[i] = false; }
+    var hn = [], hd = [];
+    function push(n, d) { var k = hn.length; hn.push(n); hd.push(d); while (k > 0) { var p = (k - 1) >> 1; if (hd[p] <= d) break; hn[k] = hn[p]; hd[k] = hd[p]; k = p; } hn[k] = n; hd[k] = d; }
+    function pop() {
+      var n0 = hn[0], ln = hn.pop(), ld = hd.pop(), len = hn.length;
+      if (len) { var k = 0; for (;;) { var c = 2 * k + 1; if (c >= len) break; if (c + 1 < len && hd[c + 1] < hd[c]) c++; if (hd[c] >= ld) break; hn[k] = hn[c]; hd[k] = hd[c]; k = c; } hn[k] = ln; hd[k] = ld; }
+      return n0;
+    }
+    function relax(m, nd, from) { if (nd < dist[m]) { dist[m] = nd; prev[m] = from; push(m, nd); } }
+    dist[src] = 0; push(src, 0);
+    while (hn.length) {
+      var n = pop();
+      if (done[n]) continue;
+      done[n] = true;
+      if (n === dst) break;
+      if (n < nb) {
+        var a = N.adj[n];
+        for (i = 0; i < a.length; i++) { var e = a[i]; relax(N.eu[e] === n ? N.ev[e] : N.eu[e], dist[n] + N.ew[e], n); }
+        var ex = V.extra.get(n); if (ex) for (i = 0; i < ex.length; i++) relax(ex[i][0], dist[n] + ex[i][1], n);
+      } else {
+        var vx = V.adj[n - nb]; for (i = 0; i < vx.length; i++) relax(vx[i][0], dist[n] + vx[i][1], n);
+      }
+    }
+    if (!isFinite(dist[dst])) return null;
+    var path = [], c2 = dst;
+    while (c2 >= 0) { path.push(c2); c2 = prev[c2]; }
+    path.reverse();
+    return { len: dist[dst], pts: path.map(pos), nodes: path.filter(function (n) { return n < nb; }) };
+  }
+  // Un trajet entre deux lieux. X, Y : { id, name, lat, lng, node (≥ 0 si le lieu est sur le réseau, sinon -1) }.
+  //  · tous les deux sur le réseau : les routes seulement (s'ils sont dans deux morceaux séparés : aucun chemin) ;
+  //  · un lieu hors réseau : les routes jusqu'au point du réseau le plus proche de lui (dans le morceau qui mène à l'autre bout), puis un trait droit ;
+  //  · les deux hors réseau : un trait droit à chaque bout.
+  function tripLeg(N, X, Y) {
+    var out = { ok: false, len: 0, pts: [], nodes: [], birdA: null, birdB: null, fail: '' };
+    if (X.id === Y.id) { out.ok = true; out.same = true; return out; }
+    if (!N.hasEdges) { out.fail = 'none'; return out; }
+    var cx = X.node >= 0 ? N.comp[X.node] : -1, cy = Y.node >= 0 ? N.comp[Y.node] : -1, aX, aY, bX = 0, bY = 0, pl = null;
+    if (X.node >= 0 && Y.node >= 0) {
+      if (cx !== cy) { out.fail = 'split'; return out; }
+      aX = { node: X.node, lat: X.lat, lng: X.lng }; aY = { node: Y.node, lat: Y.lat, lng: Y.lng };
+      pl = tripPlan(N, aX, aY);
+    } else if (X.node >= 0) {
+      var qy = tripNearest(N, Y.lat, Y.lng, cx); if (!qy) { out.fail = 'split'; return out; }
+      aX = { node: X.node, lat: X.lat, lng: X.lng }; aY = tripAttach(N, qy); bY = qy.d;
+      pl = tripPlan(N, aX, aY);
+    } else if (Y.node >= 0) {
+      var qx = tripNearest(N, X.lat, X.lng, cy); if (!qx) { out.fail = 'split'; return out; }
+      aX = tripAttach(N, qx); aY = { node: Y.node, lat: Y.lat, lng: Y.lng }; bX = qx.d;
+      pl = tripPlan(N, aX, aY);
+    } else {
+      var ex = tripNearestEach(N, X.lat, X.lng), ey = tripNearestEach(N, Y.lat, Y.lng), cands = [], c, best = null;
+      for (c = 0; c < N.nc; c++) if (ex[c] && ey[c]) cands.push({ c: c, lb: ex[c].d + ey[c].d + Math.hypot(ex[c].lat - ey[c].lat, ex[c].lng - ey[c].lng) });
+      cands.sort(function (p, q) { return p.lb - q.lb; });
+      for (var i = 0; i < cands.length && i < 12; i++) {
+        if (best && cands[i].lb >= best.tot) break;
+        var cc = cands[i].c, ax = tripAttach(N, ex[cc]), ay = tripAttach(N, ey[cc]), p2 = tripPlan(N, ax, ay);
+        if (p2) { var tot = ex[cc].d + p2.len + ey[cc].d; if (!best || tot < best.tot) best = { tot: tot, aX: ax, aY: ay, pl: p2, bX: ex[cc].d, bY: ey[cc].d }; }
+      }
+      if (!best) { out.fail = 'split'; return out; }
+      aX = best.aX; aY = best.aY; bX = best.bX; bY = best.bY; pl = best.pl;
+    }
+    if (!pl) { out.fail = 'split'; return out; }
+    out.ok = true; out.pts = pl.pts; out.nodes = pl.nodes; out.len = bX + pl.len + bY;
+    if (X.node < 0) out.birdA = [[X.lat, X.lng], [aX.lat, aX.lng]];
+    if (Y.node < 0) out.birdB = [[aY.lat, aY.lng], [Y.lat, Y.lng]];
+    return out;
+  }
+  function tripVia(N, nodes, a, b) {   // les lieux par lesquels le chemin passe (dans l'ordre), sans le départ ni l'arrivée du tronçon
+    var out = [];
+    nodes.forEach(function (n) { (N.nodePins[n] || []).forEach(function (pid) { if (pid !== a && pid !== b && out.indexOf(pid) < 0) out.push(pid); }); });
+    return out;
+  }
+  function pinLabel(p) { return (p && p.name) || '(sans nom)'; }
+  // L'itinéraire complet. stopIds : identifiants d'épingles (les vides sont ignorés). La durée se calcule à part (elle ne dépend que de la longueur et du mode).
+  function tripCompute(stopIds) {
+    var N = tripNet(), ids = stopIds.filter(Boolean), r = { ok: false, err: '', need: false, ids: ids, legs: [], len: 0, names: [], stops: [] };
+    if (ids.length < 2) { r.need = true; return r; }
+    var infos = ids.map(function (id) { var p = pinById(id); return p ? { id: id, name: pinLabel(p), lat: p.lat, lng: p.lng, node: N.pinNode[id] != null ? N.pinNode[id] : -1 } : null; });
+    if (infos.some(function (x) { return !x; })) { r.err = 'Un des lieux de cet itinéraire n’existe plus.'; return r; }
+    r.stops = infos;
+    if (infos.every(function (x) { return x.id === infos[0].id; })) { r.err = 'Le départ et l’arrivée sont le même lieu.'; return r; }
+    if (!N.hasEdges) { r.err = 'Aucune route n’est tracée sur la carte pour l’instant.'; return r; }
+    r.names = [infos[0].name];
+    for (var i = 0; i + 1 < infos.length; i++) {
+      var X = infos[i], Y = infos[i + 1], leg = tripLeg(N, X, Y);
+      if (!leg.ok) { r.err = 'Aucun chemin trouvé entre « ' + X.name + ' » et « ' + Y.name + ' ».'; return r; }
+      leg.from = X; leg.to = Y; leg.via = tripVia(N, leg.nodes, X.id, Y.id);
+      r.legs.push(leg); r.len += leg.len;
+      leg.via.forEach(function (pid) { r.names.push(pinLabel(pinById(pid))); });
+      if (!leg.same) r.names.push(Y.name);
+    }
+    r.ok = true;
+    return r;
+  }
+  function tripMinutes(len, mode) { return len / (TRIP_SPEED[mode] || TRIP_SPEED.foot); }
+  function tripFmt(min) {   // « 12 min », « 1 h 05 min », « moins d’une minute »
+    if (!isFinite(min)) return '';
+    if (min < 0.5) return 'moins d’une minute';
+    var m = Math.round(min);
+    if (m < 60) return '≈ ' + m + ' min';
+    var h = Math.floor(m / 60), r = m % 60;
+    return '≈ ' + h + ' h' + (r ? ' ' + (r < 10 ? '0' : '') + r + ' min' : '');
+  }
+  function tripModeOf(k) { for (var i = 0; i < TRIP_MODES.length; i++) { if (TRIP_MODES[i].k === k) return TRIP_MODES[i]; } return TRIP_MODES[0]; }
+  function tripMsg(mode) { return 'Temps estimé à vitesse optimale, ' + tripModeOf(mode).w; }
+  function tripText(res, mode) {   // « Riveblanche → Fort X → Solitude » + le temps
+    return res.names.join(' → ') + '\n' + tripMsg(mode) + ' : ' + tripFmt(tripMinutes(res.len, mode));
+  }
+
+  // ---------- Itinéraires : réglages gardés dans ce navigateur ----------
+  function tripLoadMode() { var m = lsGet(TRIPMODE_KEY); TR.mode = m === 'horse' ? 'horse' : 'foot'; }
+  function tripReadStore() {
+    var a; try { a = JSON.parse(lsGet(TRIP_KEY) || '[]'); } catch (e) { a = []; }
+    if (!Array.isArray(a)) return [];
+    var out = [], seen = {};
+    a.forEach(function (t) {
+      if (!t || typeof t.id !== 'string' || !t.id || seen[t.id] || !Array.isArray(t.stops)) return;
+      var stops = t.stops.filter(function (s) { return typeof s === 'string' && s; }).slice(0, TRIP_MAXSTOPS);
+      if (stops.length < 2) return;
+      seen[t.id] = 1;
+      out.push({ id: t.id.slice(0, 40), name: String(t.name == null ? '' : t.name).slice(0, TRIP_NAMEMAX), mode: t.mode === 'horse' ? 'horse' : 'foot', stops: stops, at: Number(t.at) || 0 });
+    });
+    return out.slice(0, TRIP_MAXSAVED);
+  }
+  function tripSavedList() { if (!TR.saved) TR.saved = tripReadStore(); return TR.saved; }
+  function tripWriteStore() {
+    try { localStorage.setItem(TRIP_KEY, JSON.stringify(TR.saved || [])); TR.noStore = false; return true; } catch (e) { TR.noStore = true; return false; }
+  }
+
+  // ---------- Itinéraires : dessin sur la carte ----------
+  function tripLetter(i) { return String.fromCharCode(65 + i); }
+  function tripBadgeIcon(i, n) {
+    var kind = i === 0 ? 'sk-tb-a' : i === n - 1 ? 'sk-tb-z' : 'sk-tb-m';
+    return S.L.divIcon({ className: 'sk-tbadgewrap', html: '<div class="sk-tbadge ' + kind + '">' + tripLetter(i) + '</div>', iconSize: [0, 0], iconAnchor: [0, 0] });
+  }
+  function tripClearMap() { if (TR.lg) TR.lg.clearLayers(); if (TR.bg) TR.bg.clearLayers(); }
+  // ---------- Itinéraires : les bords de la carte ----------
+  // La carte ne se laisse pas déplacer au-delà de ses bords (limites posées par la carte). Or le panneau d'itinéraire peut couvrir un bord : le sud sous la feuille
+  // du bas (téléphone), l'ouest sous le panneau de gauche. Un trajet qui touche ce bord resterait alors caché dessous. Tant que le panneau couvre la carte, on
+  // autorise donc à dépasser ce bord, d'autant que le panneau (en pixels d'écran) ; dès qu'il est fermé, les limites d'origine reviennent.
+  function tripScale(z) { try { var a = S.map.project([0, 0], z), b = S.map.project([0, 1], z); return Math.abs(b.x - a.x) || Math.pow(2, z); } catch (e) { return Math.pow(2, z); } }
+  function tripLimited(b) {
+    var lm = TR.lim;
+    if (!b || !lm || !(lm.s > 0 || lm.w > 0)) return b;
+    var sc = tripScale(lm.z != null ? lm.z : S.map.getZoom());
+    return S.L.latLngBounds([b.getSouth() - lm.s / sc, b.getWest() - lm.w / sc], [b.getNorth(), b.getEast()]);
+  }
+  function tripLimInstall() {
+    var m = S.map;
+    if (!m) { TR.lim = null; return; }
+    if (m.__skTripLim) { TR.lim = m.__skTripLim; return; }   // déjà en place sur cette carte
+    var orig = m.setMaxBounds, lim = m.__skTripLim = TR.lim = { base: m.options.maxBounds ? S.L.latLngBounds(m.options.maxBounds) : null, s: 0, w: 0, z: null };
+    m.setMaxBounds = function (b) { lim.base = b ? S.L.latLngBounds(b) : null; return orig.call(m, tripLimited(lim.base)); };   // la carte repose ses limites à chaque changement de taille : elles passent par ici
+  }
+  function tripOver(s, w, z) {   // s : marge au sud, w : marge à l'ouest (pixels d'écran) ; z : le zoom visé (sinon le zoom actuel)
+    var lm = TR.lim; if (!lm || !S.map) return;
+    s = Math.max(0, Math.round(s) || 0); w = Math.max(0, Math.round(w) || 0); z = z == null ? null : z;
+    if (lm.s === s && lm.w === w && lm.z === z) return;
+    lm.s = s; lm.w = w; lm.z = z;
+    if (lm.base) S.map.setMaxBounds(lm.base);
+  }
+  function tripCover() {   // ce que le panneau couvre de la carte : toute la largeur en bas (feuille du téléphone debout) ou la gauche (ordinateur, téléphone couché)
+    var pn = TR.open ? inBox('.sk-tripanel') : null, sz = S.map.getSize();
+    var sheet = !!pn && pn.l < sz.x * 0.2 && pn.r > sz.x * 0.8;
+    return { pn: pn, sheet: sheet, s: pn && sheet ? Math.max(0, sz.y - pn.t + 14) : 0, w: pn && !sheet ? Math.max(0, pn.r + 18) : 0 };
+  }
+  function tripSyncLimit() {   // met la marge à jour (zoom, taille d'écran, panneau réduit ou fermé), mais seulement si elle est déjà en service
+    var lm = TR.lim; if (!lm || !S.map || !(lm.s > 0 || lm.w > 0)) return;
+    var cv = tripCover(); tripOver(cv.s, cv.w, null);
+  }
+  function tripFit(pts) {
+    if (!pts.length || !S.map) return;
+    var cv = tripCover(), pn = cv.pn, sheet = cv.sheet, sz = S.map.getSize();
+    // marges : tête des épingles en haut (plus haut quand la feuille est repliée : le bouton « Filtrer » reste alors visible en haut à droite), noms des lieux à droite
+    var tl = [sheet ? 56 : (pn ? pn.r + 18 : 70), sheet ? (TR.min ? 80 : 46) : 66], br = [sheet ? 46 : 130, 44];
+    if (sheet) br[1] = Math.max(44, cv.s);
+    try {
+      var bd = S.L.latLngBounds(pts);
+      if (bd.getNorthEast().equals(bd.getSouthWest())) {   // un seul lieu : pas de zoom, on le ramène seulement dans la zone libre (hors panneau)
+        tripOver(cv.s, cv.w, null);
+        var c = bd.getCenter(), p = S.map.latLngToContainerPoint(c), x0 = tl[0], y0 = tl[1], x1 = sz.x - br[0], y1 = sz.y - br[1];
+        if (x1 > x0 && y1 > y0 && (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1)) S.map.panBy(p.subtract(S.L.point((x0 + x1) / 2, (y0 + y1) / 2)), { animate: true });
+        return;
+      }
+      tripOver(cv.s, cv.w, Math.min(7, S.map.getBoundsZoom(bd, false, S.L.point(tl[0] + br[0], tl[1] + br[1]))));   // les limites du zoom visé, avant de s'y rendre
+      S.map.fitBounds(bd, { paddingTopLeft: tl, paddingBottomRight: br, maxZoom: 7, animate: true });
+    } catch (e) {}
+  }
+  function tripDraw(fit) {
+    tripClearMap();
+    if (!S.map || !TR.open) return;
+    var L = S.L, all = [], res = TR.res, n = TR.stops.length;
+    if (res && res.ok) {
+      res.legs.forEach(function (lg) {
+        if (lg.pts.length >= 2) {
+          var o = { lineCap: 'round', lineJoin: 'round', interactive: false, noClip: true, smoothFactor: 0.5 };
+          L.polyline(lg.pts, L.extend({ pane: 'sk-tcase', color: '#ffffff', weight: 13, opacity: 0.55 }, o)).addTo(TR.lg);
+          L.polyline(lg.pts, L.extend({ pane: 'sk-tcase', color: '#1c1409', weight: 9, opacity: 0.85 }, o)).addTo(TR.lg);
+          L.polyline(lg.pts, L.extend({ pane: 'sk-tline', color: '#22d3ee', weight: 5, opacity: 1 }, o)).addTo(TR.lg);
+          lg.pts.forEach(function (q) { all.push(q); });
+        }
+        [lg.birdA, lg.birdB].forEach(function (b) {   // le petit trait droit pointillé vers un lieu hors réseau
+          if (!b || Math.hypot(b[0][0] - b[1][0], b[0][1] - b[1][1]) < 1e-6) return;
+          var o = { lineCap: 'round', lineJoin: 'round', interactive: false, noClip: true, dashArray: '0.1 11' };
+          L.polyline(b, L.extend({ pane: 'sk-tcase', color: '#1c1409', weight: 9, opacity: 0.8 }, o)).addTo(TR.lg);
+          L.polyline(b, L.extend({ pane: 'sk-tline', color: '#22d3ee', weight: 5, opacity: 1 }, o)).addTo(TR.lg);
+          all.push(b[0]); all.push(b[1]);
+        });
+      });
+    }
+    TR.stops.forEach(function (id, i) {   // les lettres A, B, C… sur les lieux choisis
+      var p = id && pinById(id); if (!p) return;
+      L.marker([p.lat, p.lng], { icon: tripBadgeIcon(i, n), pane: 'sk-tbadge', interactive: false, keyboard: false }).addTo(TR.bg);
+      if (!(res && res.ok)) all.push([p.lat, p.lng]);
+    });
+    if (fit && all.length) tripFit(all);
+  }
+
+  // ---------- Itinéraires : le panneau ----------
+  function tripOptions(sel, cur, holder) {   // liste des lieux, par type, par ordre alphabétique
+    sel.innerHTML = '';
+    var o0 = document.createElement('option'); o0.value = ''; o0.textContent = holder; sel.appendChild(o0);
+    var by = {};
+    S.C.pins.forEach(function (p) { if (!p.name && p.id !== cur) return; var k = typeOf(p.t).id; (by[k] || (by[k] = [])).push(p); });
+    S.C.types.map(function (t) { return t.id; }).concat(['']).forEach(function (k) {
+      var l = by[k]; if (!l || !l.length) return;
+      l.sort(function (a, b) { return (a.name || '~').localeCompare(b.name || '~', 'fr', { sensitivity: 'base' }); });
+      var og = document.createElement('optgroup'); og.label = k === '' ? 'Sans type' : (typeOf(k).name || 'Sans nom');
+      l.forEach(function (p) { var o = document.createElement('option'); o.value = p.id; o.textContent = pinLabel(p); og.appendChild(o); });
+      sel.appendChild(og);
+    });
+    sel.value = cur || '';
+    if (sel.value !== (cur || '')) sel.value = '';
+  }
+  function tripRows() {
+    var box = TR.rows; if (!box) return;
+    box.innerHTML = '';
+    var n = TR.stops.length;
+    TR.stops.forEach(function (id, i) {
+      var row = el('div', 'sk-tprow'), kind = i === 0 ? 'sk-tb-a' : i === n - 1 ? 'sk-tb-z' : 'sk-tb-m', bd = el('span', 'sk-tpbd ' + kind, tripLetter(i)), sel = el('select', 'sk-tpsel');
+      var role = i === 0 ? 'Départ' : i === n - 1 ? 'Arrivée' : 'Étape ' + i;
+      sel.setAttribute('aria-label', role);
+      tripOptions(sel, id, i === 0 ? 'Choisir le départ…' : i === n - 1 ? 'Choisir l’arrivée…' : 'Choisir une étape…');
+      sel.onchange = function () { TR.stops[i] = sel.value; TR.warn = ''; tripUpdate(true); };
+      row.appendChild(bd); row.appendChild(sel);
+      if (i > 0 && i < n - 1) {
+        var rm = btn('×', 'sk-tprm', 'Retirer cette étape'); rm.setAttribute('aria-label', 'Retirer l’étape ' + i);
+        rm.onclick = function () { TR.stops.splice(i, 1); TR.warn = ''; tripRows(); tripUpdate(true); };
+        row.appendChild(rm);
+      }
+      box.appendChild(row);
+    });
+    var act = el('div', 'sk-tpadd'), add = btn('＋ Ajouter une étape', 'sk-btn sk-small', 'Passer par un autre lieu'), sw = btn('⇅ Inverser', 'sk-btn sk-small', 'Échanger le départ et l’arrivée');
+    add.disabled = n >= TRIP_MAXSTOPS;
+    add.onclick = function () { TR.stops.splice(TR.stops.length - 1, 0, ''); tripRows(); tripUpdate(false); var s = box.querySelectorAll('select'); if (s[s.length - 2]) { try { s[s.length - 2].focus(); } catch (e) {} } };
+    sw.onclick = function () { TR.stops.reverse(); TR.warn = ''; tripRows(); tripUpdate(false); };
+    act.appendChild(add); act.appendChild(sw); box.appendChild(act);
+  }
+  function tripModes() {
+    var box = TR.modes; if (!box) return;
+    box.innerHTML = '';
+    TRIP_MODES.forEach(function (m) {
+      var b = btn(m.n, 'sk-tpmode' + (TR.mode === m.k ? ' on' : ''), 'Voyager ' + m.w); b.setAttribute('aria-pressed', TR.mode === m.k ? 'true' : 'false');
+      b.onclick = function () { if (TR.mode === m.k) return; TR.mode = m.k; lsSet(TRIPMODE_KEY, m.k); tripModes(); tripResult(); tripSummary(); };
+      box.appendChild(b);
+    });
+  }
+  function tripSummary() {
+    if (!TR.sum) return;
+    var r = TR.res;
+    TR.sum.textContent = '';
+    if (r && r.ok) { TR.sum.appendChild(el('span', 'sk-tpsum-t', '· ' + tripFmt(tripMinutes(r.len, TR.mode)))); TR.sum.appendChild(el('span', 'sk-tpsum-m', TR.mode === 'horse' ? ' à cheval' : ' à pied')); }
+  }
+  function tripCopy(text, done) {
+    function fallback() {
+      var ta = document.createElement('textarea'), ok = false;
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      ta.remove(); done(ok);
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(function () { done(true); }, fallback); return; }
+    } catch (e) {}
+    fallback();
+  }
+  function tripResult() {
+    var box = TR.resBox; if (!box) return;
+    box.innerHTML = '';
+    var r = TR.res, pins = S.C.pins.length;
+    if (TR.warn) box.appendChild(el('div', 'sk-tpwarn', TR.warn));
+    if (!pins && S.loaded) { box.appendChild(el('div', 'sk-tpnote', 'Aucun lieu n’est encore placé sur la carte.')); return; }
+    if (!r || r.need) {
+      box.appendChild(el('div', 'sk-tpnote', 'Choisis un départ et une arrivée, ou clique sur un lieu de la carte puis sur « Partir d’ici » ou « Aller ici ».'));
+      if (TR.stops.some(Boolean)) tripActions(box, false);
+      return;
+    }
+    if (!r.ok) { box.appendChild(el('div', 'sk-tperr', r.err)); tripActions(box, false); return; }
+    var min = tripMinutes(r.len, TR.mode);
+    var tm = el('div', 'sk-tptime', tripFmt(min)); tm.setAttribute('data-min', String(Math.round(min * 100) / 100)); box.appendChild(tm);
+    box.appendChild(el('div', 'sk-tpmsg', tripMsg(TR.mode)));
+    var path = el('div', 'sk-tppath');
+    r.names.forEach(function (nm, i) {
+      if (i) path.appendChild(el('span', 'sk-tparrow', '→'));
+      path.appendChild(el('span', 'sk-tpstep', nm));
+    });
+    box.appendChild(path);
+    if (r.legs.length >= 2) {
+      var legs = el('div', 'sk-tplegs');
+      r.legs.forEach(function (lg) { legs.appendChild(el('div', '', lg.from.name + ' → ' + lg.to.name + ' : ' + tripFmt(tripMinutes(lg.len, TR.mode)))); });
+      box.appendChild(legs);
+    }
+    tripActions(box, true);
+  }
+  function tripActions(box, ok) {
+    var row = el('div', 'sk-tpacts');
+    if (ok) {
+      var cp = btn('Copier le trajet', 'sk-btn sk-small', 'Copier « A → B → C » et le temps, pour le coller dans un message');
+      cp.onclick = function () {
+        var txt = tripText(TR.res, TR.mode);
+        tripCopy(txt, function (good) {
+          if (!good) { TR.warn = 'La copie automatique est bloquée ici : sélectionne le texte ci-dessous et copie-le.'; TR.manual = txt; tripResult(); return; }
+          cp.textContent = 'Copié ✓'; setTimeout(function () { if (cp.isConnected) cp.textContent = 'Copier le trajet'; }, 1800);
+        });
+      };
+      row.appendChild(cp);
+      var sv = btn('Enregistrer…', 'sk-btn sk-small', 'Garder cet itinéraire dans « Mes itinéraires » (sur cet appareil)');
+      sv.onclick = function () { TR.saving = !TR.saving; tripResult(); var i = TR.resBox.querySelector('.sk-tpname'); if (i) { try { i.focus(); i.select(); } catch (e) {} } };
+      row.appendChild(sv);
+    }
+    var cl = btn('Tout effacer', 'sk-btn sk-small', 'Vider le départ, l’arrivée et les étapes');
+    cl.onclick = function () { TR.stops = ['', '']; TR.warn = ''; TR.saving = false; TR.manual = ''; tripRows(); tripUpdate(false); };
+    row.appendChild(cl);
+    box.appendChild(row);
+    if (TR.manual && ok) {
+      var ta = el('textarea', 'sk-tpmanual'); ta.readOnly = true; ta.value = TR.manual; ta.rows = 2; box.appendChild(ta);
+      setTimeout(function () { try { ta.focus(); ta.select(); } catch (e) {} }, 30);
+    }
+    if (ok && TR.saving) {
+      var f = el('form', 'sk-tpsave'), inp = el('input', 'sk-tpname'), okb = btn('OK', 'sk-btn sk-small on'), no = btn('Annuler', 'sk-btn sk-small');
+      inp.type = 'text'; inp.maxLength = TRIP_NAMEMAX; inp.value = TR.res.names[0] + ' → ' + TR.res.names[TR.res.names.length - 1]; inp.setAttribute('aria-label', 'Nom de l’itinéraire');
+      inp.value = inp.value.slice(0, TRIP_NAMEMAX);
+      okb.type = 'submit'; no.onclick = function () { TR.saving = false; tripResult(); };
+      f.onsubmit = function (e) { e.preventDefault(); tripSaveCurrent(inp.value); };
+      f.appendChild(inp); f.appendChild(okb); f.appendChild(no); box.appendChild(f);
+    }
+  }
+  function tripSaveCurrent(name) {
+    var list = tripSavedList(), r = TR.res;
+    if (!r || !r.ok) return;
+    if (list.length >= TRIP_MAXSAVED) { TR.warn = 'Tu as déjà ' + TRIP_MAXSAVED + ' itinéraires enregistrés : supprime-en un avant d’en ajouter.'; TR.saving = false; tripResult(); return; }
+    name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, TRIP_NAMEMAX) || (r.names[0] + ' → ' + r.names[r.names.length - 1]).slice(0, TRIP_NAMEMAX);
+    list.unshift({ id: uid('i'), name: name, mode: TR.mode, stops: TR.stops.filter(Boolean).slice(0, TRIP_MAXSTOPS), at: Date.now() });
+    var ok = tripWriteStore();
+    TR.saving = false; TR.listOpen = true; TR.warn = ok ? '' : 'Impossible d’enregistrer : ce navigateur bloque le stockage. L’itinéraire reste disponible jusqu’à la fermeture de la page.';
+    tripResult(); tripSaved();
+  }
+  function tripOpenSaved(t) {
+    var miss = 0;
+    TR.stops = t.stops.slice(0, TRIP_MAXSTOPS).map(function (id) { if (pinById(id)) return id; miss++; return ''; });
+    while (TR.stops.length < 2) TR.stops.push('');
+    TR.mode = t.mode === 'horse' ? 'horse' : 'foot'; TR.saving = false; TR.manual = '';
+    TR.warn = miss ? (miss > 1 ? miss + ' lieux de cet itinéraire n’existent plus.' : 'Un lieu de cet itinéraire n’existe plus.') : '';
+    TR.listOpen = false;
+    tripRows(); tripModes(); tripSaved(); tripUpdate(true, true);
+  }
+  function tripSavedLabel(t) {
+    return t.stops.map(function (id) { var p = pinById(id); return p ? pinLabel(p) : '?'; }).join(' → ');
+  }
+  function tripSaved() {
+    var box = TR.savedBox; if (!box) return;
+    box.innerHTML = '';
+    var list = tripSavedList();
+    var hd = btn('', 'sk-tphd', 'Afficher ou cacher la liste'); hd.setAttribute('aria-expanded', TR.listOpen ? 'true' : 'false');
+    hd.appendChild(el('span', '', 'Mes itinéraires (' + list.length + ')')); hd.appendChild(el('span', 'sk-tpcar', TR.listOpen ? '▾' : '▸'));
+    hd.onclick = function () { TR.listOpen = !TR.listOpen; tripSaved(); };
+    box.appendChild(hd);
+    if (!TR.listOpen) return;
+    var body = el('div', 'sk-tplist');
+    if (!list.length) body.appendChild(el('div', 'sk-tpnote', 'Aucun itinéraire enregistré. Calcule un trajet, puis « Enregistrer… ».'));
+    list.forEach(function (t) {
+      var it = el('div', 'sk-tpitem');
+      if (TR.renaming === t.id) {
+        var f = el('form', 'sk-tpsave'), inp = el('input', 'sk-tpname'), okb = btn('OK', 'sk-btn sk-small on'), no = btn('Annuler', 'sk-btn sk-small');
+        inp.type = 'text'; inp.maxLength = TRIP_NAMEMAX; inp.value = t.name; inp.setAttribute('aria-label', 'Nouveau nom');
+        okb.type = 'submit'; no.onclick = function () { TR.renaming = ''; tripSaved(); };
+        f.onsubmit = function (e) { e.preventDefault(); t.name = String(inp.value || '').replace(/\s+/g, ' ').trim().slice(0, TRIP_NAMEMAX) || t.name; TR.renaming = ''; tripWriteStore(); tripSaved(); };
+        inp.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); TR.renaming = ''; tripSaved(); } });
+        f.appendChild(inp); f.appendChild(okb); f.appendChild(no); it.appendChild(f);
+        setTimeout(function () { try { inp.focus(); inp.select(); } catch (e) {} }, 30);
+      } else {
+        var nm = btn(t.name || '(sans nom)', 'sk-tpiname', 'Ouvrir cet itinéraire'); nm.onclick = function () { tripOpenSaved(t); };
+        it.appendChild(nm);
+        it.appendChild(el('div', 'sk-tpmeta', tripModeOf(t.mode).n + ' · ' + tripSavedLabel(t)));
+        var bt = el('div', 'sk-tpibtn');
+        var cp = btn('Copier', 'sk-btn sk-small'), rn = btn('Renommer', 'sk-btn sk-small'), dl = btn('Supprimer', 'sk-btn sk-small sk-danger');
+        cp.onclick = function () {
+          var res = tripCompute(t.stops.filter(function (id) { return pinById(id); }));
+          var txt = res.ok ? tripText(res, t.mode) : tripSavedLabel(t);
+          tripCopy(txt, function (good) { cp.textContent = good ? 'Copié ✓' : 'Copie bloquée'; setTimeout(function () { if (cp.isConnected) cp.textContent = 'Copier'; }, 1600); });
+        };
+        rn.onclick = function () { TR.renaming = t.id; TR.armed = ''; tripSaved(); };
+        dl.onclick = function () {
+          if (TR.armed !== t.id) { TR.armed = t.id; tripSaved(); setTimeout(function () { if (TR.armed === t.id) { TR.armed = ''; if (TR.open) tripSaved(); } }, 4000); return; }
+          TR.armed = ''; TR.saved = tripSavedList().filter(function (x) { return x.id !== t.id; }); tripWriteStore(); tripSaved();
+        };
+        if (TR.armed === t.id) dl.textContent = 'Confirmer ?';
+        bt.appendChild(cp); bt.appendChild(rn); bt.appendChild(dl); it.appendChild(bt);
+      }
+      body.appendChild(it);
+    });
+    body.appendChild(el('div', 'sk-tpnote sk-tpsmall', TR.noStore ? 'Ce navigateur bloque l’enregistrement : tes itinéraires ne seront pas gardés.' : 'Gardés seulement sur cet appareil, dans ce navigateur.'));
+    box.appendChild(body);
+  }
+  function tripBtnState() {
+    if (TR.ctl) TR.ctl.classList.toggle('sk-tripon', TR.open);
+    if (TR.barBtn) TR.barBtn.classList.toggle('on', TR.open);
+  }
+  function tripOpen() {
+    if (!S.map) return;
+    if (TR.open) { if (TR.min) tripMin(false); return; }
+    closePopup();
+    TR.open = true; TR.min = false; TR.ok = false; TR.warn = ''; TR.manual = '';
+    var pn = prot(el('div', 'sk-tripanel')), hd = el('div', 'sk-tphead');
+    pn.setAttribute('role', 'dialog'); pn.setAttribute('aria-label', 'Itinéraire');
+    hd.appendChild(el('span', 'sk-tpttl', 'Itinéraire'));
+    TR.sum = el('span', 'sk-tpsum'); hd.appendChild(TR.sum);
+    TR.minBtn = btn('▾', 'sk-tpx', 'Réduire pour voir la carte'); TR.minBtn.setAttribute('aria-label', 'Réduire'); TR.minBtn.onclick = function () { tripMin(!TR.min); };
+    var x = btn('×', 'sk-tpx', 'Fermer (Échap)'); x.setAttribute('aria-label', 'Fermer'); x.onclick = tripClose;
+    hd.appendChild(TR.minBtn); hd.appendChild(x); pn.appendChild(hd);
+    hd.onclick = function (e) { if (TR.min && !(e.target && e.target.closest && e.target.closest('button'))) tripMin(false); };   // repliée : toucher la ligne (hors boutons) la rouvre
+    var body = el('div', 'sk-tpbody'); pn.appendChild(body);
+    TR.rows = el('div', 'sk-tprows'); TR.modes = el('div', 'sk-tpmodes'); TR.resBox = el('div', 'sk-tpres'); TR.savedBox = el('div', 'sk-tpsaved');
+    body.appendChild(TR.rows); body.appendChild(TR.modes); body.appendChild(TR.resBox); body.appendChild(TR.savedBox);
+    TR.panel = pn; fitAttr(); S.box.appendChild(pn); S.box.classList.add('sk-trip-on');
+    tripBtnState(); tripRows(); tripModes(); tripSaved(); tripUpdate(true);
+  }
+  function tripMin(on) {
+    if (!TR.panel) return;
+    TR.min = !!on; TR.panel.classList.toggle('sk-min', TR.min); S.box.classList.toggle('sk-trip-on', !TR.min);
+    TR.minBtn.textContent = TR.min ? '▴' : '▾'; TR.minBtn.title = TR.min ? 'Agrandir le panneau' : 'Réduire pour voir la carte'; TR.minBtn.setAttribute('aria-label', TR.min ? 'Agrandir' : 'Réduire');
+    tripSyncLimit();
+  }
+  function tripClose() {
+    if (!TR.open) return;
+    TR.open = false; clearTimeout(TR.timer);
+    if (TR.panel) { TR.panel.remove(); TR.panel = null; }
+    TR.rows = TR.modes = TR.resBox = TR.savedBox = TR.sum = TR.minBtn = null;
+    if (S.box) S.box.classList.remove('sk-trip-on');
+    tripClearMap();
+    TR.stops = ['', '']; TR.res = null; TR.ok = false; TR.warn = ''; TR.manual = ''; TR.saving = false; TR.renaming = ''; TR.armed = ''; TR.listOpen = false; TR.min = false;
+    tripBtnState(); tripSyncLimit();   // le panneau n'est plus là : les limites d'origine de la carte reviennent
+  }
+  function tripToggle() { if (TR.open && !TR.min) tripClose(); else tripOpen(); }
+  function tripPhone() { try { return window.matchMedia('(max-width: 640px)').matches; } catch (e) { return false; } }   // même seuil que la feuille du bas (CSS)
+  function tripUpdate(fit, fold) {   // recalcule et redessine (le temps change seulement avec le mode : voir tripModes)
+    if (!TR.open) return;
+    var fixed = false;
+    TR.stops = TR.stops.map(function (id) { if (id && !pinById(id)) { fixed = true; return ''; } return id; });
+    TR.manual = '';
+    var was = TR.ok;
+    TR.res = tripCompute(TR.stops); TR.ok = !!(TR.res && TR.res.ok);
+    if (fixed) tripRows();
+    // Téléphone (feuille du bas) : dès qu'un trajet apparaît (ou qu'on en ouvre un), la feuille se replie en une ligne pour qu'on voie TOUT le trajet sur la carte ;
+    // la flèche ▴ la rouvre. Pas pendant la modification de la carte (la barre d'outils reprendrait alors la place du bas).
+    if (TR.ok && (fold || !was) && !TR.min && tripPhone() && !S.editing) tripMin(true);
+    tripResult(); tripDraw(fit); tripSummary();
+  }
+  // « Partir d'ici » / « Aller ici » dans la fenêtre d'une épingle
+  function tripSet(which, id) {
+    var fresh = !TR.open; tripOpen(); if (TR.min) tripMin(false);
+    if (fresh) TR.stops = ['', ''];
+    if (which === 'from') TR.stops[0] = id; else TR.stops[TR.stops.length - 1] = id;
+    TR.warn = ''; TR.manual = ''; tripRows(); tripUpdate(true, true);
+  }
+  function tripPopButtons(p) {
+    var row = el('div', 'sk-pop-btns sk-pop-trip'), a = btn('Partir d’ici', 'sk-btn sk-small', 'Départ d’un itinéraire'), b = btn('Aller ici', 'sk-btn sk-small', 'Arrivée d’un itinéraire');
+    a.onclick = function () { closePopup(); tripSet('from', p.id); };
+    b.onclick = function () { closePopup(); tripSet('to', p.id); };
+    row.appendChild(a); row.appendChild(b);
+    return row;
+  }
+  function tripControls() {
+    var Ctl = S.L.Control.extend({
+      options: { position: 'topleft' },
+      onAdd: function () {
+        var d = S.L.DomUtil.create('div', 'leaflet-bar leaflet-control'), a = S.L.DomUtil.create('a', 'sk-ctl sk-tripctl', d);
+        a.href = '#'; a.title = 'Itinéraire'; a.setAttribute('role', 'button'); a.setAttribute('aria-label', 'Itinéraire');
+        a.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="6" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="6" r="2.5" fill="currentColor"/><path d="M8.3 17.2c5.4-.4 1.6-7.6 7.3-9.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="0.1 3.6"/><path d="M8.3 17.2c5.4-.4 1.6-7.6 7.3-9.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-opacity=".35"/></svg>';
+        S.L.DomEvent.disableClickPropagation(d);
+        S.L.DomEvent.on(a, 'click', function (e) { S.L.DomEvent.preventDefault(e); tripToggle(); });
+        TR.ctl = a; return d;
+      }
+    });
+    new Ctl().addTo(S.map);
+    var bar = S.box.parentNode && S.box.parentNode.querySelector('.sk-bar');
+    if (bar) {
+      var b = btn('Itinéraire', 'sk-btn sk-tripbtn', 'Calculer un trajet entre deux lieux, à pied ou à cheval'); b.onclick = tripToggle;
+      var sub = bar.querySelector('.sk-sub'); if (sub) bar.insertBefore(b, sub); else bar.appendChild(b);
+      TR.barBtn = b;
+      // « Vérifier le réseau » (administrateur seulement, et affiché seulement en mode modification) : juste à côté, pour ne pas alourdir la barre d'outils du bas (téléphone).
+      // Un lecteur n'a pas ce bouton du tout (il n'existe même pas dans la page).
+      S.ui.netBtn = null;
+      if (S.canEdit) {
+        var nb = btn('Vérifier le réseau', 'sk-btn sk-netbtn', 'Montrer en rouge les morceaux de route qui ne sont pas reliés au réseau (une route n’est reliée à une autre que si elles partagent un point)');
+        nb.onclick = tripNetToggle; nb.style.display = 'none'; bar.insertBefore(nb, sub || null); S.ui.netBtn = nb;
+      }
+    }
+  }
+  function tripInit() {
+    [['sk-tcase', 408], ['sk-tline', 409], ['sk-tchk', 410], ['sk-tbadge', 620]].forEach(function (p) { S.map.createPane(p[0]).style.zIndex = p[1]; });
+    S.map.getPane('sk-tbadge').style.pointerEvents = 'none';
+    TR.lg = S.L.layerGroup().addTo(S.map); TR.bg = S.L.layerGroup().addTo(S.map); TR.chk.lay = S.L.layerGroup().addTo(S.map);
+    tripLimInstall(); S.map.on('zoomend resize', tripSyncLimit);
+    tripLoadMode(); tripControls();
+  }
+  // Appelé quand les données de la carte changent (modification, annulation) ou viennent d'être chargées
+  function tripChanged() {
+    if (!TR.open && !TR.chk.on) return;
+    clearTimeout(TR.timer);
+    TR.timer = setTimeout(function () {
+      if (TR.open) { tripRows(); tripUpdate(false); tripSaved(); }
+      if (TR.chk.on) tripNetShow(false);
+    }, 250);
+  }
+  function tripEsc(e) {   // Échap ferme le panneau (sauf si on est dans un de ses champs : on y quitte seulement le champ)
+    if (!TR.open || S.pop || S.ui.rpanel || S.sel || S.gsel) return false;
+    var t = e.target, inField = t && t.closest && t.closest('.sk-tripanel') && /^(select|input|textarea)$/i.test(t.tagName || '');
+    if (inField) { try { t.blur(); } catch (x) {} return true; }
+    tripClose(); return true;
+  }
+
+  // ---------- « Vérifier le réseau » (administrateur, en mode modification) ----------
+  function tripPieces() {   // les morceaux de route qui ne sont pas reliés au réseau principal
+    var N = tripNet(), out = [];
+    if (N.main < 0) return out;
+    for (var c = 0; c < N.nc; c++) {
+      if (c === N.main || !N.croutes[c].length) continue;
+      var rs = N.croutes[c].map(routeById).filter(Boolean);
+      if (rs.length) out.push({ comp: c, routes: rs, len: N.clen[c] });
+    }
+    out.sort(function (a, b) { return b.len - a.len; });
+    return out;
+  }
+  function tripPieceBounds(pc) {
+    var pts = []; pc.routes.forEach(function (r) { r.pts.forEach(function (q) { pts.push(q); }); });
+    return S.L.latLngBounds(pts);
+  }
+  function tripNetBar() {
+    var bar = S.ui.net; if (!bar) return;
+    bar.innerHTML = '';
+    var chk = TR.chk, n = chk.pieces.length;
+    bar.style.display = chk.on ? '' : 'none';
+    if (!chk.on) return;
+    var nR = S.C.routes.length;
+    if (!nR) { bar.appendChild(el('span', 'sk-tnet-t', 'Aucune route pour l’instant.')); }
+    else if (!n) { var ok = el('span', 'sk-tnet-t sk-tnet-ok', '✓ Tout le réseau est relié (' + nR + (nR > 1 ? ' routes' : ' route') + ').'); bar.appendChild(ok); }
+    else {
+      var pc = chk.pieces[chk.idx], names = pc.routes.map(function (r) { return '« ' + (r.name || 'sans nom') + ' »'; });
+      if (names.length > 3) names = names.slice(0, 3).concat(['… (+' + (pc.routes.length - 3) + ')']);
+      bar.appendChild(el('span', 'sk-tnet-t sk-tnet-warn', '⚠ ' + n + (n > 1 ? ' morceaux de route ne sont pas reliés' : ' morceau de route n’est pas relié') + ' au réseau principal.'));
+      var nav = el('span', 'sk-tnet-nav');
+      var pv = btn('‹', 'sk-btn sk-small', 'Morceau précédent'), nx = btn('›', 'sk-btn sk-small', 'Morceau suivant');
+      pv.disabled = nx.disabled = n < 2;
+      pv.onclick = function () { chk.idx = (chk.idx + n - 1) % n; tripNetShow(true); };
+      nx.onclick = function () { chk.idx = (chk.idx + 1) % n; tripNetShow(true); };
+      nav.appendChild(pv); nav.appendChild(el('span', 'sk-tnet-cur', 'Morceau ' + (chk.idx + 1) + ' / ' + n + ' : ' + names.join(', '))); nav.appendChild(nx);
+      bar.appendChild(nav);
+    }
+    var cl = btn('Fermer', 'sk-btn sk-small', 'Cacher la vérification'); cl.onclick = function () { tripNetOff(); };
+    bar.appendChild(cl);
+  }
+  function tripNetShow(zoom) {   // dessine les morceaux séparés (en rouge) ; zoom : cadrer le morceau choisi
+    var chk = TR.chk; if (!chk.on || !chk.lay) return;
+    chk.lay.clearLayers();
+    chk.pieces = tripPieces();
+    if (chk.idx >= chk.pieces.length) chk.idx = 0;
+    var L = S.L;
+    chk.pieces.forEach(function (pc, k) {
+      var cur = k === chk.idx, o = { pane: 'sk-tchk', lineCap: 'round', lineJoin: 'round', interactive: false, noClip: true };
+      pc.routes.forEach(function (r) {
+        L.polyline(r.pts, L.extend({ color: '#ffffff', weight: cur ? 13 : 10, opacity: 0.8 }, o)).addTo(chk.lay);
+        L.polyline(r.pts, L.extend({ color: '#e53935', weight: cur ? 7 : 5, opacity: 1, dashArray: '12 7' }, o)).addTo(chk.lay);
+        [r.pts[0], r.pts[r.pts.length - 1]].forEach(function (q) {
+          L.circleMarker(q, { pane: 'sk-tchk', radius: cur ? 8 : 6, color: '#ffffff', weight: 2.5, fillColor: '#e53935', fillOpacity: 1, interactive: false }).addTo(chk.lay);
+        });
+      });
+    });
+    tripNetBar();
+    if (S.ui.netBtn) S.ui.netBtn.classList.toggle('on', chk.on);
+    if (zoom && chk.pieces.length) {
+      var tb = inBox('.sk-tools'), sz = S.map.getSize();
+      try { S.map.fitBounds(tripPieceBounds(chk.pieces[chk.idx]), { paddingTopLeft: [70, 24], paddingBottomRight: [30, tb ? Math.max(30, sz.y - tb.t + 14) : 30], maxZoom: 7, animate: true }); } catch (e) {}
+    }
+  }
+  function tripNetOff() {
+    var chk = TR.chk; chk.on = false; clearTimeout(chk.timer);
+    if (chk.lay) chk.lay.clearLayers();
+    chk.pieces = [];
+    if (S.ui.netBtn) S.ui.netBtn.classList.remove('on');
+    tripNetBar();
+  }
+  function tripNetToggle() {
+    var chk = TR.chk;
+    if (chk.on) { tripNetOff(); return; }
+    chk.on = true; chk.idx = 0; tripNetShow(true);
+  }
+  function tripNetBtn(on) { if (S.ui.netBtn) S.ui.netBtn.style.display = on ? '' : 'none'; }
+  function tripToolsInit(tools) {   // appelé par buildTools (début de la modification) : le bouton « Vérifier le réseau » apparaît, avec sa ligne de résultat
+    tripNetBtn(true);
+    var bar = el('div', 'sk-tnet'); bar.style.display = 'none'; tools.insertBefore(bar, S.ui.hint.nextSibling); S.ui.net = bar;
+    tripNetBar();
   }
 
   SM.onBuilt = function (L, map, box) {
@@ -1666,43 +2919,55 @@ body.sk-map-on #sk-strip { display: none; }
     S.rlayer = L.layerGroup().addTo(map); S.hlayer = L.layerGroup().addTo(map); S.dlayer = L.layerGroup().addTo(map);
     S.rl = {}; S.sel = ''; S.halo = null; S.hDrag = false;
     D.pts = []; D.ids = []; D.cur = null; D.raf = 0; D.cs = D.line = D.rubber = D.ring = D.dots = null;
+    // Territoires : sous les routes et les épingles (halo < fond coloré < … routes … < noms < tracé en cours)
+    [['sk-ghalo', 381], ['sk-gfill', 382], ['sk-glab', 406], ['sk-gtop', 407]].forEach(function (p) { map.createPane(p[0]).style.zIndex = p[1]; });
+    S.glayer = L.layerGroup().addTo(map); S.gdlayer = L.layerGroup().addTo(map);
+    S.gl = {}; S.gsel = ''; S.ghalo = null; S.gLinks = null;
+    DG.pts = []; DG.sn = []; DG.cur = null; DG.raf = 0; DG.fill = DG.line = DG.rubber = DG.ring = DG.dots = null;
     S.C = normCarte(null);
     loadHidden();
     var br = bridge(); S.canEdit = !!(br && br.mode() === 'live' && br.isAdmin());
-    buildFilter(); addEditControls();
+    buildFilter(); tripInit(); addEditControls();
     map.on('zoom zoomend', applyZoom); applyZoom();
     map.on('click', function (e) {
-      var viaRoute = S.hitClick; S.hitClick = false;
+      var viaHit = S.hitClick; S.hitClick = false;   // viaHit : ce clic vient de toucher une route ou un territoire (déjà traité)
       var t = e.originalEvent && e.originalEvent.target;
       if (!t || !box.contains(t) || (t.closest && t.closest('.sk-tools, .sk-modal, .sk-filter, .sk-banner, .leaflet-control, .leaflet-popup'))) return;   // clic venu d'un bouton, d'une fenêtre ou d'un élément retiré entre-temps
-      if (S.sel && S.editing && !viaRoute) closePopup();   // un clic dans le vide ferme le panneau de la route (et ses poignées)
+      if ((S.sel || S.gsel) && S.editing && !viaHit) closePopup();   // un clic dans le vide ferme le panneau de la route ou du territoire (et ses poignées)
       if (S.editing && S.tool === TOOL_ROUTE) drawClick(e);
+      else if (S.editing && S.tool === TOOL_REGION) gDrawClick(e);
       else if (S.editing && S.tool) placePin(e.latlng);
     });
-    map.on('mousemove', drawMove); map.on('mouseout', drawLeave);
+    map.on('mousemove', function (e) { drawMove(e); gDrawMove(e); }); map.on('mouseout', function () { drawLeave(); gDrawLeave(); });
     map.on('popupopen', function (e) { S.pop = e.popup; box.classList.add('sk-popup-open'); placePopup(e.popup); });
     map.on('zoomend resize', function () { if (S.pop && S.pop._map) placePopup(S.pop); });
     map.on('resize', fitAttr); fitAttr();
-    map.on('zoomend', function () { if (S.sel && handlesOn() && !S.hDrag) buildHandles(); });   // les petits points du milieu dépendent du zoom
-    map.on('moveend', function () { var r = S.sel && handlesOn() && !S.hDrag && routeById(S.sel); if (r && r.pts.length > 300) buildHandles(); });   // longue route : poignées seulement dans la vue
+    map.on('zoomend', function () { if (S.sel && handlesOn() && !S.hDrag) buildHandles(); if (S.gsel && gHandlesOn() && !S.hDrag) buildGHandles(); fitLabels(); });   // les petits points du milieu dépendent du zoom ; un petit territoire n'affiche pas son nom
+    map.on('moveend', function () {   // long tracé : poignées seulement dans la vue
+      var r = S.sel && handlesOn() && !S.hDrag && routeById(S.sel); if (r && r.pts.length > 300) buildHandles();
+      var g = S.gsel && gHandlesOn() && !S.hDrag && regionById(S.gsel); if (g && g.pts.length > 300) buildGHandles();
+    });
     map.on('popupclose', function (e) {
       S.popupFor = ''; if (S.pop === e.popup) S.pop = null; box.classList.remove('sk-popup-open');
       if (e.popup && e.popup._skRoute && e.popup._skRoute === S.sel) deselectRoute();   // fenêtre d'une route fermée : la route n'est plus « choisie »
+      if (e.popup && e.popup._skRegion && e.popup._skRegion === S.gsel) deselectRegion();   // idem pour un territoire
       try { var c = e && e.popup && e.popup._container; if (c) c.style.pointerEvents = 'none'; } catch (x) {}   // la fenêtre qui se referme (fondu de 0,2 s) ne doit pas avaler le clic suivant
     });
     document.addEventListener('keydown', function (e) {
       if (!visible()) return;
       var tg = (e.target && e.target.tagName) || '', inField = /^(input|textarea|select)$/i.test(tg);
-      var zkey = (e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z'), routing = S.editing && S.tool === TOOL_ROUTE && D.pts.length > 0;
+      var zkey = (e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z');
+      var drawing = S.editing && ((S.tool === TOOL_ROUTE && D.pts.length > 0) || (S.tool === TOOL_REGION && DG.pts.length > 0));   // un tracé (route ou territoire) est en cours
       if (e.key === 'Escape') {
-        if (S.ui.modal) closeTypes(); else if (routing) drawReset(); else if (S.tool) setTool(''); else closePopup();
-      } else if (routing && !inField && !/^button$/i.test(tg) && e.key === 'Enter') { e.preventDefault(); finishDraw(true); }
-      else if (routing && !inField && (e.key === 'Backspace' || zkey)) { e.preventDefault(); drawBack(); }
+        if (S.ui.modal) closeTypes(); else if (drawing) drawResetAny(); else if (S.tool) setTool(''); else if (!tripEsc(e)) closePopup();
+      } else if (drawing && !inField && !/^button$/i.test(tg) && e.key === 'Enter') { e.preventDefault(); drawFinishAny(true); }
+      else if (drawing && !inField && (e.key === 'Backspace' || zkey)) { e.preventDefault(); drawBackAny(); }
       else if (S.editing && zkey && !inField) { e.preventDefault(); undo(); }
     });
     init();
   };
-  SM._pins = { S: S, SV: SV, SYM: SYM, D: D, snapAt: snapAt, routeById: routeById };
+  SM._pins = { S: S, SV: SV, SYM: SYM, D: D, DG: DG, snapAt: snapAt, routeById: routeById, regionById: regionById, snapRegionAt: snapRegionAt, labelPoint: labelPoint, findLinks: findLinks,
+               TR: TR, trip: { net: tripNet, compute: tripCompute, minutes: tripMinutes, fmt: tripFmt, text: tripText, pieces: tripPieces, SPEED: TRIP_SPEED, nearest: tripNearest, open: tripOpen, close: tripClose } };
 })();
   </script>
 
@@ -2992,7 +4257,7 @@ body.sk-map-on #sk-strip { display: none; }
       if (!e.map) return 'Non';
       if (!e.mapN) return 'Oui<br><span style="font-size:.75rem;color:#9b1c1c">vide : à mettre à jour</span>';
       const pl = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
-      const t = (e.mapN.p > 1 ? e.mapN.p + ' lieux' : e.mapN.p + ' lieu') + (e.mapN.r ? ' · ' + pl(e.mapN.r, 'route') : '') + (e.mapN.g ? ' · ' + pl(e.mapN.g, 'région') : '');
+      const t = (e.mapN.p > 1 ? e.mapN.p + ' lieux' : e.mapN.p + ' lieu') + (e.mapN.r ? ' · ' + pl(e.mapN.r, 'route') : '') + (e.mapN.g ? ' · ' + pl(e.mapN.g, 'territoire') : '');
       return 'Oui<br><span style="font-size:.75rem;color:#5c4938">' + t + '</span><br>' + (e.mapSt === 'ok' ? '<span style="font-size:.75rem;color:#2e6b2e">à jour</span>' : '<span style="font-size:.75rem;color:#9b1c1c">à mettre à jour</span>');
     }
     function edFmt(d) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? (+m[3] + ' ' + ADM_MOIS[+m[2] - 1] + ' ' + m[1]) : (d || ''); }
