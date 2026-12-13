@@ -168,11 +168,19 @@ body.sk-map-on #sk-strip { display: none; }
 .sk-placing path.leaflet-interactive { cursor: crosshair; }
 .leaflet-sk-rhit-pane path:focus, .leaflet-sk-rhit-pane path:focus-visible { outline: none; }   /* pas de cadre noir autour d'une route cliquée */
 .sk-routing .sk-pinwrap:hover .sk-pin, .sk-routing .sk-pinwrap:focus .sk-pin { filter: drop-shadow(0 0 5px #f3d27a) drop-shadow(0 1px 1.5px rgba(0, 0, 0, .7)); }   /* en traçant : l'épingle qui va accrocher la route s'allume */
-.leaflet-marker-icon.sk-vtx { box-sizing: border-box; background: #fff; border: 2px solid #1c1409; border-radius: 50%; box-shadow: 0 1px 3px rgba(0, 0, 0, .65); cursor: grab; }
-.leaflet-marker-icon.sk-vtx.sk-end { background: #f3d27a; }
-.leaflet-marker-icon.sk-vtx:hover { background: #fff4c2; border-color: #8b6508; }
-.leaflet-marker-icon.sk-mid { box-sizing: border-box; background: rgba(255, 255, 255, .8); border: 1.5px solid rgba(28, 20, 9, .85); border-radius: 50%; opacity: .85; cursor: grab; }
-.leaflet-marker-icon.sk-mid:hover { opacity: 1; background: #fff; }
+/* Poignées d'une route (ou d'un territoire) : la zone qu'on peut toucher est transparente et plus grande que le point dessiné (::after) ; au doigt, elle est encore plus grande */
+.leaflet-marker-icon.sk-vtx, .leaflet-marker-icon.sk-mid { background: none; border: 0; box-shadow: none; cursor: grab; }
+.leaflet-marker-icon.sk-vtx::after, .leaflet-marker-icon.sk-mid::after { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); box-sizing: border-box; border-radius: 50%; }
+.leaflet-marker-icon.sk-vtx::after { width: 14px; height: 14px; background: #fff; border: 2px solid #1c1409; box-shadow: 0 1px 3px rgba(0, 0, 0, .65); }
+.leaflet-marker-icon.sk-vtx.sk-end::after { width: 18px; height: 18px; background: #f3d27a; }
+.leaflet-marker-icon.sk-vtx:hover::after { background: #fff4c2; border-color: #8b6508; }
+.leaflet-marker-icon.sk-mid::after { width: 15px; height: 15px; border: 1.5px solid rgba(28, 20, 9, .85); opacity: .9; box-shadow: 0 1px 3px rgba(0, 0, 0, .45); background: linear-gradient(#1c1409, #1c1409) center / 7px 1.8px no-repeat, linear-gradient(#1c1409, #1c1409) center / 1.8px 7px no-repeat, rgba(255, 255, 255, .92); }   /* un petit « + » : clique ou glisse pour ajouter un point */
+.leaflet-marker-icon.sk-mid:hover::after { opacity: 1; background-color: #fff; border-color: #8b6508; }
+@media (pointer: coarse) {
+  .leaflet-marker-icon.sk-vtx::after { width: 18px; height: 18px; }
+  .leaflet-marker-icon.sk-vtx.sk-end::after { width: 24px; height: 24px; }
+  .leaflet-marker-icon.sk-mid::after { width: 24px; height: 24px; background-size: 11px 2.2px, 2.2px 11px, auto; }
+}
 .leaflet-tooltip.sk-rtip { background: rgba(255, 250, 236, .96); color: #241911; border: 1px solid rgba(70, 48, 12, .55); border-radius: .35rem; box-shadow: 0 2px 6px rgba(0, 0, 0, .4); font: 600 12px/1.25 Inter, system-ui, sans-serif; padding: 2px 7px; white-space: nowrap; }
 .leaflet-tooltip.sk-rtip::before { display: none; }
 .sk-placing .leaflet-tooltip.sk-rtip { display: none; }
@@ -254,6 +262,11 @@ body.sk-map-on #sk-strip { display: none; }
 .sk-chipbtn:hover { border-color: #b8860b; }
 .sk-chipbtn.on { border-color: #8b6508; background: #f3e2ae; box-shadow: 0 0 0 2px rgba(184, 134, 11, .35); }
 .sk-pop-btns { display: flex; justify-content: space-between; gap: .5rem; margin-top: .7rem; }
+.sk-popup .sk-pop-edit .sk-pop-btns { position: sticky; bottom: 0; margin-top: .35rem; padding-top: .35rem; background: #f6efe0; }   /* si la fenêtre défile (petit écran), « Supprimer » et « OK » restent toujours visibles en bas */
+/* Quand la fenêtre d'une épingle ne tient pas à côté de la barre d'outils, du filtre ou de l'itinéraire, celui-ci s'efface le temps qu'elle est ouverte */
+.sk-map-box.sk-away-tools .sk-tools { visibility: hidden; }
+.sk-map-box.sk-away-filter .sk-filter { visibility: hidden; }
+.sk-map-box.sk-away-trip .sk-tripanel { visibility: hidden; }
 
 /* Fenêtre « Types d'épingles » */
 .sk-modal { position: absolute; inset: 0; z-index: 1200; display: flex; align-items: center; justify-content: center; padding: .75rem; background: rgba(15, 11, 8, .65); }
@@ -893,11 +906,11 @@ body.sk-map-on #sk-strip { display: none; }
   // Routes : réglages
   var TOOL_ROUTE = '@route', HID_ROUTES = '@routes';        // « outil » et case de filtre des routes (pas des types : un id de type ne peut pas contenir @)
   var ROUTE_MAX = 600, PTS_MAX = 4000;                      // mêmes limites que le serveur
-  var SNAP_PIN = 14, SNAP_VTX = 10, JOIN_PX = 8;            // distances d'accrochage en pixels
+  var SNAP_PIN = 14, SNAP_VTX = 10, SNAP_LINE = 10, JOIN_PX = 8;   // distances d'accrochage en pixels (SNAP_LINE : sur le trait d'une autre route)
   var STYLE_KEY = 'marche_de_bo_map_route_style';           // dernier style de route utilisé (couleur, épaisseur, trait)
   var ROUTE_W = [{ w: 2, n: 'Fine' }, { w: 4, n: 'Moyenne' }, { w: 6, n: 'Épaisse' }];
   var ROUTE_K = [{ k: '', n: 'Plein' }, { k: 'dash', n: 'Tirets' }, { k: 'dot', n: 'Pointillé' }];
-  var D = { pts: [], ids: [], cur: null, raf: 0, lock: 0, cs: null, line: null, rubber: null, ring: null, dots: null };   // route en cours de tracé
+  var D = { pts: [], ids: [], hosts: [], cur: null, raf: 0, lock: 0, cs: null, line: null, rubber: null, ring: null, dots: null };   // route en cours de tracé (hosts : pour chaque point posé sur le trait d'une autre route, laquelle)
 
   // Territoires : réglages
   var TOOL_REGION = '@region', HID_REGIONS = '@regions';    // « outil » et case de filtre des territoires
@@ -915,6 +928,8 @@ body.sk-map-on #sk-strip { display: none; }
   function uid(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function r4(v) { return Math.round(v * 10000) / 10000; }
+  function coarse() { try { return window.matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } }   // écran tactile : on vise avec un doigt, les cibles sont plus grosses
+  function snapK() { return coarse() ? 1.6 : 1; }
   function bridge() { return window.SkyBridge || null; }
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -1066,27 +1081,39 @@ body.sk-map-on #sk-strip { display: none; }
     return { l: r.left - ox, t: r.top - oy, r: r.right - ox, b: r.bottom - oy };
   }
   // La fenêtre d'une épingle reste TOUJOURS entièrement visible : au-dessus de l'épingle, sinon en dessous, sinon à côté, sinon par-dessus
-  // (en évitant la barre d'outils et le filtre, qui sont posés sur la carte).
+  // (en évitant la barre d'outils, le filtre et le panneau d'itinéraire, qui sont posés sur la carte).
+  // Si elle ne tient nulle part sans en toucher un, celui-ci s'efface tant que la fenêtre est ouverte (d'abord la barre d'outils, puis le filtre, puis l'itinéraire) et revient à sa fermeture.
+  function awayOff() { if (S.box) ['tools', 'filter', 'trip'].forEach(function (k) { S.box.classList.remove('sk-away-' + k); }); }
   function placePopup(pop) {
     var c = pop && pop._container; if (!c || !S.map) return;
+    awayOff();   // on calcule avec tout ce qui est posé sur la carte
     var sz = S.map.getSize(), pt = S.map.latLngToContainerPoint(pop.getLatLng());
     var w = c.offsetWidth, h = c.offsetHeight, TIP = 20, up = pop._skUp != null ? pop._skUp : Math.round(36 * pinScale());   // dégagement au-dessus du point : la tête de l'épingle, ou presque rien pour une route
-    var tb = inBox('.sk-tools'), fl = inBox('.sk-filter'), tp = inBox('.sk-tripanel'), obs = [tb, fl, tp].filter(Boolean);
+    var oTb = inBox('.sk-tools'), oFl = inBox('.sk-filter'), oTp = inBox('.sk-tripanel');
     var minT = 10, minL = 56, maxR = sz.x - 10, maxB = sz.y - 10;
-    function fits(L, T) {
-      if (L < minL - 0.5 || T < minT - 0.5 || L + w > maxR + 0.5 || T + h > maxB + 0.5) return false;
-      for (var i = 0; i < obs.length; i++) { var o = obs[i]; if (!(L + w <= o.l - 6 || L >= o.r + 6 || T + h <= o.t - 6 || T >= o.b + 6)) return false; }
-      return true;
-    }
     function cx(x) { return Math.max(minL, Math.min(x, maxR - w)); }
     function cy(y) { return Math.max(minT, Math.min(y, maxB - h)); }
-    var tops = [cy(pt.y - h / 2), minT]; if (tb) tops.push(tb.t - 8 - h); if (fl) tops.push(fl.b + 8);
-    var cands = [['up', cx(pt.x - w / 2), pt.y - up - TIP - h], ['below', cx(pt.x - w / 2), pt.y + 14]];
-    tops.forEach(function (T) { cands.push(['side-r', pt.x + 24, T]); });
-    tops.forEach(function (T) { cands.push(['side-l', pt.x - 24 - w, T]); });
-    var pick = null;
-    for (var i = 0; i < cands.length && !pick; i++) if (fits(cands[i][1], cands[i][2])) pick = cands[i];
-    if (!pick) pick = ['over', cx(pt.x - w / 2), cy(pt.y - h / 2)];
+    function find(tb, fl, tp) {   // la première place où la fenêtre tient sans toucher ce qui est posé sur la carte (null : nulle part)
+      var obs = [tb, fl, tp].filter(Boolean);
+      function fits(L, T) {
+        if (L < minL - 0.5 || T < minT - 0.5 || L + w > maxR + 0.5 || T + h > maxB + 0.5) return false;
+        for (var i = 0; i < obs.length; i++) { var o = obs[i]; if (!(L + w <= o.l - 6 || L >= o.r + 6 || T + h <= o.t - 6 || T >= o.b + 6)) return false; }
+        return true;
+      }
+      var tops = [cy(pt.y - h / 2), minT]; if (tb) tops.push(tb.t - 8 - h); if (fl) tops.push(fl.b + 8);
+      var cands = [['up', cx(pt.x - w / 2), pt.y - up - TIP - h], ['below', cx(pt.x - w / 2), pt.y + 14]];
+      tops.forEach(function (T) { cands.push(['side-r', pt.x + 24, T]); });
+      tops.forEach(function (T) { cands.push(['side-l', pt.x - 24 - w, T]); });
+      tops.concat([maxB - h]).forEach(function (T) { cands.push(['over', cx(pt.x - w / 2), T]); });   // en dernier recours, par-dessus l'épingle elle-même (en haut, au milieu ou en bas) : encore mieux que d'effacer quelque chose, s'il y a de la place
+      for (var i = 0; i < cands.length; i++) if (fits(cands[i][1], cands[i][2])) return cands[i];
+      return null;
+    }
+    var pick = find(oTb, oFl, oTp), away = [];
+    if (!pick && oTb) { pick = find(null, oFl, oTp); if (pick) away = ['tools']; }
+    if (!pick && (oTb || oFl)) { pick = find(null, null, oTp); if (pick) away = ['tools', 'filter']; }
+    if (!pick && (oTb || oFl || oTp)) { pick = find(null, null, null); if (pick) away = ['tools', 'filter', 'trip']; }
+    if (!pick) { pick = ['over', cx(pt.x - w / 2), cy(pt.y - h / 2)]; away = ['tools', 'filter', 'trip']; }
+    away.forEach(function (k) { S.box.classList.add('sk-away-' + k); });
     var mode = pick[0], L = pick[1], T = pick[2];
     pop.options.offset = S.L.point(L - pt.x + Math.round(w / 2), T + h + TIP - pt.y);
     pop._updatePosition();
@@ -1100,7 +1127,7 @@ body.sk-map-on #sk-strip { display: none; }
     if (S.sel || S.gsel) closePopup();   // le panneau d'une route ou d'un territoire se ferme
     var node = prot(S.editing ? editNode(p) : readNode(p));
     S.popupFor = id;
-    var mh = Math.max(150, S.map.getSize().y - 60 - (S.editing && !narrowUI() ? 130 : 0));
+    var mh = Math.max(150, S.map.getSize().y - 50);   // la fenêtre (cadre compris : ~26 px de plus) tient dans la carte ; si la barre d'outils la gêne, elle s'efface (placePopup)
     S.L.popup({ className: 'sk-popup', minWidth: 230, maxWidth: 300, maxHeight: mh, autoPan: false, offset: [0, -Math.round(36 * pinScale())] })
       .setLatLng(m.getLatLng()).setContent(node).openOn(S.map);
     S.popupFor = id;
@@ -1185,6 +1212,10 @@ body.sk-map-on #sk-strip { display: none; }
     o.cs.addTo(S.rlayer); o.ln.addTo(S.rlayer); o.ht.addTo(S.rlayer);
     S.rl[r.id] = o;
     if (inter) o.ht.on('click', function (e) { if (!S.tool) { S.hitClick = true; openRoute(r.id, e.latlng); } });   // hitClick : le clic qui suit, sur la carte, ne doit pas refermer ce qu'on vient d'ouvrir
+    if (inter) o.ht.on('dblclick', function (e) {   // modification : un double-clic sur la route déjà choisie y ajoute un point (et ne zoome pas la carte)
+      if (!S.editing || S.tool || S.sel !== r.id || Date.now() - (S.selAt || 0) < 700) return;
+      S.L.DomEvent.stop(e); addPointAt(r, e.latlng);
+    });
     tipRoute(r);
   }
   function renderRoutes() {
@@ -1217,6 +1248,7 @@ body.sk-map-on #sk-strip { display: none; }
   // Modification : un panneau fixe en haut à gauche de la carte (il ne bouge pas avec la carte : on peut faire glisser la carte pour dégager les poignées qu'il cacherait).
   function openRoute(id, at, focus) {
     var r = routeById(id); if (!r || !S.rl[id]) return;
+    if (S.sel !== id) S.selAt = Date.now();   // depuis quand cette route est choisie (le double-clic qui vient de la choisir n'ajoute pas de point)
     closePopup();
     if (S.editing) openRoutePanel(r, focus); else openRoutePopup(r, at);
     S.sel = id;
@@ -1324,8 +1356,10 @@ body.sk-map-on #sk-strip { display: none; }
   }
 
   // ---------- Routes : poignées (déformer une route choisie) ----------
-  function vtxIcon(end) { return S.L.divIcon({ className: 'sk-vtx' + (end ? ' sk-end' : ''), iconSize: end ? [18, 18] : [14, 14] }); }
-  function midIcon() { return S.L.divIcon({ className: 'sk-mid', iconSize: [10, 10] }); }
+  // La zone qu'on peut toucher est plus grande que le point dessiné (le dessin est fait en CSS) ; au doigt, elle est encore plus grande.
+  function vtxIcon(end) { var s = end ? (coarse() ? 36 : 26) : (coarse() ? 30 : 22); return S.L.divIcon({ className: 'sk-vtx' + (end ? ' sk-end' : ''), iconSize: [s, s] }); }
+  function midIcon() { var s = coarse() ? 32 : 22; return S.L.divIcon({ className: 'sk-mid', iconSize: [s, s] }); }
+  function midMin() { return coarse() ? 48 : 34; }   // les petits « + » du milieu n'apparaissent que sur les tronçons assez longs (en pixels)
   function handlesOn() { return S.editing && !S.tool && !!S.sel; }
   function noClickThrough(m) { if (m._icon) S.L.DomEvent.on(m._icon, 'click', S.L.DomEvent.stopPropagation); }   // un clic sur une poignée ne ferme pas la fenêtre
   function buildHandles() {
@@ -1337,32 +1371,78 @@ body.sk-map-on #sk-strip { display: none; }
       if (!big || bb.contains(p)) { addVtx(r, i); cnt++; }
       if (i < n - 1) {
         var q = r.pts[i + 1], mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-        if ((!big || bb.contains(mid)) && M.latLngToContainerPoint(p).distanceTo(M.latLngToContainerPoint(q)) >= 26) { addMid(r, i, mid); cnt++; }
+        if ((!big || bb.contains(mid)) && M.latLngToContainerPoint(p).distanceTo(M.latLngToContainerPoint(q)) >= midMin()) { addMid(r, i, mid); cnt++; }
       }
     }
   }
+  // Pendant qu'on glisse un point : un anneau montre ce qui va l'accrocher (épingle, point d'une autre route, ou son trait). Maj : sans accrochage.
+  function dragRing(r, m, e) {
+    var oe = e && e.originalEvent; S.hOff = !!(oe && oe.shiftKey);
+    var s = snapAt(S.map.latLngToContainerPoint(m.getLatLng()), S.hOff, r.id, null);
+    if (!S.hring) S.hring = S.L.circleMarker([0, 0], { pane: 'sk-rtop', radius: 11, color: '#fff', weight: 2.5, fillColor: '#f3d27a', fillOpacity: 0.35, interactive: false });
+    if (s.kind) { S.hring.setLatLng(s.ll); if (!S.dlayer.hasLayer(S.hring)) S.hring.addTo(S.dlayer); }
+    else if (S.dlayer.hasLayer(S.hring)) S.dlayer.removeLayer(S.hring);
+  }
+  function dragRingOff() { if (S.hring && S.dlayer && S.dlayer.hasLayer(S.hring)) S.dlayer.removeLayer(S.hring); }
   function addVtx(r, i) {
     var end = i === 0 || i === r.pts.length - 1;
-    var m = S.L.marker(r.pts[i], { icon: vtxIcon(end), draggable: true, keyboard: false, zIndexOffset: 2000, title: end ? 'Bout de la route : glisse-le pour le déplacer (une épingle l’accroche)' : 'Glisse pour déformer · double-clic : enlever ce point' });
-    m.on('dragstart', function () { S.hDrag = true; pushUndo(); });
-    m.on('drag', function () { var ll = m.getLatLng(); r.pts[i] = [ll.lat, ll.lng]; reshapeRoute(r); });
-    m.on('dragend', function () { dropVertex(r, i, m); });
+    var m = S.L.marker(r.pts[i], { icon: vtxIcon(end), draggable: true, keyboard: false, zIndexOffset: 2000, title: end ? 'Bout de la route : glisse-le pour le déplacer (il se colle aux épingles et aux autres routes ; Maj : sans coller)' : 'Glisse pour déformer · double-clic : enlever ce point' });
+    m.on('dragstart', function () { S.hDrag = true; S.hOff = false; pushUndo(); });
+    m.on('drag', function (e) { var ll = m.getLatLng(); r.pts[i] = [ll.lat, ll.lng]; reshapeRoute(r); dragRing(r, m, e); });
+    m.on('dragend', function () { dragRingOff(); dropVertex(r, i, m); });
     m.on('dblclick contextmenu', function () { removeVertex(r, i); });
     m.addTo(S.hlayer); noClickThrough(m);
   }
-  function addMid(r, i, at) {   // on commence à glisser : le point est ajouté dans la route
-    var idx = i + 1, m = S.L.marker(at, { icon: midIcon(), draggable: true, keyboard: false, zIndexOffset: 1500, title: 'Glisse pour ajouter un point à la route' });
-    m.on('dragstart', function () { S.hDrag = true; pushUndo(); var ll = m.getLatLng(); r.pts.splice(idx, 0, [ll.lat, ll.lng]); });
-    m.on('drag', function () { var ll = m.getLatLng(); r.pts[idx] = [ll.lat, ll.lng]; reshapeRoute(r); });
-    m.on('dragend', function () { dropVertex(r, idx, m); });
-    m.addTo(S.hlayer); noClickThrough(m);
+  function addMid(r, i, at) {   // on commence à glisser : le point est ajouté dans la route ; un simple clic l'ajoute au milieu du tronçon
+    var idx = i + 1, moved = false, m = S.L.marker(at, { icon: midIcon(), draggable: true, keyboard: false, zIndexOffset: 1500, title: 'Clique pour ajouter un point au milieu, ou glisse-le où tu veux' });
+    m.on('dragstart', function () { moved = true; S.hDrag = true; S.hOff = false; pushUndo(); var ll = m.getLatLng(); r.pts.splice(idx, 0, [ll.lat, ll.lng]); });
+    m.on('drag', function (e) { var ll = m.getLatLng(); r.pts[idx] = [ll.lat, ll.lng]; reshapeRoute(r); dragRing(r, m, e); });
+    m.on('dragend', function () { dragRingOff(); dropVertex(r, idx, m); setTimeout(function () { moved = false; }, 150); });
+    m.addTo(S.hlayer);
+    if (m._icon) S.L.DomEvent.on(m._icon, 'click', function (ev) {   // (comme pour les autres poignées, le clic ne doit pas atteindre la carte)
+      S.L.DomEvent.stopPropagation(ev);
+      if (moved || S.hDrag || r.pts.length >= PTS_MAX) return;
+      pushUndo(); r.pts.splice(idx, 0, [r4(at[0]), r4(at[1])]);
+      reshapeRoute(r); changed(); buildHandles();
+    });
   }
-  function dropVertex(r, i, m) {   // le point est lâché : accrochage à une épingle ou à un point d'une autre route
+  // Le tronçon de la route h le plus proche de pos : son numéro, le point du tronçon le plus proche (le trait ne change donc pas) et le carré de la distance.
+  // same : la route a déjà un point exactement ici.
+  function nearestSeg(h, pos) {
+    var n = h.pts.length, out = null, i, a, b;
+    for (i = 0; i < n; i++) { a = h.pts[i]; if (Math.abs(a[0] - pos[0]) < SAME && Math.abs(a[1] - pos[1]) < SAME) return { same: true, i: i }; }
+    for (i = 0; i < n - 1; i++) {
+      a = h.pts[i]; b = h.pts[i + 1];
+      var dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy, t = l2 ? ((pos[0] - a[0]) * dx + (pos[1] - a[1]) * dy) / l2 : 0;
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      var qx = a[0] + t * dx, qy = a[1] + t * dy, d = (pos[0] - qx) * (pos[0] - qx) + (pos[1] - qy) * (pos[1] - qy);
+      if (!out || d < out.d) out = { same: false, i: i, d: d, q: [qx, qy] };
+    }
+    return out;
+  }
+  // Un point posé sur le trait d'une autre route devient aussi un point de cette route (son trait ne change pas) : les deux routes se touchent vraiment,
+  // et l'itinéraire peut passer de l'une à l'autre.
+  function insertOnRoute(h, pos) {
+    if (h.pts.length >= PTS_MAX) return false;
+    var ns = nearestSeg(h, pos); if (!ns || ns.same) return false;
+    h.pts.splice(ns.i + 1, 0, [pos[0], pos[1]]);
+    return true;
+  }
+  function addPointAt(r, ll) {   // double-clic sur la route choisie : un point est ajouté à cet endroit du trait
+    if (r.pts.length >= PTS_MAX) return;
+    var ns = nearestSeg(r, [ll.lat, ll.lng]); if (!ns || ns.same) return;
+    pushUndo(); r.pts.splice(ns.i + 1, 0, [r4(ns.q[0]), r4(ns.q[1])]);
+    reshapeRoute(r); changed(); buildHandles();
+  }
+  function dropVertex(r, i, m) {   // le point est lâché : accrochage à une épingle, à un point d'une autre route ou à son trait
     S.hDrag = false;
-    var s = snapAt(S.map.latLngToContainerPoint(m.getLatLng()), false, r.id, null);
+    var s = snapAt(S.map.latLngToContainerPoint(m.getLatLng()), !!S.hOff, r.id, null); S.hOff = false;
     r.pts[i] = [r4(clamp(s.ll.lat, -SM._geo.TOTAL_H, 0)), r4(clamp(s.ll.lng, 0, SM._geo.SKY_W))];
     if (i === 0) r.a = s.pin;
     if (i === r.pts.length - 1) r.b = s.pin;
+    var host = s.rid ? routeById(s.rid) : null;
+    if (host && s.kind === 'edge' && insertOnRoute(host, r.pts[i])) reshapeRoute(host);   // l'autre route reçoit un point ici : elles se touchent vraiment
+    if (host && (s.kind === 'edge' || s.kind === 'vtx')) flash('Collée à la route « ' + (host.name || 'sans nom') + ' ».');
     reshapeRoute(r); changed();
     setTimeout(function () { if (S.sel === r.id) buildHandles(); }, 0);
   }
@@ -1377,26 +1457,42 @@ body.sk-map-on #sk-strip { display: none; }
 
   // ---------- Routes : accrochage et tracé ----------
   function pinFromEl(t) { var n = t && t.closest ? t.closest('.sk-pin') : null; return n ? n.getAttribute('data-pid') || '' : ''; }
-  // Où tombe un clic (cp = point de la carte en pixels) : sur une épingle (14 px), sinon sur un point d'une autre route (10 px), sinon tel quel. « off » : pas d'accrochage (touche Maj).
+  // Où tombe un clic (cp = point de la carte en pixels) : sur une épingle (14 px), sinon sur un point d'une autre route (10 px), sinon sur le trait d'une autre route (10 px, n'importe où entre deux points),
+  // sinon tel quel (au doigt, les distances sont 1,6 fois plus grandes). « off » : pas d'accrochage (touche Maj). kind : 'pin' | 'vtx' | 'edge' | '' ; rid : la route touchée (vtx, edge).
   function snapAt(cp, off, skipId, target) {
-    var M = S.map, res = { ll: M.containerPointToLatLng(cp), pin: '', kind: '' };
+    var M = S.map, res = { ll: M.containerPointToLatLng(cp), pin: '', kind: '', rid: '' };
     if (off) return res;
-    var pid = pinFromEl(target), best = SNAP_PIN + 0.001, d, pt, m;
-    if (pid && S.markers[pid]) return { ll: S.markers[pid].getLatLng(), pin: pid, kind: 'pin' };
+    var k = snapK(), pid = pinFromEl(target), best = SNAP_PIN * k + 0.001, d, pt, m;
+    if (pid && S.markers[pid]) return { ll: S.markers[pid].getLatLng(), pin: pid, kind: 'pin', rid: '' };
     Object.keys(S.markers).forEach(function (id) {
       m = S.markers[id]; pt = M.latLngToContainerPoint(m.getLatLng()); d = cp.distanceTo(pt);
-      if (d < best) { best = d; res = { ll: m.getLatLng(), pin: id, kind: 'pin' }; }
+      if (d < best) { best = d; res = { ll: m.getLatLng(), pin: id, kind: 'pin', rid: '' }; }
     });
     if (res.pin) return res;
-    best = SNAP_VTX + 0.001;
+    best = SNAP_VTX * k + 0.001;
     S.C.routes.forEach(function (r) {
       if (r.id === skipId || !S.rl[r.id]) return;
       for (var i = 0; i < r.pts.length; i++) {
         pt = M.latLngToContainerPoint(r.pts[i]); d = cp.distanceTo(pt);
-        if (d < best) { best = d; res = { ll: S.L.latLng(r.pts[i][0], r.pts[i][1]), pin: '', kind: 'vtx' }; }
+        if (d < best) { best = d; res = { ll: S.L.latLng(r.pts[i][0], r.pts[i][1]), pin: '', kind: 'vtx', rid: r.id }; }
       }
     });
-    return res;
+    if (res.kind) return res;
+    // le trait d'une autre route : le calcul se fait en unités de la carte (1 unité = 2^zoom pixels), comme pour les territoires
+    var sc = M.options.crs.scale(M.getZoom()), rr = (SNAP_LINE * k + 0.001) / sc, bestE = rr * rr, qa = res.ll.lat, qb = res.ll.lng, ev = null;
+    S.C.routes.forEach(function (h) {
+      var o = S.rl[h.id]; if (h.id === skipId || !o || h.pts.length < 2 || h.pts.length >= PTS_MAX) return;   // (une route de 4000 points ne peut plus recevoir de point)
+      var bb = o.ht.getBounds();
+      if (qa < bb.getSouth() - rr || qa > bb.getNorth() + rr || qb < bb.getWest() - rr || qb > bb.getEast() + rr) return;   // trop loin de cette route
+      for (var i = 0; i < h.pts.length - 1; i++) {
+        var a = h.pts[i], b = h.pts[i + 1], ex = b[0] - a[0], ey = b[1] - a[1], l2 = ex * ex + ey * ey;
+        if (l2 < 1e-12) continue;
+        var t = ((qa - a[0]) * ex + (qb - a[1]) * ey) / l2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+        var xa = a[0] + t * ex, xb = a[1] + t * ey, fa = qa - xa, fb = qb - xb, e2 = fa * fa + fb * fb;
+        if (e2 < bestE) { bestE = e2; ev = { ll: S.L.latLng(r4(xa), r4(xb)), pin: '', kind: 'edge', rid: h.id }; }
+      }
+    });
+    return ev || res;
   }
   function drawEnsure() {
     if (D.line) return;
@@ -1412,17 +1508,17 @@ body.sk-map-on #sk-strip { display: none; }
     D.cs.setLatLngs(D.pts); D.line.setLatLngs(D.pts); D.dots.clearLayers();
     D.pts.forEach(function (p, i) {
       var e = i === 0 || i === D.pts.length - 1;
-      S.L.circleMarker(p, { pane: 'sk-rtop', radius: e ? 5.5 : 4, color: '#1c1409', weight: 1.5, fillColor: D.ids[i] ? '#f3d27a' : '#fff', fillOpacity: 1, interactive: false }).addTo(D.dots);
+      S.L.circleMarker(p, { pane: 'sk-rtop', radius: e ? 5.5 : 4, color: '#1c1409', weight: 1.5, fillColor: (D.ids[i] || D.hosts[i]) ? '#f3d27a' : '#fff', fillOpacity: 1, interactive: false }).addTo(D.dots);
     });
     D.rubber.setLatLngs(D.pts.length ? [D.pts[D.pts.length - 1]] : []);
   }
   function drawReset() {
-    clearTimeout(D.raf); D.pts = []; D.ids = []; D.cur = null; D.raf = 0;
+    clearTimeout(D.raf); D.pts = []; D.ids = []; D.hosts = []; D.cur = null; D.raf = 0;
     if (S.dlayer) S.dlayer.clearLayers();
     D.cs = D.line = D.rubber = D.ring = D.dots = null;
     updateDrawUI();
   }
-  function drawBack() { if (!D.pts.length) return; D.pts.pop(); D.ids.pop(); drawRefresh(); updateDrawUI(); }
+  function drawBack() { if (!D.pts.length) return; D.pts.pop(); D.ids.pop(); D.hosts.pop(); drawRefresh(); updateDrawUI(); }
   function drawLeave() { D.cur = null; if (D.rubber && D.pts.length) D.rubber.setLatLngs([D.pts[D.pts.length - 1]]); if (D.ring && S.dlayer.hasLayer(D.ring)) S.dlayer.removeLayer(D.ring); }
   function drawMove(e) {   // le fil élastique suit la souris, un anneau montre ce qui va l'accrocher
     if (!(S.editing && S.tool === TOOL_ROUTE)) return;
@@ -1439,22 +1535,25 @@ body.sk-map-on #sk-strip { display: none; }
     if (s.kind) { D.ring.setLatLng(s.ll); if (!S.dlayer.hasLayer(D.ring)) D.ring.addTo(S.dlayer); }
     else if (S.dlayer.hasLayer(D.ring)) S.dlayer.removeLayer(D.ring);
   }
-  function addDrawPoint(ll, pinId) {
+  function addDrawPoint(ll, pinId, hostId) {   // hostId : le point est posé sur le trait de cette autre route (elle recevra un point à cet endroit quand la route sera finie)
     if (Date.now() < D.lock) return;   // le 2e clic d'un double-clic qui vient de terminer la route ne doit pas en commencer une autre
     var q = [r4(clamp(ll.lat, -SM._geo.TOTAL_H, 0)), r4(clamp(ll.lng, 0, SM._geo.SKY_W))], n = D.pts.length;
     if (n && S.map.latLngToContainerPoint(D.pts[n - 1]).distanceTo(S.map.latLngToContainerPoint(q)) < JOIN_PX) { if (n >= 2) { D.lock = Date.now() + 450; finishDraw(true); } return; }   // clic (ou double-clic) sur le dernier point : on termine
     if (n >= PTS_MAX) { finishDraw(true); return; }
-    D.pts.push(q); D.ids.push(pinId || '');
+    D.pts.push(q); D.ids.push(pinId || ''); D.hosts.push(hostId || '');
     drawRefresh(); updateDrawUI();
   }
-  function drawClick(e) { var oe = e.originalEvent, s = snapAt(e.containerPoint, !!(oe && oe.shiftKey), '', oe && oe.target); addDrawPoint(s.ll, s.pin); }
+  function drawClick(e) { var oe = e.originalEvent, s = snapAt(e.containerPoint, !!(oe && oe.shiftKey), '', oe && oe.target); addDrawPoint(s.ll, s.pin, s.kind === 'edge' ? s.rid : ''); }
   function drawAtPin(id) { var p = pinById(id); if (p) addDrawPoint(S.L.latLng(p.lat, p.lng), id); }
   function finishDraw(card) {
     var n = D.pts.length; if (n < 2) { drawReset(); return; }
     if (S.C.routes.length >= ROUTE_MAX) { drawReset(); flash('Il y a déjà ' + ROUTE_MAX + ' routes (le maximum) : supprime-en une avant d’en tracer une autre.'); return; }
     var st = lastStyle(), r = { id: uid('r'), name: '', color: st.color, w: st.w, kind: st.kind, note: '', a: D.ids[0] || '', b: D.ids[n - 1] || '', pts: D.pts.map(function (p) { return [p[0], p[1]]; }) };
-    var at = S.L.latLng(r.pts[n - 1][0], r.pts[n - 1][1]);
+    var at = S.L.latLng(r.pts[n - 1][0], r.pts[n - 1][1]), hosts = D.hosts.slice();
     drawReset(); pushUndo();
+    hosts.forEach(function (hid, i) {   // un point posé sur le trait d'une autre route : cette route reçoit un point au même endroit, les deux se touchent vraiment
+      var h = hid && routeById(hid); if (h && insertOnRoute(h, r.pts[i])) reshapeRoute(h);
+    });
     S.C.routes.push(r);
     if (S.hidden[HID_ROUTES]) { delete S.hidden[HID_ROUTES]; saveHidden(); }
     renderRoutes(); renderFilter(); changed();
@@ -1969,10 +2068,10 @@ body.sk-map-on #sk-strip { display: none; }
     renderTools(); updateDrawUI();
   }
   function hintText() {
-    if (!S.tool && S.sel && S.editing) return 'Route choisie : glisse un point blanc pour la déformer, un petit point du milieu d’un tronçon pour en ajouter un. Double-clic sur un point : l’enlever. Le gros point doré du bout se colle aux épingles.';
+    if (!S.tool && S.sel && S.editing) return 'Route choisie : glisse un point blanc pour la déformer. Pour ajouter un point : clique (ou glisse) un petit « + » au milieu d’un tronçon, ou double-clique sur la route. Double-clic sur un point : l’enlever. Le gros point doré du bout se colle aux épingles et aux autres routes (un anneau montre où ; Maj : sans coller).';
     if (!S.tool && S.gsel && S.editing) return 'Territoire choisi : glisse un point blanc pour déplacer un coin, un petit point au milieu d’un côté pour en ajouter un. Un coin doré est commun avec un voisin et le suit (case « Les coins communs suivent » dans la fiche). Double-clic sur un coin : l’enlever.';
     if (!S.tool) return 'Choisis un type d’épingle (ou « Route », « Territoire »), puis clique sur la carte. Clique sur une épingle, une route ou un territoire pour la modifier, glisse une épingle pour la déplacer.';
-    if (S.tool === TOOL_ROUTE) return D.pts.length ? 'Clique pour ajouter un point. Pour finir : double-clic sur le dernier point, Entrée, ou « Finir la route ». Retour arrière : enlever un point. Échap : tout jeter.' : 'Route : clique sur la carte pour poser le premier point (clique sur une épingle pour t’y accrocher).  (Échap pour arrêter)';
+    if (S.tool === TOOL_ROUTE) return D.pts.length ? 'Clique pour ajouter un point. Pour finir : double-clic sur le dernier point, Entrée, ou « Finir la route ». Retour arrière : enlever un point. Échap : tout jeter.' : 'Route : clique sur la carte pour poser le premier point (clique sur une épingle ou sur une autre route pour t’y accrocher).  (Échap pour arrêter)';
     if (S.tool === TOOL_REGION) return DG.pts.length ? 'Clique pour ajouter un coin. Pour finir : clique sur le premier coin, double-clic sur le dernier, Entrée, ou « Finir le territoire ». Retour arrière : enlever un coin. Échap : tout jeter.' : 'Territoire : clique sur la carte pour poser le premier coin. Les coins s’accrochent aux coins et aux côtés des territoires voisins (Maj : sans accrochage).  (Échap pour arrêter)';
     return 'Clique sur la carte pour déposer : « ' + (typeOf(S.tool).name || 'Sans nom') + ' ».  (Échap pour arrêter)';
   }
@@ -2918,7 +3017,7 @@ body.sk-map-on #sk-strip { display: none; }
     [['sk-rhalo', 401], ['sk-rcase', 402], ['sk-rline', 403], ['sk-rhit', 404], ['sk-rtop', 405]].forEach(function (p) { map.createPane(p[0]).style.zIndex = p[1]; });
     S.rlayer = L.layerGroup().addTo(map); S.hlayer = L.layerGroup().addTo(map); S.dlayer = L.layerGroup().addTo(map);
     S.rl = {}; S.sel = ''; S.halo = null; S.hDrag = false;
-    D.pts = []; D.ids = []; D.cur = null; D.raf = 0; D.cs = D.line = D.rubber = D.ring = D.dots = null;
+    D.pts = []; D.ids = []; D.hosts = []; D.cur = null; D.raf = 0; D.cs = D.line = D.rubber = D.ring = D.dots = null;
     // Territoires : sous les routes et les épingles (halo < fond coloré < … routes … < noms < tracé en cours)
     [['sk-ghalo', 381], ['sk-gfill', 382], ['sk-glab', 406], ['sk-gtop', 407]].forEach(function (p) { map.createPane(p[0]).style.zIndex = p[1]; });
     S.glayer = L.layerGroup().addTo(map); S.gdlayer = L.layerGroup().addTo(map);
@@ -2948,7 +3047,7 @@ body.sk-map-on #sk-strip { display: none; }
       var g = S.gsel && gHandlesOn() && !S.hDrag && regionById(S.gsel); if (g && g.pts.length > 300) buildGHandles();
     });
     map.on('popupclose', function (e) {
-      S.popupFor = ''; if (S.pop === e.popup) S.pop = null; box.classList.remove('sk-popup-open');
+      S.popupFor = ''; if (S.pop === e.popup) S.pop = null; box.classList.remove('sk-popup-open'); awayOff();
       if (e.popup && e.popup._skRoute && e.popup._skRoute === S.sel) deselectRoute();   // fenêtre d'une route fermée : la route n'est plus « choisie »
       if (e.popup && e.popup._skRegion && e.popup._skRegion === S.gsel) deselectRegion();   // idem pour un territoire
       try { var c = e && e.popup && e.popup._container; if (c) c.style.pointerEvents = 'none'; } catch (x) {}   // la fenêtre qui se referme (fondu de 0,2 s) ne doit pas avaler le clic suivant
